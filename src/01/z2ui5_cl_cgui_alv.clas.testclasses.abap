@@ -83,6 +83,7 @@ CLASS ltcl_test DEFINITION FINAL FOR TESTING
     METHODS layout_roundtrip FOR TESTING.
     METHODS subtotals_per_group FOR TESTING.
     METHODS xlsx_export FOR TESTING.
+    METHODS xlsx_export_layout FOR TESTING.
     METHODS text_for_printing FOR TESTING.
     METHODS paging FOR TESTING.
     METHODS window_order FOR TESTING.
@@ -515,6 +516,28 @@ CLASS ltcl_test IMPLEMENTATION.
                                                                   format = z2ui5_cl_cgui_alv=>cs_format-xlsx ).
     cl_abap_unit_assert=>assert_equals( act = mo_client->mt_action[ 2 ]
                                         exp = `Flights.xlsx` ).
+
+  ENDMETHOD.
+
+  METHOD xlsx_export_layout.
+
+    " the title above the table, the sum of the grid as a formula below it
+    DATA(lv_xlsx) = z2ui5_cl_cgui_alv=>factory(
+        )->set_title( `Flights`
+        )->set_column_sum( `PRICE`
+        )->to_xlsx( mo_app->mt_row ).
+    DATA(lo_read) = z2ui5_cl_cgui_xlsx=>factory_by_xlsx( lv_xlsx ).
+    DATA(lt_cell) = lo_read->get_cells( ).
+    cl_abap_unit_assert=>assert_equals( act = lt_cell[ row = 1 col = 1 ]-value
+                                        exp = `Flights` ).
+    DATA(lt_visible) = z2ui5_cl_cgui_alv=>factory( )->get_columns( mo_app->mt_row ).
+    DATA(lv_col) = line_index( lt_visible[ name = `PRICE` ] ).
+    " header in row 3, three rows, the totals in row 7
+    cl_abap_unit_assert=>assert_equals( act = lt_cell[ row = 7 col = lv_col ]-formula
+                                        exp = |SUBTOTAL(109,{ z2ui5_cl_cgui_xlsx=>column_to_letters( lv_col ) }4:|
+                                           && |{ z2ui5_cl_cgui_xlsx=>column_to_letters( lv_col ) }6)| ).
+    cl_abap_unit_assert=>assert_equals( act = lt_cell[ row = 7 col = 1 ]-value
+                                        exp = `Total` ).
 
   ENDMETHOD.
 
