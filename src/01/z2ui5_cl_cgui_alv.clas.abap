@@ -3432,9 +3432,13 @@ CLASS z2ui5_cl_cgui_alv IMPLEMENTATION.
     " The visible columns in the order of the layout, under their labels,
     " and the rows as the ALV sorts them - written by z2ui5_cl_cgui_xlsx: a
     " number is a number cell, a date a date, a time a time, a flag a
-    " boolean, everything else text
+    " boolean, everything else text. The title above, an amount with the
+    " decimals of its currency, a quantity with those of its unit, and the
+    " totals of the grid in a row below - as formulas, so that they follow
+    " the filter the sheet has
     DATA lr_copy   TYPE REF TO data.
     DATA lt_column TYPE z2ui5_cl_cgui_xlsx=>ty_t_column.
+    DATA ls_column TYPE z2ui5_cl_cgui_xlsx=>ty_s_column.
     FIELD-SYMBOLS <copy> TYPE STANDARD TABLE.
 
     CREATE DATA lr_copy LIKE tab.
@@ -3443,16 +3447,36 @@ CLASS z2ui5_cl_cgui_alv IMPLEMENTATION.
     sort_rows( CHANGING tab = <copy> ).
 
     LOOP AT columns_visible( tab ) INTO DATA(ls_visible).
-      DATA(lv_format) = ``.
+      CLEAR ls_column.
+      ls_column-name = ls_visible-name.
+      ls_column-header = ls_visible-label.
       IF ls_visible-type_kind = cl_abap_typedescr=>typekind_packed AND ls_visible-decimals > 0.
         " the decimals the list shows, grouped and separated the way the
         " user's Excel is set up
-        lv_format = |#,##0.{ repeat( val = `0`
-                                     occ = ls_visible-decimals ) }|.
+        ls_column-format = |#,##0.{ repeat( val = `0`
+                                            occ = ls_visible-decimals ) }|.
       ENDIF.
-      INSERT VALUE #( name   = ls_visible-name
-                      header = ls_visible-label
-                      format = lv_format ) INTO TABLE lt_column.
+      DATA(ls_setting) = column_setting( ls_visible-name ).
+      ls_column-currency = ls_setting-currency.
+      ls_column-unit = ls_setting-quantity.
+      IF ls_column-currency IS NOT INITIAL OR ls_column-unit IS NOT INITIAL.
+        " the decimals come from the currency or the unit
+        CLEAR ls_column-format.
+      ENDIF.
+      DATA(lv_kind) = COND string( WHEN ls_setting-aggregation IS NOT INITIAL THEN ls_setting-aggregation
+                                   WHEN ls_setting-sum = abap_true THEN cs_aggregation-sum ).
+      " amounts of different currencies are not added up: a column with a
+      " currency or a unit gets a count only, as the grid shows it per key
+      IF lv_kind = cs_aggregation-count
+          OR ( lv_kind IS NOT INITIAL AND ls_column-currency IS INITIAL AND ls_column-unit IS INITIAL ).
+        ls_column-total = SWITCH #( lv_kind
+                                    WHEN cs_aggregation-sum     THEN `sum`
+                                    WHEN cs_aggregation-average THEN `average`
+                                    WHEN cs_aggregation-minimum THEN `min`
+                                    WHEN cs_aggregation-maximum THEN `max`
+                                    WHEN cs_aggregation-count   THEN `count` ).
+      ENDIF.
+      INSERT ls_column INTO TABLE lt_column.
     ENDLOOP.
     IF lt_column IS INITIAL.
       " no column is shown: a sheet without a cell - an empty column list
@@ -3460,9 +3484,34 @@ CLASS z2ui5_cl_cgui_alv IMPLEMENTATION.
       result = z2ui5_cl_cgui_xlsx=>factory( )->get_xlsx( ).
       RETURN.
     ENDIF.
+    " a totals row needs a label where its first column has no total
+    LOOP AT lt_column TRANSPORTING NO FIELDS WHERE total IS NOT INITIAL.
+      IF lt_column[ 1 ]-total IS INITIAL.
+        lt_column[ 1 ]-total = `Total`.
+      ENDIF.
+      EXIT.
+    ENDLOOP.
 
-    result = z2ui5_cl_cgui_xlsx=>xlsx_by_itab( val    = <copy>
-                                               layout = VALUE #( t_column = lt_column ) ).
+    DATA(lo_xlsx) = z2ui5_cl_cgui_xlsx=>factory( ).
+    IF mv_title IS INITIAL.
+      lo_xlsx->add_sheet( val    = <copy>
+                          layout = VALUE #( t_column      = lt_column
+                                            auto_filter   = abap_true
+                                            freeze_header = abap_true ) ).
+    ELSE.
+      lo_xlsx->add_sheet(
+          )->set_cell( row   = 1
+                       col   = 1
+                       val   = mv_title
+                       style = VALUE #( bold = abap_true
+                                        size = 14 )
+          )->add_table( val    = <copy>
+                        layout = VALUE #( t_column      = lt_column
+                                          start_cell    = `A3`
+                                          auto_filter   = abap_true
+                                          freeze_header = abap_true ) ).
+    ENDIF.
+    result = lo_xlsx->get_xlsx( ).
 
   ENDMETHOD.
 
