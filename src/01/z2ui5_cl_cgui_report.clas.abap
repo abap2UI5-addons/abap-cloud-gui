@@ -29,7 +29,7 @@
 "!                         authorization, no report
 "! The runtime shows the selection screen, runs the blocks on Execute (F8),
 "! shows the output and goes back on Back (F3). The values of the selection
-"! screen can be saved as variants, kept in table Z2UI5_T_19 per report,
+"! screen can be saved as variants, kept in table Z2UI5_UTK3 of ui-kit per report,
 "! in a store of your own or in the browser's local storage
 "! (set_variant_store( )) - start with one by
 "! set_variant( ) in initialization( ) or with the URL parameter
@@ -879,7 +879,7 @@ CLASS z2ui5_cl_cgui_report DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
     "! the request and the task of the user
     METHODS get_transport
       RETURNING
-        VALUE(result) TYPE z2ui5_cl_cgui_transport=>ty_s_result.
+        VALUE(result) TYPE z2ui5_cl_cgui_popup=>ty_s_transport.
 
     "! POPUP_TO_CONFIRM - on Yes, at_user_command( ) runs with ucomm; with
     "! then the method runs on both answers, answer `1` for Yes, `A` for No
@@ -1138,19 +1138,19 @@ CLASS z2ui5_cl_cgui_report DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
       IMPORTING
         name TYPE clike.
 
-    "! keep the selection variants in store instead of table Z2UI5_T_19
-    "! (z2ui5_cl_cgui_variant_db, the default) - set it in initialization( ).
+    "! keep the selection variants in store instead of table Z2UI5_UTK3 (ui-kit)
+    "! (ui-kit's z2ui5_cl_utk_var_store, the default) - set it in initialization( ).
     "! Without a store the variants are kept in the browser's local storage
     METHODS set_variant_store
       IMPORTING
-        store TYPE REF TO z2ui5_if_cgui_variants OPTIONAL.
+        store TYPE REF TO z2ui5_cl_utk_var_store OPTIONAL.
 
-    "! keep the ALV layouts in store instead of table Z2UI5_T_18
-    "! (z2ui5_cl_cgui_layout_db, the default) - set it in initialization( ).
+    "! keep the ALV layouts in store instead of tables Z2UI5_UTK1 / Z2UI5_UTK2
+    "! (ui-kit's z2ui5_cl_utk_layo_store, the default) - set it in initialization( ).
     "! Without a store the layouts are kept with the selection variants
     METHODS set_layout_store
       IMPORTING
-        store TYPE REF TO z2ui5_if_cgui_layouts OPTIONAL.
+        store TYPE REF TO z2ui5_cl_utk_layo_store OPTIONAL.
 
     "! the URL that starts the report with the values of the selection screen
     "! - run straight away with skip_screen
@@ -1207,7 +1207,7 @@ CLASS z2ui5_cl_cgui_report DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
     TYPES ty_t_cgui_fresh TYPE STANDARD TABLE OF ty_s_cgui_fresh WITH EMPTY KEY.
     "! the global data of the report after initialization( ) - set_fresh_start( )
     DATA mt_cgui_fresh TYPE ty_t_cgui_fresh.
-    DATA ms_cgui_transport TYPE z2ui5_cl_cgui_transport=>ty_s_result.
+    DATA ms_cgui_transport TYPE z2ui5_cl_cgui_popup=>ty_s_transport.
     DATA mv_cgui_cmd_on  TYPE abap_bool.
     " the message boxes of _msg_box( ) - shown at the end of the roundtrip
     DATA mt_cgui_box           TYPE ty_t_cgui_msg.
@@ -1260,14 +1260,14 @@ CLASS z2ui5_cl_cgui_report DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
     DATA mv_cgui_variant       TYPE string.
     DATA mv_cgui_variant_start TYPE string.
     DATA mv_cgui_variant_url   TYPE abap_bool.
-    " the store of the selection variants - z2ui5_cl_cgui_variant_db unless
+    " the store of the selection variants - z2ui5_cl_utk_var_store unless
     " set_variant_store( ) named another one or none (mv_cgui_store_none:
     " the browser's local storage)
-    DATA mo_cgui_store         TYPE REF TO z2ui5_if_cgui_variants.
+    DATA mo_cgui_store         TYPE REF TO z2ui5_cl_utk_var_store.
     DATA mv_cgui_store_none    TYPE abap_bool.
-    " the store of the ALV layouts - z2ui5_cl_cgui_layout_db unless
+    " the store of the ALV layouts - z2ui5_cl_utk_layo_store unless
     " set_layout_store( ) named another one or none (mv_cgui_lay_none)
-    DATA mo_cgui_lay_store     TYPE REF TO z2ui5_if_cgui_layouts.
+    DATA mo_cgui_lay_store     TYPE REF TO z2ui5_cl_utk_layo_store.
     DATA mv_cgui_lay_none      TYPE abap_bool.
     DATA mt_cgui_vrm           TYPE ty_t_cgui_vrm.
     DATA mt_cgui_url           TYPE z2ui5_cl_cgui_variant=>ty_t_value.
@@ -1295,7 +1295,7 @@ CLASS z2ui5_cl_cgui_report DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
     " the multiple selection while F4 on one of its lines runs: the lines,
     " the select-option, the line and part F4 is for (no line - several
     " new values) and whether value_help_popup( ) answers the popup
-    DATA mt_cgui_range_row     TYPE z2ui5_cl_cgui_range=>ty_t_row.
+    DATA mt_cgui_range_row     TYPE z2ui5_cl_utk_pop_range=>ty_t_row.
     DATA mv_cgui_range_field   TYPE string.
     DATA mv_cgui_range_key     TYPE string.
     DATA mv_cgui_range_part    TYPE string.
@@ -1330,7 +1330,7 @@ CLASS z2ui5_cl_cgui_report DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
     " reads them), the names file_open_dialog( ) answers on its second run
     " and what runs again after the upload: the F4 of mv_cgui_pending_field
     " or Execute
-    DATA mt_cgui_file          TYPE z2ui5_cl_cgui_file=>ty_t_file.
+    DATA mt_cgui_file          TYPE z2ui5_cl_utk_pop_file_ul=>ty_t_file.
     " the dynpro shown (CALL SCREEN), the screens it returns to, the next
     " screen of the PAI and whether the PAI left it
     DATA mv_cgui_dynpro        TYPE string.
@@ -1662,7 +1662,7 @@ CLASS z2ui5_cl_cgui_report DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
 
     METHODS variant_save
       IMPORTING
-        popup TYPE REF TO z2ui5_cl_cgui_popup.
+        popup TYPE REF TO z2ui5_cl_utk_pop_values.
 
     METHODS variant_delete
       IMPORTING
@@ -1742,14 +1742,14 @@ CLASS z2ui5_cl_cgui_report DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
     "! the multiple selection of mv_cgui_range_field with rows
     METHODS range_popup_open
       IMPORTING
-        rows  TYPE z2ui5_cl_cgui_range=>ty_t_row
+        rows  TYPE z2ui5_cl_utk_pop_range=>ty_t_row
         error TYPE string OPTIONAL.
 
     METHODS range_setting
       IMPORTING
         field         TYPE string
       RETURNING
-        VALUE(result) TYPE z2ui5_cl_cgui_range=>ty_s_setting.
+        VALUE(result) TYPE z2ui5_cl_utk_pop_range=>ty_s_setting.
 
     "! F4 asked for in the multiple selection - at_value_request( ) of the
     "! select-option, answered into mt_cgui_range_row
@@ -1758,7 +1758,7 @@ CLASS z2ui5_cl_cgui_report DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
     "! the values picked in the value help into mt_cgui_range_row
     METHODS range_f4_values
       IMPORTING
-        popup TYPE REF TO z2ui5_cl_cgui_select
+        popup TYPE REF TO z2ui5_cl_utk_pop_select
         col   TYPE string.
 
     METHODS on_f4_result
@@ -1872,7 +1872,7 @@ CLASS z2ui5_cl_cgui_report DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
     "! selection variants
     METHODS layout_store
       RETURNING
-        VALUE(result) TYPE REF TO z2ui5_if_cgui_layouts.
+        VALUE(result) TYPE REF TO z2ui5_cl_utk_layo_store.
 
     "! the ALV the layouts belong to - the attribute alv( ) shows
     METHODS layout_handle
@@ -2023,7 +2023,7 @@ CLASS z2ui5_cl_cgui_report DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
     "! the multiple selection for the filter of column mv_cgui_filter_col
     METHODS alv_filter_open
       IMPORTING
-        rows  TYPE z2ui5_cl_cgui_range=>ty_t_row
+        rows  TYPE z2ui5_cl_utk_pop_range=>ty_t_row
         error TYPE string OPTIONAL.
 
     "! back from the multiple selection - the filter is set
@@ -2766,7 +2766,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     " the default store is the table, unless initialization( ) chose another
     " one or the browser's local storage
     IF mo_cgui_store IS NOT BOUND AND mv_cgui_store_none = abap_false.
-      mo_cgui_store = z2ui5_cl_cgui_variant_db=>factory( ).
+      mo_cgui_store = z2ui5_cl_cgui_variant=>store( ).
     ENDIF.
 
     " a server store reads the variants now, the browser once it rendered
@@ -2836,11 +2836,10 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
       RETURN.
     ENDIF.
     mv_cgui_nav = abap_true.
-    client->nav_app_call( z2ui5_cl_cgui_popup=>decide(
-        question = concat_lines_of( table = lt_text sep = |\n\n| )
-        options  = VALUE #( ( CONV #( 'OK'(041) ) ) )
-        title    = COND #( WHEN ls_field-text IS NOT INITIAL THEN ls_field-text ELSE 'Help'(042) )
-        cancel   = abap_false ) ).
+    client->nav_app_call( z2ui5_cl_utk_pop_inform=>factory(
+        i_text        = concat_lines_of( table = lt_text sep = |\n\n| )
+        i_title       = COND #( WHEN ls_field-text IS NOT INITIAL THEN ls_field-text ELSE 'Help'(042) )
+        i_button_text = CONV #( 'OK'(041) ) ) ).
 
   ENDMETHOD.
 
@@ -3126,15 +3125,15 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     mv_cgui_pending_part = mv_cgui_value_part.
     mv_cgui_pending_kind = cs_pending-file.
     mv_cgui_nav = abap_true.
-    client->nav_app_call( z2ui5_cl_cgui_file=>factory( title    = title
-                                                       multiple = multiple
-                                                       filter   = filter ) ).
+    client->nav_app_call( z2ui5_cl_cgui_popup=>file( title    = title
+                                                     multiple = multiple
+                                                     filter   = filter ) ).
 
   ENDMETHOD.
 
   METHOD file_result.
 
-    DATA lo_popup TYPE REF TO z2ui5_cl_cgui_file.
+    DATA lo_popup TYPE REF TO z2ui5_cl_utk_pop_file_ul.
 
     TRY.
         lo_popup = CAST #( client->get_app_prev( ) ).
@@ -3142,7 +3141,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
         RETURN.
     ENDTRY.
     DATA(ls_result) = lo_popup->result( ).
-    IF ls_result-confirmed = abap_false.
+    IF ls_result-check_confirmed = abap_false.
       CLEAR mv_cgui_file_rerun.
       RETURN.
     ENDIF.
@@ -3232,7 +3231,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     FIELD-SYMBOLS <row>   TYPE any.
     FIELD-SYMBOLS <value> TYPE any.
     FIELD-SYMBOLS <cell>  TYPE any.
-    DATA lo_popup TYPE REF TO z2ui5_cl_cgui_select.
+    DATA lo_popup TYPE REF TO z2ui5_cl_utk_pop_select.
 
     DATA(lv_row) = mv_cgui_alv_f4_row.
     DATA(lv_col) = mv_cgui_alv_f4_col.
@@ -3241,7 +3240,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
       CATCH cx_root.
         CLEAR lo_popup.
     ENDTRY.
-    IF lo_popup IS BOUND AND lo_popup->result( )-confirmed = abap_true AND lo_popup->result( )-row IS BOUND.
+    IF lo_popup IS BOUND AND lo_popup->result( )-check_confirmed = abap_true AND lo_popup->result( )-row IS BOUND.
       DATA(lr_cell) = value_help_target( lv_col ).
       DATA(lr_row) = lo_popup->result( )-row.
       ASSIGN lr_row->* TO <row>.
@@ -4163,7 +4162,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
       WHEN cs_pending-transport.
         TRY.
-            ms_cgui_transport = CAST z2ui5_cl_cgui_transport( client->get_app_prev( ) )->result( ).
+            ms_cgui_transport = z2ui5_cl_cgui_popup=>transport_result( client->get_app_prev( ) ).
           CATCH cx_root.
             CLEAR ms_cgui_transport.
         ENDTRY.
@@ -4218,11 +4217,11 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
       WHEN cs_pending-variant_save.
         TRY.
-            DATA(lo_popup) = CAST z2ui5_cl_cgui_popup( client->get_app_prev( ) ).
+            DATA(lo_popup) = CAST z2ui5_cl_utk_pop_values( client->get_app_prev( ) ).
           CATCH cx_root.
             RETURN.
         ENDTRY.
-        IF lo_popup->result( )-confirmed = abap_true.
+        IF lo_popup->result( )-check_confirmed = abap_true.
           variant_save( lo_popup ).
         ENDIF.
 
@@ -4244,13 +4243,20 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
   METHOD popup_answer_take.
 
+    DATA lo_values TYPE REF TO z2ui5_cl_utk_pop_values.
+
     TRY.
-        DATA(lo_popup) = CAST z2ui5_cl_cgui_popup( client->get_app_prev( ) ).
+        DATA(lo_popup) = client->get_app_prev( ).
       CATCH cx_root.
         RETURN.
     ENDTRY.
-    mv_cgui_answer = lo_popup->result( )-answer.
-    mt_cgui_popup_values = lo_popup->result( )-fields.
+    mv_cgui_answer = z2ui5_cl_cgui_popup=>answer( lo_popup ).
+    TRY.
+        lo_values ?= lo_popup.
+        mt_cgui_popup_values = lo_values->result( )-fields.
+      CATCH cx_sy_move_cast_error.
+        CLEAR mt_cgui_popup_values.
+    ENDTRY.
     " POPUP_TO_DECIDE_LIST answers the line of its table
     IF mt_cgui_decide_line IS NOT INITIAL AND mv_cgui_answer CO `0123456789` AND mv_cgui_answer IS NOT INITIAL.
       READ TABLE mt_cgui_decide_line INTO DATA(lv_line) INDEX CONV i( mv_cgui_answer ).
@@ -4331,7 +4337,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
         CONTINUE.
       ENDIF.
       TRY.
-          z2ui5_cl_cgui_range=>line_append( EXPORTING option = COND #( WHEN lr_so->high IS NOT INITIAL THEN `BT`
+          z2ui5_cl_utk_pop_range=>line_append( EXPORTING option = COND #( WHEN lr_so->high IS NOT INITIAL THEN `BT`
                                                                        WHEN lr_so->low CA `*+` THEN `CP`
                                                                        ELSE `EQ` )
                                                       low    = lr_so->low
@@ -4422,7 +4428,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
         IF <opt> = `BT`.
           ls_so-high = |{ <high> }|.
         ENDIF.
-        IF z2ui5_cl_cgui_context=>rtti_get_type_kind( <low> ) = cl_abap_typedescr=>typekind_date AND <low> IS INITIAL.
+        IF z2ui5_cl_utk_util_context=>rtti_get_type_kind( <low> ) = cl_abap_typedescr=>typekind_date AND <low> IS INITIAL.
           CLEAR ls_so-low.
         ENDIF.
       ENDIF.
@@ -4501,7 +4507,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
   METHOD su3_result.
 
-    DATA lo_popup TYPE REF TO z2ui5_cl_cgui_popup.
+    DATA lo_popup TYPE REF TO z2ui5_cl_utk_pop_values.
 
     TRY.
         lo_popup ?= client->get_app_prev( ).
@@ -4587,7 +4593,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
   METHOD spro_result.
 
-    DATA lo_popup TYPE REF TO z2ui5_cl_cgui_popup.
+    DATA lo_popup TYPE REF TO z2ui5_cl_utk_pop_values.
 
     TRY.
         lo_popup ?= client->get_app_prev( ).
@@ -4813,7 +4819,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     DATA(lt_row) = z2ui5_cl_cgui_command=>palette_rows( command_ctx( ) ).
     mv_cgui_pending_kind = cs_pending-palette.
     mv_cgui_nav = abap_true.
-    client->nav_app_call( z2ui5_cl_cgui_select=>factory( tab   = lt_row
+    client->nav_app_call( z2ui5_cl_cgui_popup=>select( tab   = lt_row
                                                          title = 'Commands'(053) ) ).
 
   ENDMETHOD.
@@ -4821,14 +4827,14 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
   METHOD palette_result.
 
     FIELD-SYMBOLS <row> TYPE z2ui5_cl_cgui_command=>ty_s_palette.
-    DATA lo_popup TYPE REF TO z2ui5_cl_cgui_select.
+    DATA lo_popup TYPE REF TO z2ui5_cl_utk_pop_select.
 
     TRY.
         lo_popup ?= client->get_app_prev( ).
       CATCH cx_root.
         RETURN.
     ENDTRY.
-    IF lo_popup->result( )-confirmed = abap_false OR lo_popup->result( )-row IS NOT BOUND.
+    IF lo_popup->result( )-check_confirmed = abap_false OR lo_popup->result( )-row IS NOT BOUND.
       RETURN.
     ENDIF.
     DATA(lr_row) = lo_popup->result( )-row.
@@ -4915,7 +4921,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
                       text = ls_message-text ) INTO TABLE lt_row.
     ENDLOOP.
     mv_cgui_nav = abap_true.
-    client->nav_app_call( z2ui5_cl_cgui_select=>factory(
+    client->nav_app_call( z2ui5_cl_cgui_popup=>select(
         tab   = lt_row
         title = COND string( WHEN title IS INITIAL THEN 'Application Log'(060) ELSE title ) ) ).
 
@@ -5172,7 +5178,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
     mv_cgui_pending_kind = kind.
     mv_cgui_nav = abap_true.
-    client->nav_app_call( z2ui5_cl_cgui_select=>factory(
+    client->nav_app_call( z2ui5_cl_cgui_popup=>select(
         tab   = lt_row
         title = COND string( WHEN kind = cs_pending-variant_delete THEN 'Delete Variant'(007) ELSE 'Get Variant'(016) ) ) ).
 
@@ -5276,7 +5282,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
   METHOD variant_selected.
 
     FIELD-SYMBOLS <row> TYPE ty_s_variant_row.
-    DATA lo_popup TYPE REF TO z2ui5_cl_cgui_select.
+    DATA lo_popup TYPE REF TO z2ui5_cl_utk_pop_select.
 
     TRY.
         lo_popup ?= client->get_app_prev( ).
@@ -5285,7 +5291,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     ENDTRY.
 
     DATA(ls_result) = lo_popup->result( ).
-    IF ls_result-confirmed = abap_false OR ls_result-row IS NOT BOUND.
+    IF ls_result-check_confirmed = abap_false OR ls_result-row IS NOT BOUND.
       RETURN.
     ENDIF.
     ASSIGN ls_result-row->* TO <row>.
@@ -5410,7 +5416,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
   METHOD layout_store.
 
     IF mo_cgui_lay_store IS NOT BOUND AND mv_cgui_lay_none = abap_false.
-      mo_cgui_lay_store = z2ui5_cl_cgui_layout_db=>factory( ).
+      mo_cgui_lay_store = z2ui5_cl_cgui_layout=>store( ).
     ENDIF.
     result = mo_cgui_lay_store.
 
@@ -5426,16 +5432,16 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
     TRY.
         IF delete = abap_true.
-          layout_store( )->delete( report = variant_key( )
+          layout_store( )->delete( app    = variant_key( )
                                    handle = layout_handle( )
                                    name   = layout-name ).
         ELSE.
-          layout_store( )->save( report = variant_key( )
+          layout_store( )->save( app    = variant_key( )
                                  handle = layout_handle( )
                                  layout = layout ).
         ENDIF.
         result = abap_true.
-      CATCH z2ui5_cx_cgui_error INTO DATA(lx_error).
+      CATCH z2ui5_cx_utk_util_error INTO DATA(lx_error).
         message( text = lx_error->get_text( )
                  type = `E` ).
     ENDTRY.
@@ -5832,7 +5838,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     ASSIGN lr_range->* TO <range>.
 
     mv_cgui_range_field = field.
-    range_popup_open( z2ui5_cl_cgui_range=>rows_from_range( range   = <range>
+    range_popup_open( z2ui5_cl_utk_pop_range=>rows_from_range( range   = <range>
                                                              control = range_setting( field )-control ) ).
 
   ENDMETHOD.
@@ -5842,7 +5848,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     mv_cgui_pending_field = mv_cgui_range_field.
     mv_cgui_pending_kind = cs_pending-range.
     mv_cgui_nav = abap_true.
-    client->nav_app_call( z2ui5_cl_cgui_range=>factory( rows    = rows
+    client->nav_app_call( z2ui5_cl_cgui_popup=>range( rows    = rows
                                                          setting = range_setting( mv_cgui_range_field )
                                                          error   = error ) ).
 
@@ -5855,7 +5861,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     FIELD-SYMBOLS <low>   TYPE any.
     DATA lr_line TYPE REF TO data.
 
-    result-control = z2ui5_cl_cgui_range=>cs_control-input.
+    result-control = z2ui5_cl_utk_pop_range=>cs_control-input.
     READ TABLE mt_cgui_field REFERENCE INTO DATA(lr_field) WITH KEY name = field.
     IF sy-subrc = 0.
       result-title        = lr_field->text.
@@ -5877,11 +5883,11 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     IF sy-subrc <> 0.
       RETURN.
     ENDIF.
-    CASE z2ui5_cl_cgui_context=>rtti_get_type_kind( <low> ).
+    CASE z2ui5_cl_utk_util_context=>rtti_get_type_kind( <low> ).
       WHEN cl_abap_typedescr=>typekind_date.
-        result-control = z2ui5_cl_cgui_range=>cs_control-date.
+        result-control = z2ui5_cl_utk_pop_range=>cs_control-date.
       WHEN cl_abap_typedescr=>typekind_time.
-        result-control = z2ui5_cl_cgui_range=>cs_control-time.
+        result-control = z2ui5_cl_utk_pop_range=>cs_control-time.
     ENDCASE.
 
   ENDMETHOD.
@@ -5889,7 +5895,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
   METHOD on_range_result.
 
     FIELD-SYMBOLS <range> TYPE STANDARD TABLE.
-    DATA lo_popup TYPE REF TO z2ui5_cl_cgui_range.
+    DATA lo_popup TYPE REF TO z2ui5_cl_utk_pop_range.
 
     TRY.
         lo_popup ?= client->get_app_prev( ).
@@ -5908,7 +5914,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
       RETURN.
     ENDIF.
 
-    IF ls_result-confirmed = abap_false.
+    IF ls_result-check_confirmed = abap_false.
       RETURN.
     ENDIF.
 
@@ -5924,10 +5930,11 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     ASSIGN lr_before->* TO <before>.
     <before> = <range>.
 
-    z2ui5_cl_cgui_range=>rows_to_range( EXPORTING rows  = ls_result-rows
-                                                  upper = range_setting( field )-upper
-                                        IMPORTING error = DATA(lv_error)
-                                        CHANGING  range = <range> ).
+    z2ui5_cl_utk_pop_range=>rows_to_range( EXPORTING rows  = ls_result-rows
+                                                     upper = range_setting( field )-upper
+                                                     texts = z2ui5_cl_cgui_popup=>range_texts( )
+                                           IMPORTING error = DATA(lv_error)
+                                           CHANGING  range = <range> ).
     IF lv_error IS NOT INITIAL.
       " the user stays in the popup with what was entered
       range_popup_open( rows  = ls_result-rows
@@ -5980,8 +5987,8 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     " an at_value_request( ) that set the select-option itself: its new
     " lines become lines of the popup, the select-option stays as it was
     IF <range> <> <before>.
-      DATA(lt_old) = z2ui5_cl_cgui_range=>rows_from_range( <before> ).
-      LOOP AT z2ui5_cl_cgui_range=>rows_from_range( <range> ) INTO DATA(ls_row).
+      DATA(lt_old) = z2ui5_cl_utk_pop_range=>rows_from_range( <before> ).
+      LOOP AT z2ui5_cl_utk_pop_range=>rows_from_range( <range> ) INTO DATA(ls_row).
         IF NOT line_exists( lt_old[ sign   = ls_row-sign
                                     option = ls_row-option
                                     low    = ls_row-low
@@ -6016,7 +6023,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
         ASSIGN COMPONENT col OF STRUCTURE <row> TO <value>.
       ENDIF.
       IF <value> IS ASSIGNED.
-        z2ui5_cl_cgui_range=>row_set_value( EXPORTING row_key = mv_cgui_range_key
+        z2ui5_cl_utk_pop_range=>row_set_value( EXPORTING row_key = mv_cgui_range_key
                                                       part    = mv_cgui_range_part
                                                       value   = |{ <value> }|
                                             CHANGING  rows    = mt_cgui_range_row ).
@@ -6039,14 +6046,14 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
         INSERT |{ <value> }| INTO TABLE lt_value.
       ENDIF.
     ENDLOOP.
-    z2ui5_cl_cgui_range=>rows_add_values( EXPORTING values = lt_value
+    z2ui5_cl_utk_pop_range=>rows_add_values( EXPORTING values = lt_value
                                           CHANGING  rows   = mt_cgui_range_row ).
 
   ENDMETHOD.
 
   METHOD on_f4_result.
 
-    DATA lo_popup TYPE REF TO z2ui5_cl_cgui_select.
+    DATA lo_popup TYPE REF TO z2ui5_cl_utk_pop_select.
 
     TRY.
         lo_popup ?= client->get_app_prev( ).
@@ -6057,7 +6064,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     " F4 of the multiple selection - back into the popup, picked or not
     IF mv_cgui_range_f4 = abap_true.
       mv_cgui_range_f4 = abap_false.
-      IF lo_popup IS BOUND AND lo_popup->result( )-confirmed = abap_true.
+      IF lo_popup IS BOUND AND lo_popup->result( )-check_confirmed = abap_true.
         range_f4_values( popup = lo_popup
                          col   = col ).
       ENDIF.
@@ -6069,7 +6076,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
       RETURN.
     ENDIF.
     DATA(ls_result) = lo_popup->result( ).
-    IF ls_result-confirmed = abap_false.
+    IF ls_result-check_confirmed = abap_false.
       RETURN.
     ENDIF.
 
@@ -6207,7 +6214,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
         CONTINUE.
       ENDIF.
       ASSIGN lr_value->* TO <value>.
-      z2ui5_cl_cgui_range=>line_append( EXPORTING low   = <value>
+      z2ui5_cl_utk_pop_range=>line_append( EXPORTING low   = <value>
                                         CHANGING  range = <range> ).
     ENDLOOP.
 
@@ -6624,8 +6631,8 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     mv_cgui_pending_kind = cs_pending-transport.
     mv_cgui_pending_ucomm = lv_event.
     mv_cgui_nav = abap_true.
-    client->nav_app_call( z2ui5_cl_cgui_transport=>factory( event = lv_event
-                                                            title = title ) ).
+    client->nav_app_call( z2ui5_cl_cgui_popup=>transport( event = lv_event
+                                                          title = title ) ).
 
   ENDMETHOD.
 
@@ -6963,7 +6970,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
       ASSIGN tab TO <tab>.
     ENDIF.
 
-    client->nav_app_call( z2ui5_cl_cgui_select=>factory( tab         = <tab>
+    client->nav_app_call( z2ui5_cl_cgui_popup=>select( tab         = <tab>
                                                          title       = title
                                                          multiselect = lv_multi ) ).
 
@@ -7232,7 +7239,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
     DATA(lo_store) = layout_store( ).
     IF lo_store IS BOUND.
-      result = lo_store->load( report = variant_key( )
+      result = lo_store->load( app    = variant_key( )
                                handle = layout_handle( ) ).
     ELSE.
       result = z2ui5_cl_cgui_layout=>from_variants( z2ui5_cl_cgui_memory=>variant_catalog( memory_ctx( ) ) ).
@@ -7517,7 +7524,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
     mv_cgui_pending_kind = cs_pending-filter_col.
     mv_cgui_nav = abap_true.
-    client->nav_app_call( z2ui5_cl_cgui_select=>factory( tab   = lt_col
+    client->nav_app_call( z2ui5_cl_cgui_popup=>select( tab   = lt_col
                                                          title = 'Filter'(043) ) ).
 
   ENDMETHOD.
@@ -7525,7 +7532,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
   METHOD alv_filter_column_result.
 
     FIELD-SYMBOLS <col> TYPE z2ui5_cl_cgui_alv=>ty_s_filter_col.
-    DATA lo_popup TYPE REF TO z2ui5_cl_cgui_select.
+    DATA lo_popup TYPE REF TO z2ui5_cl_utk_pop_select.
 
     TRY.
         lo_popup ?= client->get_app_prev( ).
@@ -7533,7 +7540,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
         RETURN.
     ENDTRY.
     DATA(ls_result) = lo_popup->result( ).
-    IF ls_result-confirmed = abap_false OR ls_result-row IS NOT BOUND OR mo_cgui_alv IS NOT BOUND.
+    IF ls_result-check_confirmed = abap_false OR ls_result-row IS NOT BOUND OR mo_cgui_alv IS NOT BOUND.
       RETURN.
     ENDIF.
     ASSIGN ls_result-row->* TO <col>.
@@ -7558,7 +7565,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
     mv_cgui_pending_kind = cs_pending-filter.
     mv_cgui_nav = abap_true.
-    client->nav_app_call( z2ui5_cl_cgui_range=>factory( rows    = rows
+    client->nav_app_call( z2ui5_cl_cgui_popup=>range( rows    = rows
                                                          setting = ls_setting
                                                          error   = error ) ).
 
@@ -7567,7 +7574,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
   METHOD alv_filter_result.
 
     FIELD-SYMBOLS <tab> TYPE STANDARD TABLE.
-    DATA lo_popup TYPE REF TO z2ui5_cl_cgui_range.
+    DATA lo_popup TYPE REF TO z2ui5_cl_utk_pop_range.
 
     TRY.
         lo_popup ?= client->get_app_prev( ).
@@ -7575,7 +7582,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
         RETURN.
     ENDTRY.
     DATA(ls_result) = lo_popup->result( ).
-    IF ls_result-confirmed = abap_false OR mo_cgui_alv IS NOT BOUND.
+    IF ls_result-check_confirmed = abap_false OR mo_cgui_alv IS NOT BOUND.
       RETURN.
     ENDIF.
     DATA(lr_tab) = alv_shown( ).

@@ -6,6 +6,46 @@ release.
 
 ## Unreleased
 
+**Popups, selection variants and ALV layouts are ui-kit's** (breaking)
+
+- Every popup of a report is a popup app of ui-kit, created by
+  `z2ui5_cl_cgui_popup` with this addon's texts and the report's event:
+  POPUP_TO_DECIDE / _LIST, POPUP_TO_CONFIRM and POPUP_GET_VALUES
+  (`z2ui5_cl_utk_pop_decide`, `_confirm`, `_values`), the F1 help
+  (`_inform` - Escape closes it now), the value help, the variant catalog,
+  the ALV filter values and the palette (`_select`), the multiple selection
+  of a select-option and of an ALV filter (`_range`), the upload
+  (`_file_ul`) and the transport request (`_show_tr`). ui-kit's popups got
+  what this addon's had - the window of 100 rows and the search on the
+  server of the hit list, F4 on a line, pasted values, date and time inputs
+  and the checks of the multiple selection, the events, titles and texts of
+  the upload and the transport popup.
+- `z2ui5_cl_cgui_range`, `_select`, `_file` and `_transport` are gone.
+  `z2ui5_cl_cgui_popup` is no popup app any more: it keeps its types and
+  constants (`ty_t_field`, `ty_t_listbox` - now ui-kit's -, `ty_s_spopli`,
+  `cs_kind`, `cs_answer`, `ty_s_transport`, the answer of `get_transport( )`)
+  and its `decide( )`, `get_values( )`, `confirm( )` return ui-kit's popups,
+  whose `result( )` has `check_confirmed` instead of `confirmed`; `select( )`,
+  `range( )`, `file( )` and `transport( )` are new.
+- The selection variants, the user parameters and the customizing are kept
+  in ui-kit's `z2ui5_cl_utk_var_store` (table `Z2UI5_UTK3`), the ALV
+  layouts in `z2ui5_cl_utk_layo_store` (tables `Z2UI5_UTK1` / `Z2UI5_UTK2`) -
+  shared, protected, one owner each and a personal default layout as
+  before, names of 40 characters. `set_variant_store( )` takes a
+  `z2ui5_cl_utk_var_store`, `set_layout_store( )` a
+  `z2ui5_cl_utk_layo_store` (a store of your own inherits from them); `z2ui5_cl_cgui_variant_db`,
+  `z2ui5_cl_cgui_layout_db`, `z2ui5_if_cgui_variants` and
+  `z2ui5_if_cgui_layouts` are gone, and the types of
+  `z2ui5_cl_cgui_variant` and `z2ui5_cl_cgui_layout` are ui-kit's.
+- The tables `Z2UI5_T_19` and `Z2UI5_T_18` and the data elements
+  `Z2UI5_CGUI_VAR_*` are gone; the variants and layouts saved in them are
+  not taken over.
+- ui-kit is a dependency for its packages `01` (pop), `02` (layo) and `03` (var) too: the
+  abaplint configs read these objects of it, the transpiled builds and the
+  playground's `runtime.json` take them from `scripts/ui-kit.mjs`
+  (`UI_KIT_OBJECTS`). `npm run unit` no longer stops at ui-kit's
+  `src/util/abaplint.json` (now `src/00`).
+
 **ALV: the Excel export writes typed cells (`z2ui5_cl_cgui_xlsx`)**
 
 - The Excel export of the ALV wrote every value that is no number as text,

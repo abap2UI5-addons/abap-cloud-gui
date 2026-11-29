@@ -13,26 +13,26 @@ list, ALV grid, messages. Language of code, comments, commits and docs:
 
 | Path | Content |
 |---|---|
-| `src/01` | the framework: `z2ui5_cl_cgui_report` (report runtime), `_selscreen`, `_list`, `_alv`, `_tree`, `_layout` (the layout dialog of the ALV), `_popup`, `_range`, `_select`, `_variant` (selection variants), `_context` (RTTI and conversion helpers), `_xlsx` (Excel workbooks written and read - a renamed copy of abap-util's `zabaputil_cl_util_xlsx`, see the rules below), `z2ui5_cx_cgui_error`; the two stores: `z2ui5_if_cgui_variants` with `z2ui5_cl_cgui_variant_db` (table `Z2UI5_T_19`, data elements `Z2UI5_CGUI_VAR_*`) and `z2ui5_if_cgui_layouts` with `z2ui5_cl_cgui_layout_db` (table `Z2UI5_T_18`) |
-| `src/02` | samples `z2ui5_cl_cgui_sample_01` … `_11` |
+| `src/00` | the utilities: `z2ui5_cl_cgui_context` (its own RTTI and conversion helpers - the shared ones are ui-kit's, see the rules below) and `z2ui5_cx_cgui_error` |
+| `src/01` | the framework: `z2ui5_cl_cgui_report` (report runtime), `_selscreen`, `_list`, `_alv`, `_tree`, `_layout` (the layout dialog of the ALV), `_popup` (the types of the popups and the factory of ui-kit's popups with this addon's texts), `_variant` (selection variants on the selection screen; their store is ui-kit's). No table and no data element: the stores are ui-kit's |
+| `src/99` | samples `z2ui5_cl_cgui_app_smp_01` … `_11` |
 | `src/03` | the test set: the corpus reports of report2UI5 as converted (`z2ui5_cl_cgui_r2c_NN`), generated - never edit by hand, `UPDATE_SNAPSHOTS=1 npm run test:report2ui5` writes it. Only the reports of `CLOUD_READY` in `tools/report2ui5/test/corpus.mjs` - those that read no table and call no API ABAP Cloud lacks, so the package activates there too; the gate test's scratch copy leaves it out and lints the conversion of now under `src/r2c` |
 | `tools/report2ui5` | `report2UI5`, a Node CLI (no ABAP object) that converts a classic report into a report class of this addon - THE generator of this repository, see below |
 | `tools/report2cloud/lib` | the path of the converter before its rename - three re-exports of `tools/report2ui5/lib/{convert,textpool,report}.mjs` for abap2UI5/mcp-server's `migrate_report`; nothing else goes there |
-| `scripts/unit.mjs` | `npm run unit` - the ABAP Unit tests in the transpiled backend, tables included |
+| `scripts/unit.mjs` | `npm run unit` - the ABAP Unit tests in the transpiled backend, ui-kit's tables included |
 | `site/`, `scripts/build-site.mjs` | `npm run site` - the GitHub Pages site, a VitePress site (`site/.vitepress`: config, theme, the `Playground` component): `index.md` (home), `guide.md`, `samples.md` - the converted reports of the corpus, `playground.md` - top to bottom: (1) start from your own source, a GitHub link or an abapGit zip (tabs; a folder or a zip lists its reports, each opens as your own source), (2) the class, (3) the preview (Run), (4) the conversion in detail (tabs: what happened, refused, to do, mapped, migration report, package summary) (`<Playground part="samples|playground" />`). Its code is `site/playground.mjs` (plain DOM by element id, `export mount( { go } )`: it sets up the sections the page has and answers the function that takes its window listeners down - VitePress navigates without a reload; "Edit it in the playground" keeps the sample as your own report and navigates with `go`). The GitHub import is `site/github.mjs` (`node --test scripts/site-github.test.mjs`): a file from raw.githubusercontent.com, the report files of a folder found with the GitHub API without a login (60 requests an hour) - both answer cross-origin, nothing goes through a server of ours; `?github=<link>` on the playground imports at once. No element id `app`: it is VitePress' root (the preview frame is `own-app`), bundled with esbuild into `site/public/r2u/` with `examples.json` and `runtime.json` (generated, git-ignored, fetched relative to the bundle), which `Playground.vue` imports when mounted; then VitePress builds into `build/site` (`.github/workflows/pages.yaml` deploys it from main). `npm run site:dev` is the dev server. The page styles of the playground are `site/.vitepress/theme/playground.css`, under `.r2u` and on the theme's colors. The converter stays browser-safe: no `node:` import in `tools/report2ui5/lib/convert*.mjs` and what they import (`report.mjs`, `refusals.mjs`, `abap.mjs`, `abapgit.mjs`, `textpool.mjs`, `includes.mjs`, `package.mjs`) - file access belongs to the CLI |
-| `scripts/playground-runtime.mjs` | `runtime.json` of the site: what the abap2UI5 playground (https://abap2ui5.github.io/browser-playground/) needs beside a converted class - the classes and interfaces of `src/01`, its tables with their data elements written in as built-in types (the playground knows no data elements; a source naming one names the table field instead), the demo tables SCARR, SPFLI, SFLIGHT and the structure SNODETEXT of `tools/report2ui5/test/ddic` (their rows: `test/runtime/seed.mjs`, filled in by the page). The page frames the playground's app-only view (`?embed=1&view=app`) with these files in the URL's fragment and follows its `postMessage`s: `status`, and `problems` (the abaplint errors that stopped a Run). The playground carries nothing of reports - keep it that way. Messages of the report's own message class show as their key there (its T100 is a table of open-abap and cannot be seeded). `node --test scripts/playground-runtime.test.mjs` |
+| `scripts/playground-runtime.mjs` | `runtime.json` of the site: what the abap2UI5 playground (https://abap2ui5.github.io/browser-playground/) needs beside a converted class - the classes and interfaces of `src/01` (it has no data element - the playground knows none), the objects of ui-kit the runtime calls, the demo tables SCARR, SPFLI, SFLIGHT and the structure SNODETEXT of `tools/report2ui5/test/ddic` (their rows: `test/runtime/seed.mjs`, filled in by the page). The page frames the playground's app-only view (`?embed=1&view=app`) with these files in the URL's fragment and follows its `postMessage`s: `status`, and `problems` (the abaplint errors that stopped a Run). The playground carries nothing of reports - keep it that way. Messages of the report's own message class show as their key there (its T100 is a table of open-abap and cannot be seeded). `node --test scripts/playground-runtime.test.mjs` |
 | `.github/abaplint` | the Cloud and 7.02 gate configs; `abaplint.jsonc` at the root is the v750 inner loop |
+
+Packages: utilities in `src/00`, samples in `src/99`.
 
 Naming: every class is `Z2UI5_CL_CGUI_*` / `Z2UI5_CX_CGUI_*`, every interface
 `Z2UI5_IF_CGUI_*` (abaplint `object_naming`), at most 25 characters (namespace
-rename, see below). Only `CLAS`, `INTF`, `DEVC`,
-`TABL` and `DTEL` objects (`allowed_object_types`) - no programs, no
-function groups, no tooling that runs on the stack: everything under `src/`
-is ABAP Cloud ready, transpilable to Node and downportable to 7.02. The
-tables and data elements use built-in types (`CHAR`, `STRG`) or data
-elements that are released on ABAP Cloud and exist on 7.02 (`MANDT`,
-`TIMESTAMPL`, `TZNTSTMPL`, `CHAR40`) - never an on-premise one such as
-`SEOCLSNAME` or `XUBNAME`. Report and class generation runs in Node only
+rename, see below). Only `CLAS`, `INTF` and `DEVC` objects
+(`allowed_object_types`) - no tables (what the runtime keeps lives in
+ui-kit's tables), no programs, no function groups, no tooling that runs on
+the stack: everything under `src/` is ABAP Cloud ready, transpilable to Node
+and downportable to 7.02. Report and class generation runs in Node only
 (`tools/report2ui5`).
 
 ## Dependencies
@@ -40,13 +40,36 @@ elements that are released on ABAP Cloud and exist on 7.02 (`MANDT`,
 - abap2UI5 — only its public API: `z2ui5_if_app`, `z2ui5_if_client`,
   `z2ui5_cl_ui5_view_builder`. Never the frozen `z2ui5_cl_xml_view` or
   anything under its `src/99`, never core internals such as
-  `z2ui5_cl_ui5_util_context` (copy a helper into `z2ui5_cl_cgui_context`
-  instead).
-Nothing else. The popups (value help, ranges, confirmation, decisions,
-values, files, the transport request) are classes of this addon
-(`z2ui5_cl_cgui_popup`, `_select`, `_range`, `_file`, `_transport`), in its
-style - do not bring a dependency on abap2UI5-addons/popups back; copy what
-is needed and adapt it.
+  `z2ui5_cl_ui5_util_context` (take a helper from ui-kit's util context, or
+  write it into `z2ui5_cl_cgui_context`).
+- [ui-kit](https://github.com/abap2UI5-addons/ui-toolkit) — its `src/00` (util):
+  `z2ui5_cl_utk_util_context` (ZIP, the XML reader, type kinds, time
+  zones, conversion exits, the UI5 binding helpers, ...), `z2ui5_cl_utk_util_xlsx`
+  (the Excel workbooks of the ALV export) and `z2ui5_cx_utk_util_error`;
+  the popups of its `src/01` (pop) - `z2ui5_cl_utk_pop_decide`, `_confirm`,
+  `_values`, `_inform` (the F1 help), `_select` (the value help, the variant
+  catalog), `_range` (the multiple selection), `_file_ul` (the upload) and
+  `_show_tr` (the transport request), every one created by
+  `z2ui5_cl_cgui_popup` with this addon's texts and the report's event; and
+  the two stores: `z2ui5_cl_utk_var_store` of its
+  `src/03` (var) (the selection variants, table `Z2UI5_UTK3`) and
+  `z2ui5_cl_utk_layo_store` of its `src/02` (layo)
+  (the ALV layouts, tables `Z2UI5_UTK1` / `Z2UI5_UTK2`). Pinned by commit in
+  `.github/deps.json`; the abaplint configs read the same branch (`main`) with a
+  files glob that names these objects one by one - the other objects of
+  `src/01` (pop), `src/03` (var) and `src/02` (layo) call each other and do not lint alone,
+  and the namespace rename lints what the glob takes. ui-toolkit's `main` is
+  v750 code; the 7.02 gate (`.github/scripts/check-702.sh`) clones the pinned
+  commit into `build/702/ui-toolkit`, downports it with ui-toolkit's own
+  `abap_702.jsonc` and reads it as a local dependency (no `url`). The transpiled builds
+  - `npm run unit`, the runtime tests of report2UI5, the playground's
+  `runtime.json` - take ui-kit's `src/00` (util) and the objects of
+  `UI_KIT_OBJECTS` from `scripts/ui-kit.mjs` (a checkout at the pin under
+  `.deps/ui-kit`, or `UI_KIT_HOME`); a further object of ui-kit goes into
+  that list and into the three globs together. A feature a popup or a store
+  lacks is added in ui-kit (7.02 there, `npm run downport`), never as a
+  copy here.
+Nothing else. Do not bring a dependency on abap2UI5-addons/popups back.
 
 abaplint resolves abap2UI5 as a git dependency. The core is **pinned to a
 release tag** (the `"branch"` key of the abap2UI5 dependency, abap2UI5
@@ -148,11 +171,13 @@ toolbar and the grid are not frozen.
   to `selected` - so a table that brings a `ZZSELKZ` comes up checked. The
   popup heads a column with the DDIC label of its type, and with `STRING`
   for a string: give value lists character types.
-- **Variants live in table `Z2UI5_T_19` by default**
-  (`z2ui5_cl_cgui_variant_db`: shared and protected variants, one owner each,
-  set after `initialization( )` unless it chose otherwise);
-  `set_variant_store( store )` plugs in another `z2ui5_if_cgui_variants`,
-  `set_variant_store( )` without one keeps them in the browser's local
+- **Variants live in ui-kit's table `Z2UI5_UTK3` by default**
+  (`z2ui5_cl_utk_var_store`, created by `z2ui5_cl_cgui_variant=>store( )`:
+  shared and protected variants, one owner each, HANDLE01 the report,
+  HANDLE04 `SELSCREEN`; set after `initialization( )` unless it chose
+  otherwise); `set_variant_store( store )` plugs in another
+  `z2ui5_cl_utk_var_store` (a subclass), `set_variant_store( )` without one keeps them in
+  the browser's local
   storage. For the browser's storage, the invisible `z2ui5:Storage` control reads the catalog
   into the PUBLIC `mv_cgui_variants` and fires `finished` while the first
   view still renders - the wire needs `check_queue_last`, or the event is
@@ -171,14 +196,16 @@ toolbar and the grid are not frozen.
   core rolls back). The two stores commit after their own `MODIFY` /
   `DELETE` as well, so they stay persistent when used without the report;
   their DANGEROUS tests commit the cleanup in `teardown`.
-- **ALV layouts live in table `Z2UI5_T_18` by default**
-  (`z2ui5_cl_cgui_layout_db`, one namespace per report class and ALV handle -
-  the attribute `alv( )` shows): shared and protected like the variants, and
-  the default layout is personal - the store keeps one per user and counts
-  the flag for its owner only. `set_layout_store( store )` plugs in another
-  `z2ui5_if_cgui_layouts`; `set_layout_store( )` without one keeps the
-  layouts with the selection variants (`#L#` names). The report tests plug in
-  an in-memory store, so only the store's own DANGEROUS test writes the table.
+- **ALV layouts live in ui-kit's tables `Z2UI5_UTK1` / `Z2UI5_UTK2` by default**
+  (`z2ui5_cl_utk_layo_store`, created by `z2ui5_cl_cgui_layout=>store( )`:
+  CONTROL `ALV`, one namespace per report class and ALV handle - the
+  attribute `alv( )` shows - a row per column): shared and protected like
+  the variants, and the default layout is personal - the store keeps one per
+  user and counts the flag for its owner only. `set_layout_store( store )`
+  plugs in another `z2ui5_cl_utk_layo_store` (a subclass); `set_layout_store( )` without
+  one keeps the layouts with the selection variants (`#L#` names). The
+  report tests plug in an in-memory store, so only the store's own DANGEROUS
+  test (in ui-kit) writes the tables.
 - **ABAP Cloud has no `WRITE ... TO`, no spool, no SAP memory, no background
   job API that is also on 7.02.** The list formats with string templates
   (an edit mask by hand, the date formats from the user's separator, a
@@ -226,28 +253,17 @@ toolbar and the grid are not frozen.
   screen calls `view_display( )` — unless a popup app was called in the same
   roundtrip (`mv_cgui_nav`).
 
-- **`z2ui5_cl_cgui_xlsx` is a copy - change it in abap-util.** The class
-  and its test include are abap-util's `zabaputil_cl_util_xlsx` with three
-  names replaced (`zabaputil_cl_util_xlsx`, `zabaputil_cl_util_context`,
-  `zabaputil_cx_util_error`), nothing else. A fix goes to abap-util first
-  and is copied from there, so the two do not drift; this repository's
-  stricter lint is the reason abap-util's class is written the way it is.
-  The class names no SAP class: ZIP, the XML reader (sXML, node by node),
-  the type kinds and the conversions it needs are methods of
-  `z2ui5_cl_cgui_context`, copied from abap-util's context class. Its reading
-  tests are slow in the transpiled runtime (the runtime's XML parser searches
-  the document from the start for every node) - keep their workbooks small.
-  `.github/abap-util.json` names the copy and the abap-util commit it was
-  taken from; abap-util's `sync-check` (`node ../abap-util/.github/scripts/sync-check.mjs
-  --consumer .`) has to report 0 findings for it. The context class is not
-  in the manifest: it is this repository's own class (32 methods abap-util
-  does not have, 13 written its own way), into which the methods the XLSX
-  class calls are copied. Where its own form differs from abap-util's, the
-  XLSX class takes both: it reads a fixed value's text by position (the third
-  component - `descr` in abap-util, `text` here), and
-  `rtti_get_t_ddic_fixed_values( rollname )` here answers through this
-  class's `rtti_get_fixed_values( )`. Bring the context under the manifest
-  only together with a sync of those 45 differences into abap-util.
+- **The utilities shared with abap-util are ui-kit's.** The Excel
+  workbooks (`z2ui5_cl_utk_util_xlsx`) and the helpers
+  `z2ui5_cl_cgui_context` had copied from abap-util's context class (ZIP,
+  the XML reader, type kinds, time zones, conversion exits, the UI5 binding
+  helpers - every method that was the same as the master) are called from
+  ui-kit's `z2ui5_cl_utk_util_context`; a fix goes to abap-util and from
+  there into ui-kit, never into a copy here. `z2ui5_cl_cgui_context` keeps
+  only what is this repository's own: the methods abap-util does not have,
+  and the few it writes its own way (`conv_get_xstring_by_string( )`,
+  `c_escape_xml( )`, the base64 and URL conversions, `conv_alpha_in( )`, ...).
+  Before adding a helper here, look in ui-kit's util context.
 
 ## report2UI5
 
@@ -301,7 +317,7 @@ from it is rewritten by hand), measured weekly by
 - **A class that lints is not a class that runs.**
   `npm run test:report2ui5:runtime` (opt-in; needs an mcp-server checkout
   at `MCP_SERVER_HOME` or `../mcp-server`, git and network) transpiles the
-  corpus classes with `src/01` (its tables and data elements included)
+  corpus classes with `src/01` (and ui-kit's objects and tables)
   and the seeded flight table stubs
   against `@abap2ui5/node-runtime` and operates every report through the
   JSON protocol of the frontend (mcp-server's app client): fields, Execute,

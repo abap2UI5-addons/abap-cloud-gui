@@ -55,27 +55,24 @@ What it is not:
   higher; NetWeaver 7.02 - 7.40 with the branch `702`, downported automatically
   from `main` on every push, or a downported release copy (see
   [Compatibility](#compatibility))
-- [abap2UI5](https://github.com/abap2UI5/abap2UI5) - nothing else: the popups
-  (value help, ranges, confirmation, values, transport request) are classes
-  of this addon
+- [abap2UI5](https://github.com/abap2UI5/abap2UI5)
+- [abap2UI5-addons/ui-toolkit](https://github.com/abap2UI5-addons/ui-toolkit) - its
+  utilities (the Excel workbooks, ZIP, XML, conversions), its popups (decide,
+  confirm, inform, values, value help, multiple selection, file upload,
+  transport request) and its stores of the selection variants and the ALV
+  layouts (tables `Z2UI5_UTK3`, `Z2UI5_UTK1`, `Z2UI5_UTK2`)
 
-**Renumbered tables (2026-11).** The tables follow the numbering all addons share now: `Z2UI5_CGUI_LAY` is `Z2UI5_T_18`, `Z2UI5_CGUI_VAR` is `Z2UI5_T_19`. The pull creates the new tables empty, and the data stays in the old ones. Copy it once per client before you delete an old table - for each pair, in a scratch report:
-
-```abap
-DATA lr_rows TYPE REF TO data.
-FIELD-SYMBOLS <rows> TYPE STANDARD TABLE.
-CREATE DATA lr_rows TYPE STANDARD TABLE OF ('Z2UI5_T_18').
-ASSIGN lr_rows->* TO <rows>.
-SELECT * FROM ('Z2UI5_CGUI_LAY') INTO TABLE <rows>.
-MODIFY ('Z2UI5_T_18') FROM TABLE <rows>.
-COMMIT WORK.
-```
+**Variants and layouts moved to ui-kit (2026-11).** The selection variants
+and the ALV layouts are kept in ui-kit's tables now; this repository has no
+table any more. Variants and layouts saved before are not taken over -
+abapGit offers to delete the old tables `Z2UI5_T_19` / `Z2UI5_T_18` and the
+data elements `Z2UI5_CGUI_VAR_*`.
 
 **Steps** - with [abapGit](https://abapgit.org), in this order:
 
 1. [abap2UI5](https://github.com/abap2UI5/abap2UI5)
-2. this repository - classes, two interfaces and the two tables
-   `Z2UI5_T_19` / `Z2UI5_T_18`; nothing else to set up. A release
+2. [abap2UI5-addons/ui-toolkit](https://github.com/abap2UI5-addons/ui-toolkit)
+3. this repository - classes and interfaces; nothing else to set up. A release
    (a tag `vX.Y.Z`, [CHANGELOG.md](CHANGELOG.md)) is what to pin: pull the
    tag, or import the zip of its
    [GitHub release](https://github.com/abap2UI5-addons/abap-cloud-gui/releases)
@@ -83,7 +80,7 @@ COMMIT WORK.
    Branch `main` is the newest state the CI proved
 
 **Start** - run a sample like any abap2UI5 app, e.g.
-`?app_start=z2ui5_cl_cgui_sample_05` for a complete report.
+`?app_start=z2ui5_cl_cgui_app_smp_05` for a complete report.
 
 ### Parallel installation (namespace rename)
 
@@ -128,7 +125,7 @@ ENDCLASS.
 
 Start it like any abap2UI5 app (`?app_start=zcl_hello`): the selection screen
 comes up, **Execute** runs the report and shows the list, **Back** returns to
-the selection screen. For more, run the samples below — `z2ui5_cl_cgui_sample_05`
+the selection screen. For more, run the samples below — `z2ui5_cl_cgui_app_smp_05`
 is a complete report.
 
 ## Features
@@ -141,8 +138,9 @@ is a complete report.
 | `z2ui5_cl_cgui_alv` | `CL_SALV_TABLE` — columns and headers from RTTI/DDIC, sort, filter, double click |
 | `z2ui5_cl_cgui_tree` | `CL_SALV_TREE` — an ALV tree with lazy nodes and checkboxes |
 | `z2ui5_cl_cgui_variant` | selection variants — get, save, delete, start with a variant |
-| `z2ui5_cl_cgui_variant_db` | the server store of the selection variants — table `Z2UI5_T_19`, shared and protected variants |
-| `z2ui5_cl_cgui_layout`, `z2ui5_cl_cgui_layout_db` | the ALV layout dialog and the store of the layouts — table `Z2UI5_T_18`, shared, protected and a default per user |
+| `z2ui5_cl_utk_var_store` (ui-kit) | the server store of the selection variants — table `Z2UI5_UTK3`, shared and protected variants |
+| `z2ui5_cl_cgui_layout`, `z2ui5_cl_utk_layo_store` (ui-kit) | the ALV layout dialog and the store of the layouts — tables `Z2UI5_UTK1` / `Z2UI5_UTK2`, shared, protected and a default per user |
+| `z2ui5_cl_cgui_popup` | the popups of ui-kit with the texts of this addon - decide, confirm, values, value help, multiple selection, upload, transport request |
 | `z2ui5_cl_cgui_context` | helpers — among them `range_check( )`, the `IN` of a select-option for internal tables |
 
 Everything is ABAP Cloud ready, transpilable to Node and downportable to
@@ -427,12 +425,12 @@ METHOD initialization.
 ENDMETHOD.
 ```
 
-The variants are kept in table `Z2UI5_T_19`
-(`z2ui5_cl_cgui_variant_db`), one namespace per report class — nothing to
+The variants are kept in ui-kit's table `Z2UI5_UTK3`
+(`z2ui5_cl_utk_var_store`), one namespace per report class — nothing to
 set up, on ABAP Cloud as on premise: shared with all users, protected against
 changes of others, one owner each. A store of your own - another table, a
-RAP business object - implements `z2ui5_if_cgui_variants` (load, save,
-delete, check_sharing) and is set with `set_variant_store( store )` in
+RAP business object - inherits from ui-kit's `z2ui5_cl_utk_var_store`,
+redefines load( ), save( ), delete( ) and check_sharing( ) and is set with `set_variant_store( store )` in
 `initialization( )`. `set_variant_store( )` without a store keeps the
 variants in the browser's local storage instead - per browser and device,
 another device starts without them:
@@ -488,9 +486,9 @@ The layout button of every ALV opens the classic "Change Layout": the
 columns shown and their order, sort, totals and subtotals. A layout is saved
 under a name, shared with all users or protected when wanted, and one of
 them is the user's default - the report starts with it. They are kept in
-table `Z2UI5_T_18` (`z2ui5_cl_cgui_layout_db`), one namespace per report
-class and ALV. A store of your own implements `z2ui5_if_cgui_layouts`
-and is set with `set_layout_store( store )` in `initialization( )`;
+ui-kit's tables `Z2UI5_UTK1` and `Z2UI5_UTK2` (`z2ui5_cl_utk_layo_store`), one
+namespace per report class and ALV. A store of your own inherits from
+ui-kit's `z2ui5_cl_utk_layo_store`, redefines its four methods and is set with `set_layout_store( store )` in `initialization( )`;
 `set_layout_store( )` without a store keeps the layouts with the selection
 variants.
 
@@ -504,7 +502,7 @@ attributes, which the page's content security policy lets in.
 `set_chart( abap_false )` takes the button off the toolbar.
 
 **Export** writes the ALV as CSV or as an Excel file (Office Open XML, written
-by `z2ui5_cl_cgui_xlsx` - no `CL_SALV_TABLE`, no abap2xlsx): a number is a
+by ui-kit's `z2ui5_cl_utk_util_xlsx` - no `CL_SALV_TABLE`, no abap2xlsx): a number is a
 number cell, a date a date, a time a time, a flag a boolean. A report can use
 the class for its own workbooks, to write and to read them. **Print** hands the output to the
 browser as a PDF - ABAP Cloud has no spool. The PDF is written in ABAP
@@ -532,14 +530,14 @@ lo_report->cgui_run_in_background( EXPORTING values   = values
 
 | Class | Shows |
 |---|---|
-| `z2ui5_cl_cgui_sample_01` | the selection screen on its own — every field type, blocks, a line, a button |
-| `z2ui5_cl_cgui_sample_02` | the list on its own — colors, checkbox, icon, pages, hotspots with `HIDE` |
-| `z2ui5_cl_cgui_sample_03` | the ALV on its own — column texts, a hidden column, row click |
-| `z2ui5_cl_cgui_sample_04` | the smallest report — hello world |
-| `z2ui5_cl_cgui_sample_05` | a complete report — select-option, F4 help, radio buttons for ALV or list, drilldown, reset with a confirmation popup, starts with the variant `DEFAULT` |
-| `z2ui5_cl_cgui_sample_06` | a dynamic selection screen — `MODIF ID`, `USER-COMMAND`, `LOOP AT SCREEN`, read-only and password fields, `NO-DISPLAY`, `AT SELECTION-SCREEN ON field` |
-| `z2ui5_cl_cgui_sample_07` | value helps — standard F4 from domain fixed values and value table, own F4 for a parameter and a select-option |
-| `z2ui5_cl_cgui_sample_11` | a dynpro — `CALL SCREEN`, PBO with status and `LOOP AT SCREEN`, PAI with a push button, `LEAVE TO SCREEN 0` and the list after the screen |
+| `z2ui5_cl_cgui_app_smp_01` | the selection screen on its own — every field type, blocks, a line, a button |
+| `z2ui5_cl_cgui_app_smp_02` | the list on its own — colors, checkbox, icon, pages, hotspots with `HIDE` |
+| `z2ui5_cl_cgui_app_smp_03` | the ALV on its own — column texts, a hidden column, row click |
+| `z2ui5_cl_cgui_app_smp_04` | the smallest report — hello world |
+| `z2ui5_cl_cgui_app_smp_05` | a complete report — select-option, F4 help, radio buttons for ALV or list, drilldown, reset with a confirmation popup, starts with the variant `DEFAULT` |
+| `z2ui5_cl_cgui_app_smp_06` | a dynamic selection screen — `MODIF ID`, `USER-COMMAND`, `LOOP AT SCREEN`, read-only and password fields, `NO-DISPLAY`, `AT SELECTION-SCREEN ON field` |
+| `z2ui5_cl_cgui_app_smp_07` | value helps — standard F4 from domain fixed values and value table, own F4 for a parameter and a select-option |
+| `z2ui5_cl_cgui_app_smp_11` | a dynpro — `CALL SCREEN`, PBO with status and `LOOP AT SCREEN`, PAI with a push button, `LEAVE TO SCREEN 0` and the list after the screen |
 
 
 ### The converted reports: src/03
@@ -593,7 +591,7 @@ into the methods of the same name, `WRITE` / `FORMAT` / `HIDE` into the list,
 
 ```bash
 npm ci
-npm run report2ui5 -- zflights.prog.abap --out src/02
+npm run report2ui5 -- zflights.prog.abap --out src/99
 ```
 
 The includes of a report are read from beside it, as abapGit writes them,
@@ -760,14 +758,14 @@ Selection screen
 - [x] A phone layout of the selection screen: labels above the fields, a
       select-option's from and to and a line of fields wrap instead of
       squeezing (the browser test checks it at 390 px, themed)
-- [x] Selection variants on the server (table `Z2UI5_T_19`): shared
+- [x] Selection variants on the server (ui-kit's table `Z2UI5_UTK3`): shared
       and protected variants, a pluggable store beside the browser's local
       storage, dynamic date values
 
 Output
 
-- [x] ALV: Excel export (Office Open XML), layouts on the server (table
-      `Z2UI5_T_18`, shared, protected, a default per user)
+- [x] ALV: Excel export (Office Open XML), layouts on the server (ui-kit's
+      tables `Z2UI5_UTK1` / `Z2UI5_UTK2`, shared, protected, a default per user)
 - [x] ALV: formatted dates, times and amounts (the locale of the browser),
       totals and subtotals, hotspot per column, toolbar with own functions,
       editable cells
@@ -793,7 +791,7 @@ Messages and logging
 Dialogs and screens
 
 - [x] Popups: transport request selection - `popup_transport( )` /
-      `_popup( )->transport( )`, `z2ui5_cl_cgui_transport`, beside
+      `_popup( )->transport( )`, ui-kit's `z2ui5_cl_utk_pop_show_tr`, beside
       `POPUP_TO_DECIDE` and `POPUP_GET_VALUES`; no popup of another addon is
       needed any more
 - [x] `CALL SCREEN` of a screen in another class - the dynpro of a

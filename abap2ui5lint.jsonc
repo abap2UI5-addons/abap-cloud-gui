@@ -13,7 +13,7 @@
 
   "rules": {
     // The components in src/01 are no apps: stringify( ) hands the view to
-    // the app that calls it, which displays it - the samples in src/02 do.
+    // the app that calls it, which displays it - the samples in src/99 do.
     "view-never-displayed": {
       "exclude": [
         "z2ui5_cl_cgui_selscreen\\.",

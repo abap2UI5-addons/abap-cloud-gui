@@ -25,7 +25,7 @@ CLASS z2ui5_cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
       BEGIN OF ty_s_ctx,
         app           TYPE REF TO object,
         client        TYPE REF TO z2ui5_if_client,
-        store         TYPE REF TO z2ui5_if_cgui_variants,
+        store         TYPE REF TO z2ui5_cl_utk_var_store,
         key           TYPE string,
         batch         TYPE abap_bool,
         fields        TYPE REF TO z2ui5_cl_cgui_selscreen=>ty_t_field,
@@ -99,7 +99,7 @@ CLASS z2ui5_cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
     CLASS-METHODS variant_save
       IMPORTING
         ctx           TYPE ty_s_ctx
-        popup         TYPE REF TO z2ui5_cl_cgui_popup
+        popup         TYPE REF TO z2ui5_cl_utk_pop_values
       RETURNING
         VALUE(result) TYPE string
       RAISING
@@ -167,7 +167,7 @@ CLASS z2ui5_cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
     CLASS-METHODS su3_result
       IMPORTING
         ctx           TYPE ty_s_ctx
-        popup         TYPE REF TO z2ui5_cl_cgui_popup
+        popup         TYPE REF TO z2ui5_cl_utk_pop_values
       RETURNING
         VALUE(result) TYPE abap_bool
       RAISING
@@ -178,7 +178,7 @@ CLASS z2ui5_cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
     CLASS-METHODS spro_result
       IMPORTING
         ctx           TYPE ty_s_ctx
-        popup         TYPE REF TO z2ui5_cl_cgui_popup
+        popup         TYPE REF TO z2ui5_cl_utk_pop_values
       RETURNING
         VALUE(result) TYPE abap_bool
       RAISING
@@ -248,6 +248,25 @@ CLASS z2ui5_cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
         VALUE(result) TYPE z2ui5_if_client=>ty_t_name_value.
 
   PRIVATE SECTION.
+
+    "! save into the store - its refusal as z2ui5_cx_cgui_error
+    CLASS-METHODS store_save
+      IMPORTING
+        store   TYPE REF TO z2ui5_cl_utk_var_store
+        app     TYPE clike
+        variant TYPE z2ui5_cl_utk_var_store=>ty_s_variant
+      RAISING
+        z2ui5_cx_cgui_error.
+
+    "! delete in the store - its refusal as z2ui5_cx_cgui_error
+    CLASS-METHODS store_delete
+      IMPORTING
+        store TYPE REF TO z2ui5_cl_utk_var_store
+        app   TYPE clike
+        name  TYPE clike
+      RAISING
+        z2ui5_cx_cgui_error.
+
     "! ID=value lines of the values of a variant
     CLASS-METHODS spa_lines
       IMPORTING
@@ -267,7 +286,7 @@ CLASS z2ui5_cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
     "! the dynamic dates of the popup into the values of a variant
     CLASS-METHODS variant_dynamic_dates
       IMPORTING
-        popup  TYPE REF TO z2ui5_cl_cgui_popup
+        popup  TYPE REF TO z2ui5_cl_utk_pop_values
       CHANGING
         values TYPE z2ui5_cl_cgui_variant=>ty_t_value.
 
@@ -275,7 +294,7 @@ CLASS z2ui5_cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
     "! value, the new ID and its value added
     CLASS-METHODS popup_values
       IMPORTING
-        popup         TYPE REF TO z2ui5_cl_cgui_popup
+        popup         TYPE REF TO z2ui5_cl_utk_pop_values
       RETURNING
         VALUE(result) TYPE z2ui5_if_client=>ty_t_name_value.
 
@@ -366,8 +385,9 @@ CLASS z2ui5_cl_cgui_memory IMPLEMENTATION.
   METHOD variant_put.
 
     IF ctx-store IS BOUND.
-      ctx-store->save( report  = ctx-key
-                       variant = variant ).
+      store_save( store   = ctx-store
+                  app     = ctx-key
+                  variant = variant ).
       variant_load( ctx ).
       RETURN.
     ENDIF.
@@ -383,8 +403,9 @@ CLASS z2ui5_cl_cgui_memory IMPLEMENTATION.
   METHOD variant_remove.
 
     IF ctx-store IS BOUND.
-      ctx-store->delete( report = ctx-key
-                         name   = name ).
+      store_delete( store = ctx-store
+                    app   = ctx-key
+                    name  = name ).
       variant_load( ctx ).
       RETURN.
     ENDIF.
@@ -476,8 +497,10 @@ CLASS z2ui5_cl_cgui_memory IMPLEMENTATION.
                                     values    = lt_value
                                     shared    = xsdbool( popup->result_value( `SHARED` ) IS NOT INITIAL )
                                     protected = xsdbool( popup->result_value( `PROTECTED` ) IS NOT INITIAL )
-                                    protect   = popup->result_keys( `PROTECT` )
-                                    hide      = popup->result_keys( `HIDE` ) ) ).
+                                    protect   = z2ui5_cl_cgui_popup=>field_keys( fields = popup->result( )-fields
+                                                                                 name   = `PROTECT` )
+                                    hide      = z2ui5_cl_cgui_popup=>field_keys( fields = popup->result( )-fields
+                                                                                 name   = `HIDE` ) ) ).
     ctx-variant->* = lv_name.
     result = lv_name.
 
@@ -559,11 +582,12 @@ CLASS z2ui5_cl_cgui_memory IMPLEMENTATION.
 
     " a server store keeps them for the user - else the browser
     IF ctx-store IS BOUND.
-      ctx-store->save( report  = z2ui5_cl_cgui_report=>cv_cgui_spa_report
-                       variant = VALUE #( name   = to_upper( sy-uname )
-                                          text   = 'User parameters'(002)
-                                          values = VALUE #( FOR ls_spa IN values
-                                                            ( name = ls_spa-n kind = `P` low = ls_spa-v ) ) ) ).
+      store_save( store   = ctx-store
+                  app     = z2ui5_cl_cgui_report=>cv_cgui_spa_report
+                  variant = VALUE #( name   = to_upper( sy-uname )
+                                     text   = 'User parameters'(002)
+                                     values = VALUE #( FOR ls_spa IN values
+                                                       ( name = ls_spa-n kind = `P` low = ls_spa-v ) ) ) ).
       RETURN.
     ENDIF.
     browser_keep( ctx    = ctx
@@ -662,7 +686,7 @@ CLASS z2ui5_cl_cgui_memory IMPLEMENTATION.
 
   METHOD su3_result.
 
-    IF popup->result( )-confirmed = abap_false.
+    IF popup->result( )-check_confirmed = abap_false.
       RETURN.
     ENDIF.
     spa_set( ctx    = ctx
@@ -675,7 +699,7 @@ CLASS z2ui5_cl_cgui_memory IMPLEMENTATION.
 
     DATA lt_value TYPE z2ui5_cl_cgui_variant=>ty_t_value.
 
-    IF popup->result( )-confirmed = abap_false OR ctx-store IS NOT BOUND.
+    IF popup->result( )-check_confirmed = abap_false OR ctx-store IS NOT BOUND.
       RETURN.
     ENDIF.
     LOOP AT popup_values( popup ) INTO DATA(ls_value).
@@ -683,11 +707,12 @@ CLASS z2ui5_cl_cgui_memory IMPLEMENTATION.
     ENDLOOP.
 
     " shared: every user reads them, not only the one who saved them
-    ctx-store->save( report  = z2ui5_cl_cgui_report=>cv_cgui_spa_report
-                     variant = VALUE #( name   = z2ui5_cl_cgui_report=>cv_cgui_spa_customizing
-                                        text   = 'Customizing parameters'(003)
-                                        values = lt_value
-                                        shared = abap_true ) ).
+    store_save( store   = ctx-store
+                app     = z2ui5_cl_cgui_report=>cv_cgui_spa_report
+                variant = VALUE #( name   = z2ui5_cl_cgui_report=>cv_cgui_spa_customizing
+                                   text   = 'Customizing parameters'(003)
+                                   values = lt_value
+                                   shared = abap_true ) ).
     ctx-spa_cust->* = spa_lines( lt_value ).
     result = abap_true.
 
@@ -705,9 +730,10 @@ CLASS z2ui5_cl_cgui_memory IMPLEMENTATION.
     ENDIF.
     IF field-kind = z2ui5_cl_cgui_selscreen=>cs_field_kind-select_option.
       ASSIGN lr_val->* TO <range>.
-      z2ui5_cl_cgui_range=>rows_to_range( EXPORTING rows  = VALUE #( ( sign = `I` option = `EQ` low = value ) )
-                                          IMPORTING error = DATA(lv_error)
-                                          CHANGING  range = <range> ).
+      z2ui5_cl_utk_pop_range=>rows_to_range( EXPORTING rows  = VALUE #( ( sign = `I` option = `EQ` low = value ) )
+                                                       texts = z2ui5_cl_cgui_popup=>range_texts( )
+                                             IMPORTING error = DATA(lv_error)
+                                             CHANGING  range = <range> ).
       IF lv_error IS NOT INITIAL.
         CLEAR <range>.
       ENDIF.
@@ -985,6 +1011,32 @@ CLASS z2ui5_cl_cgui_memory IMPLEMENTATION.
       variant_remove( ctx  = ctx
                       name = draft_name( ) ).
     ENDIF.
+
+  ENDMETHOD.
+
+  METHOD store_save.
+
+    TRY.
+        store->save( app     = app
+                     variant = variant ).
+      CATCH z2ui5_cx_utk_util_error INTO DATA(lx_error).
+        RAISE EXCEPTION TYPE z2ui5_cx_cgui_error
+          EXPORTING
+            val = lx_error->get_text( ).
+    ENDTRY.
+
+  ENDMETHOD.
+
+  METHOD store_delete.
+
+    TRY.
+        store->delete( app  = app
+                       name = name ).
+      CATCH z2ui5_cx_utk_util_error INTO DATA(lx_error).
+        RAISE EXCEPTION TYPE z2ui5_cx_cgui_error
+          EXPORTING
+            val = lx_error->get_text( ).
+    ENDTRY.
 
   ENDMETHOD.
 

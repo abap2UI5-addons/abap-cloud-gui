@@ -20,10 +20,11 @@
 // Where the runtime goes:    A2UI5_MCP_WORKSPACE (the MCP server's own
 //                            variable), default ~/.abap2ui5-mcp
 import { spawn } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { pathToFileURL, fileURLToPath } from "node:url";
 import { parseJsonc, REPO } from "../../lib/gate.mjs";
+import { uiKitObjects, uiKitUtil } from "../../../../scripts/ui-kit.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -51,6 +52,8 @@ const OBJECT = /^([a-z0-9_]+)\.(clas|intf|tabl|dtel|ttyp|prog)(\.[a-z_]+)?\.(aba
 function copyObjects(from, to, withTests = false) {
   if (!existsSync(from)) return;
   if (!from.endsWith(".abap") && !from.endsWith(".xml")) {
+    // a folder - a file of another kind (ui-kit's src/00/abaplint.json) is none
+    if (!statSync(from).isDirectory()) return;
     for (const f of readdirSync(from)) copyObjects(join(from, f), to, withTests);
     return;
   }
@@ -121,15 +124,15 @@ export async function runtimeSources({ onLine = () => {} } = {}) {
 
 /**
  * Transpile `files` (generated classes, { name: text }) together with the
- * packages `sources` (default src/01 - every class, interface, table and
- * data element) and the DDIC stubs into a directory inside the
+ * packages `sources` (default src/00 and src/01 - every class, interface, table and
+ * data element), src/00 of ui-kit (scripts/ui-kit.mjs) and the DDIC stubs into a directory inside the
  * runtime's install (the modules resolve the package through its
  * node_modules). `withTests` takes the test includes along and keeps the
  * transpiler's unit-test runner (index.mjs) beside init.mjs - what
  * scripts/unit.mjs runs; the tables are created by init.mjs either way.
  * Resolves { ok, dir, apps, version, reason? }.
  */
-export async function buildBackend({ files = {}, ddic, seed = [], sources = ["src/01"], withTests = false, tolerant = false, onLine = () => {} }) {
+export async function buildBackend({ files = {}, ddic, seed = [], sources = ["src/00", "src/01"], withTests = false, tolerant = false, onLine = () => {} }) {
   const mcp = resolveMcpServer();
   if (mcp.missing) return { ok: false, reason: mcp.missing };
   const pin = corePin();
@@ -150,7 +153,11 @@ export async function buildBackend({ files = {}, ddic, seed = [], sources = ["sr
   mkdirSync(input);
   mkdirSync(staging);
   mkdirSync(apps);
-  for (const source of sources) copyObjects(join(REPO, source), input, withTests);
+  for (const source of sources) copyObjects(resolve(REPO, source), input, withTests);
+  // the utilities of ui-kit the classes of src/01 call - never their tests
+  copyObjects(uiKitUtil(), input, false);
+  // and the popups and stores of ui-kit the report runtime uses
+  for (const file of uiKitObjects()) copyObjects(file, input, false);
   for (const [name, text] of Object.entries(files)) writeFileSync(join(input, name), text);
   if (ddic) copyObjects(ddic, input);
 

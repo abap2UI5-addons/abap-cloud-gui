@@ -492,22 +492,22 @@ CLASS ltcl_test IMPLEMENTATION.
 
     " read back: the columns the ALV shows under their labels, a NUMC with
     " its zeros as text, a date as a date, a price as a number
-    DATA(lt_cell) = z2ui5_cl_cgui_xlsx=>factory_by_xlsx( lv_xlsx )->get_cells( ).
+    DATA(lt_cell) = z2ui5_cl_utk_util_xlsx=>factory_by_xlsx( lv_xlsx )->get_cells( ).
     DATA(lt_visible) = z2ui5_cl_cgui_alv=>factory( )->get_columns( mo_app->mt_row ).
     cl_abap_unit_assert=>assert_equals( act = lt_cell[ row = 1 col = 1 ]-value
                                         exp = lt_visible[ 1 ]-label ).
     DATA(lv_col) = line_index( lt_visible[ name = `CONNID` ] ).
     cl_abap_unit_assert=>assert_equals(
         act = lt_cell[ row = 2 col = lv_col ]
-        exp = VALUE z2ui5_cl_cgui_xlsx=>ty_s_cell( row = 2 col = lv_col kind = `S` value = `0400` ) ).
+        exp = VALUE z2ui5_cl_utk_util_xlsx=>ty_s_cell( row = 2 col = lv_col kind = `S` value = `0400` ) ).
     lv_col = line_index( lt_visible[ name = `FLDATE` ] ).
     cl_abap_unit_assert=>assert_equals(
         act = lt_cell[ row = 2 col = lv_col ]
-        exp = VALUE z2ui5_cl_cgui_xlsx=>ty_s_cell( row = 2 col = lv_col kind = `D` value = `2026-01-05` ) ).
+        exp = VALUE z2ui5_cl_utk_util_xlsx=>ty_s_cell( row = 2 col = lv_col kind = `D` value = `2026-01-05` ) ).
     lv_col = line_index( lt_visible[ name = `PRICE` ] ).
     cl_abap_unit_assert=>assert_equals(
         act = lt_cell[ row = 2 col = lv_col ]
-        exp = VALUE z2ui5_cl_cgui_xlsx=>ty_s_cell( row = 2 col = lv_col kind = `N` value = `100.5` ) ).
+        exp = VALUE z2ui5_cl_utk_util_xlsx=>ty_s_cell( row = 2 col = lv_col kind = `N` value = `100.5` ) ).
     cl_abap_unit_assert=>assert_equals( act = lt_cell[ row = 4 col = lv_col ]-value
                                         exp = `300` ).
 
@@ -526,7 +526,7 @@ CLASS ltcl_test IMPLEMENTATION.
         )->set_title( `Flights`
         )->set_column_sum( `PRICE`
         )->to_xlsx( mo_app->mt_row ).
-    DATA(lo_read) = z2ui5_cl_cgui_xlsx=>factory_by_xlsx( lv_xlsx ).
+    DATA(lo_read) = z2ui5_cl_utk_util_xlsx=>factory_by_xlsx( lv_xlsx ).
     DATA(lt_cell) = lo_read->get_cells( ).
     cl_abap_unit_assert=>assert_equals( act = lt_cell[ row = 1 col = 1 ]-value
                                         exp = `Flights` ).
@@ -534,8 +534,8 @@ CLASS ltcl_test IMPLEMENTATION.
     DATA(lv_col) = line_index( lt_visible[ name = `PRICE` ] ).
     " header in row 3, three rows, the totals in row 7
     cl_abap_unit_assert=>assert_equals( act = lt_cell[ row = 7 col = lv_col ]-formula
-                                        exp = |SUBTOTAL(109,{ z2ui5_cl_cgui_xlsx=>column_to_letters( lv_col ) }4:|
-                                           && |{ z2ui5_cl_cgui_xlsx=>column_to_letters( lv_col ) }6)| ).
+                                        exp = |SUBTOTAL(109,{ z2ui5_cl_utk_util_xlsx=>column_to_letters( lv_col ) }4:|
+                                           && |{ z2ui5_cl_utk_util_xlsx=>column_to_letters( lv_col ) }6)| ).
     cl_abap_unit_assert=>assert_equals( act = lt_cell[ row = 7 col = 1 ]-value
                                         exp = `Total` ).
 

@@ -3,7 +3,7 @@
 "! are sorted, which columns are summed and which give subtotals. A layout
 "! can be saved under a name, one of them as the default, shared with all
 "! users and protected when the store keeps that; the caller keeps them -
-"! in a layout store (z2ui5_if_cgui_layouts) or as selection variants
+"! in a layout store (ui-kit's z2ui5_cl_utk_layo_store) or as selection variants
 "! whose name starts with cv_prefix, see to_variant( ) / from_variants( ).
 "! The popup leaves with result-action:
 "!   apply  - take over result-layout
@@ -52,19 +52,16 @@ CLASS z2ui5_cl_cgui_layout DEFINITION PUBLIC FINAL CREATE PRIVATE.
       END OF ty_s_row.
     TYPES ty_t_row TYPE STANDARD TABLE OF ty_s_row WITH EMPTY KEY.
 
-    TYPES:
-      "! a saved layout - shared: every user sees it, protected: only its
-      "! owner changes or deletes it (a layout store with sharing)
-      BEGIN OF ty_s_saved,
-        name       TYPE string,
-        is_default TYPE abap_bool,
-        layout     TYPE z2ui5_cl_cgui_alv=>ty_t_layout,
-        shared     TYPE abap_bool,
-        protected  TYPE abap_bool,
-        owner      TYPE string,
-      END OF ty_s_saved.
+    "! a saved layout - ui-kit's: shared every user sees it, protected only
+    "! its owner changes or deletes it (a layout store with sharing)
+    TYPES ty_s_saved TYPE z2ui5_cl_utk_layo_store=>ty_s_saved.
+    TYPES ty_t_saved TYPE z2ui5_cl_utk_layo_store=>ty_t_saved.
 
-    TYPES ty_t_saved TYPE STANDARD TABLE OF ty_s_saved WITH EMPTY KEY.
+    "! the server store of the layouts - ui-kit's z2ui5_cl_utk_layo_store
+    "! (tables Z2UI5_UTK1 and Z2UI5_UTK2) with the texts of this addon
+    CLASS-METHODS store
+      RETURNING
+        VALUE(result) TYPE REF TO z2ui5_cl_utk_layo_store.
 
     TYPES:
       BEGIN OF ty_s_result,
@@ -176,6 +173,14 @@ ENDCLASS.
 
 
 CLASS z2ui5_cl_cgui_layout IMPLEMENTATION.
+
+  METHOD store.
+
+    result = z2ui5_cl_utk_layo_store=>factory(
+        VALUE #( private   = 'Layout &1 is a private layout of user &2'(022)
+                 protected = 'Layout &1 is protected by user &2'(023) ) ).
+
+  ENDMETHOD.
 
   METHOD factory.
 
@@ -537,7 +542,7 @@ CLASS z2ui5_cl_cgui_layout IMPLEMENTATION.
         )->a( n = `class`      v = `sapUiSmallMarginTop`
         )->tag( `Input`
         )->a( n = `value`       v = client->_bind( mv_name )
-        )->a( n = `maxLength`   v = `30`
+        )->a( n = `maxLength`   v = `40`
         )->a( n = `width`       v = `16rem`
         )->a( n = `placeholder` t = CONV #( 'Save as layout (name)'(016) )
         )->tag( `CheckBox`

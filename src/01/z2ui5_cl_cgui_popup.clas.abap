@@ -1,22 +1,26 @@
-"! Popups of the report runtime - POPUP_TO_DECIDE and POPUP_GET_VALUES as an
-"! abap2UI5 app of their own. The caller opens it with nav_app_call( ); on
-"! an answer the popup leaves to the caller with the event it was given, and
-"! the caller reads result( ) of client->get_app_prev( ):
+"! The popups of a report - POPUP_TO_DECIDE, POPUP_TO_CONFIRM and
+"! POPUP_GET_VALUES are ui-kit's popup apps z2ui5_cl_utk_pop_decide,
+"! _confirm and _values. This class creates them with the texts of this
+"! addon (translated in its text pool) and the event the report waits for,
+"! and keeps the public types the report's methods and the classes
+"! report2UI5 writes name: the fields of popup_get_values( ) (ty_t_field,
+"! ty_t_listbox, cs_kind - ui-kit's), the answer of popup_answer( )
+"! (cs_answer), the line of POPUP_TO_DECIDE_LIST (ty_s_spopli) and the
+"! answer of the transport request popup (transport( ), ty_s_transport);
+"! file( ) is ui-kit's upload, z2ui5_cl_utk_pop_file_ul:
 "!   client->nav_app_call( z2ui5_cl_cgui_popup=>decide(
 "!       question = `Save the changes?`
 "!       options  = VALUE #( ( `Save` ) ( `Discard` ) )
 "!       event    = `DECIDED` ) ).
-"! decide( ) answers with the number of the button as answer (`1`, `2`, ...)
-"! or cs_answer-cancel, the classic POPUP_TO_DECIDE. get_values( ) shows
-"! fields - input, date, checkbox or listbox - checks the required ones and
-"! returns them with the values the user entered, the classic
-"! POPUP_GET_VALUES. confirm( ) asks a question with OK and Cancel and
-"! leaves with event on OK and with event_cancel on Cancel, the classic
-"! POPUP_TO_CONFIRM.
+"!   ...
+"!   DATA(lv_answer) = CAST z2ui5_cl_utk_pop_decide( client->get_app_prev( ) )->result( ).
+"! decide( ) answers with the number of the button (`1`, `2`, ...) or
+"! cs_answer-cancel and leaves with event either way; get_values( ) leaves
+"! with event on OK and on Cancel; confirm( ) with event on OK and with
+"! event_cancel on Cancel.
 CLASS z2ui5_cl_cgui_popup DEFINITION PUBLIC FINAL CREATE PRIVATE.
 
   PUBLIC SECTION.
-    INTERFACES z2ui5_if_app.
 
     CONSTANTS:
       BEGIN OF cs_kind,
@@ -33,30 +37,14 @@ CLASS z2ui5_cl_cgui_popup DEFINITION PUBLIC FINAL CREATE PRIVATE.
         ok     TYPE string VALUE `1`,
       END OF cs_answer.
 
-    TYPES:
-      "! a field of get_values( ): value is the text of an input, a date as
-      "! yyyyMMdd, the key of a listbox; flag the value of a checkbox; keys the
-      "! keys picked in a multi listbox (cs_kind-multi)
-      BEGIN OF ty_s_field,
-        name      TYPE string,
-        text      TYPE string,
-        kind      TYPE string,
-        value     TYPE string,
-        flag      TYPE abap_bool,
-        keys      TYPE string_table,
-        required  TYPE abap_bool,
-        read_only TYPE abap_bool,
-      END OF ty_s_field.
-    TYPES ty_t_field TYPE STANDARD TABLE OF ty_s_field WITH EMPTY KEY.
+    "! a field of popup_get_values( ): value is the text of an input, a date
+    "! as yyyyMMdd, the key of a listbox; flag the value of a checkbox; keys
+    "! the keys picked in a multi listbox (cs_kind-multi)
+    TYPES ty_s_field TYPE z2ui5_cl_utk_pop_values=>ty_s_field.
+    TYPES ty_t_field TYPE z2ui5_cl_utk_pop_values=>ty_t_field.
 
-    TYPES:
-      "! the values of the listbox of field name
-      BEGIN OF ty_s_listbox,
-        name TYPE string,
-        key  TYPE string,
-        text TYPE string,
-      END OF ty_s_listbox.
-    TYPES ty_t_listbox TYPE STANDARD TABLE OF ty_s_listbox WITH EMPTY KEY.
+    "! the values of the listbox of field name
+    TYPES ty_t_listbox TYPE z2ui5_cl_utk_pop_values=>ty_t_listbox.
 
     TYPES:
       "! a line of POPUP_TO_DECIDE_LIST - SPOPLI of the classic; ABAP Cloud
@@ -68,16 +56,6 @@ CLASS z2ui5_cl_cgui_popup DEFINITION PUBLIC FINAL CREATE PRIVATE.
         hide      TYPE c LENGTH 1,
       END OF ty_s_spopli.
 
-    TYPES:
-      BEGIN OF ty_s_result,
-        confirmed TYPE abap_bool,
-        answer    TYPE string,
-        fields    TYPE ty_t_field,
-      END OF ty_s_result.
-
-    "! the fields of get_values( ) - PUBLIC, the inputs are bound to them
-    DATA mt_field TYPE ty_t_field.
-
     CLASS-METHODS decide
       IMPORTING
         question      TYPE clike
@@ -86,7 +64,7 @@ CLASS z2ui5_cl_cgui_popup DEFINITION PUBLIC FINAL CREATE PRIVATE.
         event         TYPE clike     OPTIONAL
         cancel        TYPE abap_bool DEFAULT abap_true
       RETURNING
-        VALUE(result) TYPE REF TO z2ui5_cl_cgui_popup.
+        VALUE(result) TYPE REF TO z2ui5_cl_utk_pop_decide.
 
     CLASS-METHODS get_values
       IMPORTING
@@ -96,7 +74,7 @@ CLASS z2ui5_cl_cgui_popup DEFINITION PUBLIC FINAL CREATE PRIVATE.
         listbox       TYPE ty_t_listbox OPTIONAL
         event         TYPE clike        OPTIONAL
       RETURNING
-        VALUE(result) TYPE REF TO z2ui5_cl_cgui_popup.
+        VALUE(result) TYPE REF TO z2ui5_cl_utk_pop_values.
 
     CLASS-METHODS confirm
       IMPORTING
@@ -105,63 +83,95 @@ CLASS z2ui5_cl_cgui_popup DEFINITION PUBLIC FINAL CREATE PRIVATE.
         event         TYPE clike OPTIONAL
         event_cancel  TYPE clike OPTIONAL
       RETURNING
-        VALUE(result) TYPE REF TO z2ui5_cl_cgui_popup.
+        VALUE(result) TYPE REF TO z2ui5_cl_utk_pop_confirm.
 
-    METHODS result
-      RETURNING
-        VALUE(result) TYPE ty_s_result.
+    TYPES:
+      "! the answer of the transport request popup - confirmed: a request
+      "! picked or local (no transport wanted)
+      BEGIN OF ty_s_transport,
+        confirmed TYPE abap_bool,
+        local     TYPE abap_bool,
+        transport TYPE string,
+        task      TYPE string,
+      END OF ty_s_transport.
 
-    "! the value of field name of the result - the flag of a checkbox as
-    "! `X` or empty
-    METHODS result_value
+    "! the transport request popup - the modifiable requests of the user
+    "! with a task of the user (none on ABAP Cloud), or No Transport; it
+    "! leaves with event after a pick, No Transport and Cancel
+    CLASS-METHODS transport
       IMPORTING
-        name          TYPE clike
+        title         TYPE clike OPTIONAL
+        event         TYPE clike OPTIONAL
+      RETURNING
+        VALUE(result) TYPE REF TO z2ui5_cl_utk_pop_show_tr.
+
+    "! the file upload - filter is the file filter of SAP GUI
+    "! (`CSV (*.csv)|*.csv|`); without event the popup leaves with none
+    CLASS-METHODS file
+      IMPORTING
+        title         TYPE clike     OPTIONAL
+        multiple      TYPE abap_bool DEFAULT abap_false
+        filter        TYPE clike     OPTIONAL
+        event         TYPE clike     OPTIONAL
+      RETURNING
+        VALUE(result) TYPE REF TO z2ui5_cl_utk_pop_file_ul.
+
+    "! value selection - a hit list to pick one row or several from: ui-kit's
+    "! z2ui5_cl_utk_pop_select; event / event_cancel - what it leaves with
+    "! after a pick and after Cancel (none when empty)
+    CLASS-METHODS select
+      IMPORTING
+        tab           TYPE STANDARD TABLE
+        title         TYPE clike     OPTIONAL
+        multiselect   TYPE abap_bool DEFAULT abap_false
+        event         TYPE clike     OPTIONAL
+        event_cancel  TYPE clike     OPTIONAL
+      RETURNING
+        VALUE(result) TYPE REF TO z2ui5_cl_utk_pop_select.
+
+    "! the multiple selection of a select-option: ui-kit's
+    "! z2ui5_cl_utk_pop_range with this addon's texts
+    CLASS-METHODS range
+      IMPORTING
+        rows          TYPE z2ui5_cl_utk_pop_range=>ty_t_row     OPTIONAL
+        setting       TYPE z2ui5_cl_utk_pop_range=>ty_s_setting OPTIONAL
+        error         TYPE clike                                OPTIONAL
+      RETURNING
+        VALUE(result) TYPE REF TO z2ui5_cl_utk_pop_range.
+
+    "! the texts of the multiple selection - its messages for
+    "! z2ui5_cl_utk_pop_range=>rows_to_range( texts = )
+    CLASS-METHODS range_texts
+      RETURNING
+        VALUE(result) TYPE z2ui5_cl_utk_pop_range=>ty_s_texts.
+
+    "! the answer of transport( )
+    CLASS-METHODS transport_result
+      IMPORTING
+        popup         TYPE REF TO z2ui5_if_app
+      RETURNING
+        VALUE(result) TYPE ty_s_transport.
+
+    "! the answer of a popup of this class as popup_answer( ) has it -
+    "! the number of the button of decide( ), cs_answer-ok for OK of
+    "! get_values( ) and confirm( ), else cs_answer-cancel
+    CLASS-METHODS answer
+      IMPORTING
+        popup         TYPE REF TO z2ui5_if_app
       RETURNING
         VALUE(result) TYPE string.
 
-    "! the keys picked in the multi listbox name of the result
-    METHODS result_keys
+    "! the keys picked in the multi listbox name of the fields of a
+    "! popup_get_values( ) answered
+    CLASS-METHODS field_keys
       IMPORTING
+        fields        TYPE ty_t_field
         name          TYPE clike
       RETURNING
         VALUE(result) TYPE string_table.
 
   PROTECTED SECTION.
-    " PROTECTED, not PRIVATE: the popup travels in the draft, and the
-    " transpiled runtime reaches PROTECTED attributes but not PRIVATE ones
-    DATA client      TYPE REF TO z2ui5_if_client.
-    DATA mv_title    TYPE string.
-    DATA mv_text     TYPE string.
-    DATA mt_option   TYPE string_table.
-    DATA mv_cancel   TYPE abap_bool.
-    DATA mv_event    TYPE string.
-    DATA mt_listbox  TYPE ty_t_listbox.
-    DATA mv_error    TYPE string.
-    DATA ms_result   TYPE ty_s_result.
-    DATA mv_confirm  TYPE abap_bool.
-    DATA mv_event_cancel TYPE string.
-
   PRIVATE SECTION.
-
-    CONSTANTS:
-      BEGIN OF cs_event,
-        ok     TYPE string VALUE `CGUI_POP_OK`,
-        cancel TYPE string VALUE `CGUI_POP_CANCEL`,
-        option TYPE string VALUE `CGUI_POP_OPTION_`,
-      END OF cs_event.
-
-    METHODS view_display.
-
-    METHODS render_fields
-      IMPORTING
-        node TYPE REF TO z2ui5_cl_ui5_view_builder.
-
-    METHODS check_required
-      RETURNING
-        VALUE(result) TYPE abap_bool.
-
-    METHODS leave.
-
 ENDCLASS.
 
 
@@ -169,286 +179,213 @@ CLASS z2ui5_cl_cgui_popup IMPLEMENTATION.
 
   METHOD decide.
 
-    result = NEW #( ).
-    result->mv_text   = question.
-    result->mt_option = options.
-    result->mv_title  = title.
-    result->mv_event  = event.
-    result->mv_cancel = cancel.
-    IF result->mv_title IS INITIAL.
-      result->mv_title = 'Decide'(001).
+    DATA(lv_title) = CONV string( title ).
+    IF lv_title IS INITIAL.
+      lv_title = 'Decide'(001).
     ENDIF.
+    " the caller reads the answer: Cancel leaves with the same event
+    result = z2ui5_cl_utk_pop_decide=>factory( i_question_text      = CONV #( question )
+                                               i_options            = options
+                                               i_title              = lv_title
+                                               i_icon               = ``
+                                               i_cancel             = cancel
+                                               i_button_text_cancel = CONV #( 'Cancel'(005) )
+                                               i_event_decided      = CONV #( event )
+                                               i_event_cancel       = CONV #( event ) ).
 
   ENDMETHOD.
 
   METHOD get_values.
 
-    result = NEW #( ).
-    result->mt_field  = fields.
-    result->mv_text   = text.
-    result->mv_title  = title.
-    result->mv_event  = event.
-    result->mv_cancel = abap_true.
-    result->mt_listbox = listbox.
-    LOOP AT result->mt_field REFERENCE INTO DATA(lr_field).
-      lr_field->name = to_upper( lr_field->name ).
-      IF lr_field->kind IS INITIAL.
-        lr_field->kind = cs_kind-input.
-      ENDIF.
-    ENDLOOP.
-    LOOP AT result->mt_listbox REFERENCE INTO DATA(lr_listbox).
-      lr_listbox->name = to_upper( lr_listbox->name ).
-    ENDLOOP.
-    IF result->mv_title IS INITIAL.
-      result->mv_title = 'Enter Values'(002).
+    DATA(lv_title) = CONV string( title ).
+    IF lv_title IS INITIAL.
+      lv_title = 'Enter Values'(002).
     ENDIF.
+    result = z2ui5_cl_utk_pop_values=>factory( i_fields              = fields
+                                               i_title               = lv_title
+                                               i_text                = CONV #( text )
+                                               i_listbox             = listbox
+                                               i_button_text_confirm = CONV #( 'OK'(004) )
+                                               i_button_text_cancel  = CONV #( 'Cancel'(005) )
+                                               i_text_required       = CONV #( 'Fill in the required field &1'(003) )
+                                               i_event_confirm       = CONV #( event )
+                                               i_event_cancel        = CONV #( event ) ).
 
   ENDMETHOD.
 
   METHOD confirm.
 
-    result = NEW #( ).
-    result->mv_text         = question.
-    result->mv_title        = title.
-    result->mv_event        = event.
-    result->mv_event_cancel = event_cancel.
-    result->mv_cancel       = abap_true.
-    result->mv_confirm      = abap_true.
-    IF result->mv_title IS INITIAL.
-      result->mv_title = 'Confirm'(006).
+    DATA(lv_title) = CONV string( title ).
+    IF lv_title IS INITIAL.
+      lv_title = 'Confirm'(006).
     ENDIF.
+    result = z2ui5_cl_utk_pop_confirm=>factory( i_question_text       = CONV #( question )
+                                                i_title               = lv_title
+                                                i_icon                = ``
+                                                i_button_text_confirm = CONV #( 'OK'(004) )
+                                                i_button_text_cancel  = CONV #( 'Cancel'(005) )
+                                                i_event_confirm       = CONV #( event )
+                                                i_event_cancel        = CONV #( event_cancel ) ).
 
   ENDMETHOD.
 
-  METHOD result.
+  METHOD transport.
 
-    result = ms_result.
+    DATA(lv_title) = CONV string( title ).
+    IF lv_title IS INITIAL.
+      lv_title = 'Transport Request'(007).
+    ENDIF.
+    result = z2ui5_cl_utk_pop_show_tr=>factory( i_title              = lv_title
+                                                i_event_confirm      = CONV #( event )
+                                                i_event_cancel       = CONV #( event )
+                                                i_button_text_select = CONV #( 'Select'(008) )
+                                                i_button_text_local  = CONV #( 'No Transport'(009) )
+                                                i_button_text_cancel = CONV #( 'Cancel'(005) )
+                                                i_text_no_data       = CONV #( 'No modifiable transport request of yours'(010) )
+                                                i_text_select        = CONV #( 'Select a transport request'(011) )
+                                                i_text_request       = CONV #( 'Request'(012) )
+                                                i_text_task          = CONV #( 'Task'(013) )
+                                                i_text_description   = CONV #( 'Description'(014) ) ).
 
   ENDMETHOD.
 
-  METHOD result_value.
+  METHOD file.
 
-    DATA(lv_name) = to_upper( name ).
-    READ TABLE ms_result-fields REFERENCE INTO DATA(lr_field) WITH KEY name = lv_name.
-    IF sy-subrc <> 0.
+    DATA(lv_title) = CONV string( title ).
+    IF lv_title IS INITIAL.
+      lv_title = 'Upload File'(015).
+    ENDIF.
+    result = z2ui5_cl_utk_pop_file_ul=>factory( i_text                = ``
+                                                i_title               = lv_title
+                                                i_button_text_confirm = CONV #( 'OK'(004) )
+                                                i_button_text_cancel  = CONV #( 'Cancel'(005) )
+                                                i_placeholder         = CONV #( 'Choose a file'(016) )
+                                                i_multiple            = multiple
+                                                i_filter              = CONV #( filter )
+                                                i_event_confirm       = CONV #( event )
+                                                i_event_cancel        = CONV #( event ) ).
+
+  ENDMETHOD.
+
+  METHOD select.
+
+    DATA(lv_title) = CONV string( title ).
+    IF lv_title IS INITIAL.
+      lv_title = COND #( WHEN multiselect = abap_true THEN 'Select Values'(017) ELSE 'Select a Value'(018) ).
+    ENDIF.
+    result = z2ui5_cl_utk_pop_select=>factory( i_tab             = tab
+                                               i_title           = lv_title
+                                               i_multiselect     = multiselect
+                                               i_event_confirmed = CONV #( event )
+                                               i_event_canceled  = CONV #( event_cancel ) ).
+
+  ENDMETHOD.
+
+  METHOD range.
+
+    result = z2ui5_cl_utk_pop_range=>factory( rows    = rows
+                                              setting = setting
+                                              error   = error
+                                              texts   = range_texts( ) ).
+
+  ENDMETHOD.
+
+  METHOD range_texts.
+
+    result-title = 'Multiple Selection'(019).
+    result-include = 'Include'(020).
+    result-exclude = 'Exclude'(021).
+    result-add = 'Add'(022).
+    result-pick_values = 'Pick values'(023).
+    result-paste = 'Insert from clipboard'(024).
+    result-delete_all = 'Delete all'(025).
+    result-delete_line = 'Delete line'(026).
+    result-selection = 'Selection'(027).
+    result-option = 'Option'(028).
+    result-from = 'From'(029).
+    result-to = 'To'(030).
+    result-take_over = 'Take over'(031).
+    result-paste_placeholder = 'Paste values, one per line'(032).
+    result-ok = 'OK'(004).
+    result-cancel = 'Cancel'(005).
+    result-invalid_value = 'Line &1: enter a valid value'(033).
+    result-low_above_high = 'Line &1: the lower limit is greater than the upper limit'(034).
+    result-no_data = 'No conditions'(035).
+    result-eq = 'equal to'(036).
+    result-ne = 'not equal to'(037).
+    result-gt = 'greater than'(038).
+    result-ge = 'greater than or equal to'(039).
+    result-lt = 'less than'(040).
+    result-le = 'less than or equal to'(041).
+    result-bt = 'between'(042).
+    result-nb = 'not between'(043).
+    result-cp = 'pattern'(044).
+    result-np = 'not pattern'(045).
+
+  ENDMETHOD.
+
+  METHOD transport_result.
+
+    DATA lo_popup TYPE REF TO z2ui5_cl_utk_pop_show_tr.
+
+    TRY.
+        lo_popup ?= popup.
+      CATCH cx_sy_move_cast_error.
+        RETURN.
+    ENDTRY.
+    result = VALUE #( confirmed = lo_popup->check_confirmed( )
+                      local     = lo_popup->ms_transport-locl
+                      transport = condense( CONV string( lo_popup->ms_transport-transport ) )
+                      task      = condense( CONV string( lo_popup->ms_transport-task ) ) ).
+
+  ENDMETHOD.
+
+  METHOD answer.
+
+    DATA lo_decide  TYPE REF TO z2ui5_cl_utk_pop_decide.
+    DATA lo_confirm TYPE REF TO z2ui5_cl_utk_pop_confirm.
+    DATA lo_values  TYPE REF TO z2ui5_cl_utk_pop_values.
+
+    " decide( ) answers the number of its button, confirm( ) and
+    " get_values( ) OK or Cancel
+    result = cs_answer-cancel.
+    IF popup IS NOT BOUND.
       RETURN.
     ENDIF.
-    IF lr_field->kind = cs_kind-checkbox.
-      result = COND #( WHEN lr_field->flag = abap_true THEN `X` ).
-    ELSE.
-      result = lr_field->value.
-    ENDIF.
+    TRY.
+        lo_decide ?= popup.
+        result = lo_decide->result( ).
+        RETURN.
+      CATCH cx_sy_move_cast_error ##NO_HANDLER.
+        " another popup
+    ENDTRY.
+    TRY.
+        lo_confirm ?= popup.
+        IF lo_confirm->check_confirmed( ) = abap_true.
+          result = cs_answer-ok.
+        ENDIF.
+        RETURN.
+      CATCH cx_sy_move_cast_error ##NO_HANDLER.
+        " another popup
+    ENDTRY.
+    TRY.
+        lo_values ?= popup.
+        IF lo_values->check_confirmed( ) = abap_true.
+          result = cs_answer-ok.
+        ENDIF.
+      CATCH cx_sy_move_cast_error ##NO_HANDLER.
+        " no popup of this class
+    ENDTRY.
 
   ENDMETHOD.
 
-  METHOD result_keys.
+  METHOD field_keys.
 
     DATA(lv_name) = to_upper( name ).
-    READ TABLE ms_result-fields REFERENCE INTO DATA(lr_field) WITH KEY name = lv_name.
+    READ TABLE fields REFERENCE INTO DATA(lr_field) WITH KEY name = lv_name.
     IF sy-subrc = 0.
       result = lr_field->keys.
     ENDIF.
-
-  ENDMETHOD.
-
-  METHOD z2ui5_if_app~main.
-
-    me->client = client.
-
-    IF client->check_on_init( ).
-      view_display( ).
-      RETURN.
-    ENDIF.
-
-    DATA(lv_event) = client->get_event( ).
-    CLEAR mv_error.
-
-    IF lv_event = cs_event-ok.
-      IF check_required( ) = abap_false.
-        view_display( ).
-        RETURN.
-      ENDIF.
-      ms_result-confirmed = abap_true.
-      ms_result-answer    = cs_answer-ok.
-      ms_result-fields    = mt_field.
-      leave( ).
-
-    ELSEIF lv_event = cs_event-cancel.
-      ms_result-confirmed = abap_false.
-      ms_result-answer    = cs_answer-cancel.
-      ms_result-fields    = mt_field.
-      leave( ).
-
-    ELSEIF strlen( lv_event ) > strlen( cs_event-option ) AND lv_event CP |{ cs_event-option }*|.
-      ms_result-confirmed = abap_true.
-      ms_result-answer    = substring( val = lv_event
-                                       off = strlen( cs_event-option ) ).
-      leave( ).
-    ENDIF.
-
-  ENDMETHOD.
-
-  METHOD leave.
-
-    " decide( ) and get_values( ) leave with their event either way - the
-    " caller reads the answer; confirm( ) has an event of its own for Cancel
-    DATA(lv_event) = mv_event.
-    IF mv_confirm = abap_true AND ms_result-confirmed = abap_false.
-      lv_event = mv_event_cancel.
-    ENDIF.
-
-    client->popup_destroy( ).
-    IF lv_event IS INITIAL.
-      client->nav_app_leave( client->get_app_prev( ) ).
-    ELSE.
-      client->nav_app_leave( app   = client->get_app_prev( )
-                             event = lv_event ).
-    ENDIF.
-
-  ENDMETHOD.
-
-  METHOD check_required.
-
-    result = abap_true.
-    " a multi listbox holds its picks in keys, not in value
-    LOOP AT mt_field REFERENCE INTO DATA(lr_field)
-         WHERE required = abap_true AND kind <> cs_kind-checkbox
-           AND ( ( kind = cs_kind-multi AND keys IS INITIAL ) OR ( kind <> cs_kind-multi AND value IS INITIAL ) ).
-      mv_error = replace( val  = 'Fill in the required field &1'(003)
-                          sub  = `&1`
-                          with = lr_field->text ).
-      result = abap_false.
-      RETURN.
-    ENDLOOP.
-
-  ENDMETHOD.
-
-  METHOD view_display.
-
-    DATA(lo_dialog) = z2ui5_cl_ui5_view_builder=>factory(
-        )->ele( n = `FragmentDefinition` ns = `core`
-        )->a( n = `xmlns`      v = `sap.m`
-        )->a( n = `xmlns:core` v = `sap.ui.core`
-        )->ele( `Dialog`
-        )->a( n = `title`      t = mv_title
-        )->a( n = `afterClose` v = client->_event( cs_event-cancel ) ).
-
-    DATA(lo_content) = lo_dialog->ele( `content`
-        )->ele( `VBox`
-        )->a( n = `class` v = `sapUiSmallMargin` ).
-
-    IF mv_error IS NOT INITIAL.
-      lo_content->tag( `MessageStrip`
-          )->a( n = `text`  t = mv_error
-          )->a( n = `type`  v = `Error`
-          )->a( n = `class` v = `sapUiSmallMarginBottom` ).
-    ENDIF.
-    IF mv_text IS NOT INITIAL.
-      lo_content->tag( `Text`
-          )->a( n = `text`  t = mv_text
-          )->a( n = `class` v = `sapUiSmallMarginBottom` ).
-    ENDIF.
-    IF mt_field IS NOT INITIAL.
-      render_fields( lo_content ).
-    ENDIF.
-
-    DATA(lo_buttons) = lo_dialog->ele( `buttons` ).
-    IF mt_option IS NOT INITIAL.
-      LOOP AT mt_option INTO DATA(lv_option).
-        " sy-tabix is read once: every a( ) below appends and moves it
-        DATA(lv_number) = sy-tabix.
-        lo_buttons->tag( `Button`
-            )->a( n = `text`  t = lv_option
-            )->a( n = `type`  v = COND #( WHEN lv_number = 1 THEN `Emphasized` ELSE `Default` )
-            )->a( n = `press` v = client->_event( |{ cs_event-option }{ lv_number }| ) ).
-      ENDLOOP.
-    ELSE.
-      lo_buttons->tag( `Button`
-          )->a( n = `text`  t = CONV #( 'OK'(004) )
-          )->a( n = `type`  v = `Emphasized`
-          )->a( n = `press` v = client->_event( cs_event-ok ) ).
-    ENDIF.
-    IF mv_cancel = abap_true.
-      lo_buttons->tag( `Button`
-          )->a( n = `text`  t = CONV #( 'Cancel'(005) )
-          )->a( n = `press` v = client->_event( cs_event-cancel ) ).
-    ENDIF.
-
-    client->popup_display( lo_dialog->stringify( ) ).
-
-  ENDMETHOD.
-
-  METHOD render_fields.
-
-    DATA(lo_form) = node->ele( n = `SimpleForm` ns = `form`
-        )->a( n = `xmlns:form` v = `sap.ui.layout.form`
-        )->a( n = `editable`   b = abap_true
-        )->a( n = `layout`     v = `ResponsiveGridLayout`
-        )->a( n = `labelSpanM` v = `4`
-        )->a( n = `labelSpanL` v = `4` ).
-
-    LOOP AT mt_field REFERENCE INTO DATA(lr_field).
-      DATA(lv_index) = sy-tabix.
-
-      lo_form->tag( `Label`
-          )->a( n = `text`     t = lr_field->text
-          )->a( n = `required` b = lr_field->required ).
-
-      CASE lr_field->kind.
-        WHEN cs_kind-checkbox.
-          lo_form->tag( `CheckBox`
-              )->a( n = `selected` v = client->_bind( val       = lr_field->flag
-                                                     tab       = mt_field
-                                                     tab_index = lv_index )
-              )->a( n = `editable` b = xsdbool( lr_field->read_only = abap_false ) ).
-
-        WHEN cs_kind-date.
-          lo_form->tag( `DatePicker`
-              )->a( n = `value`       v = client->_bind( val       = lr_field->value
-                                                        tab       = mt_field
-                                                        tab_index = lv_index )
-              )->a( n = `valueFormat` v = `yyyyMMdd`
-              )->a( n = `editable`    b = xsdbool( lr_field->read_only = abap_false ) ).
-
-        WHEN cs_kind-multi.
-          DATA(lo_multi) = lo_form->ele( `MultiComboBox`
-              )->a( n = `selectedKeys` v = client->_bind( val       = lr_field->keys
-                                                         tab       = mt_field
-                                                         tab_index = lv_index )
-              )->a( n = `editable`     b = xsdbool( lr_field->read_only = abap_false )
-              )->ele( `items` ).
-          LOOP AT mt_listbox REFERENCE INTO DATA(lr_multi) WHERE name = lr_field->name.
-            lo_multi->tag( n = `Item` ns = `core`
-                )->a( n = `key`  t = lr_multi->key
-                )->a( n = `text` t = lr_multi->text ).
-          ENDLOOP.
-
-        WHEN cs_kind-listbox.
-          DATA(lo_items) = lo_form->ele( `Select`
-              )->a( n = `selectedKey`    v = client->_bind( val       = lr_field->value
-                                                           tab       = mt_field
-                                                           tab_index = lv_index )
-              )->a( n = `forceSelection` b = abap_false
-              )->a( n = `editable`       b = xsdbool( lr_field->read_only = abap_false )
-              )->ele( `items` ).
-          lo_items->tag( n = `Item` ns = `core`
-              )->a( n = `key`  v = ``
-              )->a( n = `text` v = `` ).
-          LOOP AT mt_listbox REFERENCE INTO DATA(lr_value) WHERE name = lr_field->name.
-            lo_items->tag( n = `Item` ns = `core`
-                )->a( n = `key`  t = lr_value->key
-                )->a( n = `text` t = lr_value->text ).
-          ENDLOOP.
-
-        WHEN OTHERS.
-          lo_form->tag( `Input`
-              )->a( n = `value`    v = client->_bind( val       = lr_field->value
-                                                     tab       = mt_field
-                                                     tab_index = lv_index )
-              )->a( n = `editable` b = xsdbool( lr_field->read_only = abap_false ) ).
-
-      ENDCASE.
-    ENDLOOP.
 
   ENDMETHOD.
 
