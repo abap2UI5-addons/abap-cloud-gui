@@ -8,8 +8,8 @@
 "!                     free seats at once (CHECKBOX_CHANGE)
 "!   editable ALV      F4 in the airline cell (at_alv_value_request), the
 "!                     check of a changed cell (at_data_changed)
-"! Start it with ?app_start=z2ui5_cl_cgui_sample_10
-CLASS z2ui5_cl_cgui_sample_10 DEFINITION PUBLIC
+"! Start it with ?app_start=z2ui5_cl_cgui_app_smp_10
+CLASS z2ui5_cl_cgui_app_smp_10 DEFINITION PUBLIC
   INHERITING FROM z2ui5_cl_cgui_report
   FINAL
   CREATE PUBLIC.
@@ -81,7 +81,7 @@ CLASS z2ui5_cl_cgui_sample_10 DEFINITION PUBLIC
 ENDCLASS.
 
 
-CLASS z2ui5_cl_cgui_sample_10 IMPLEMENTATION.
+CLASS z2ui5_cl_cgui_app_smp_10 IMPLEMENTATION.
 
   METHOD initialization.
 

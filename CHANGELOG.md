@@ -28,8 +28,8 @@ release.
   whose `result( )` has `check_confirmed` instead of `confirmed`; `select( )`,
   `range( )`, `file( )` and `transport( )` are new.
 - The selection variants, the user parameters and the customizing are kept
-  in ui-kit's `z2ui5_cl_utk_var_store` (table `Z2UI5_T_UK3`), the ALV
-  layouts in `z2ui5_cl_utk_layo_store` (tables `Z2UI5_T_UK1` / `_UK2`) -
+  in ui-kit's `z2ui5_cl_utk_var_store` (table `Z2UI5_UTK3`), the ALV
+  layouts in `z2ui5_cl_utk_layo_store` (tables `Z2UI5_UTK1` / `Z2UI5_UTK2`) -
   shared, protected, one owner each and a personal default layout as
   before, names of 40 characters. `set_variant_store( )` takes a
   `z2ui5_cl_utk_var_store`, `set_layout_store( )` a

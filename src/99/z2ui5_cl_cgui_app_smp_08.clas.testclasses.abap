@@ -24,7 +24,7 @@ CLASS ltcl_test DEFINITION FINAL FOR TESTING
   RISK LEVEL HARMLESS.
 
   PRIVATE SECTION.
-    DATA mo_app    TYPE REF TO z2ui5_cl_cgui_sample_08.
+    DATA mo_app    TYPE REF TO z2ui5_cl_cgui_app_smp_08.
     DATA mo_client TYPE REF TO ltcl_client.
 
     METHODS setup.
@@ -205,9 +205,9 @@ CLASS ltcl_test IMPLEMENTATION.
     " SUBMIT of the flight report
     event( `REPORT` ).
     TRY.
-        cl_abap_unit_assert=>assert_bound( CAST z2ui5_cl_cgui_sample_05( mo_client->mo_called ) ).
+        cl_abap_unit_assert=>assert_bound( CAST z2ui5_cl_cgui_app_smp_05( mo_client->mo_called ) ).
       CATCH cx_sy_move_cast_error.
-        cl_abap_unit_assert=>fail( `not a z2ui5_cl_cgui_sample_05` ).
+        cl_abap_unit_assert=>fail( `not a z2ui5_cl_cgui_app_smp_05` ).
     ENDTRY.
 
   ENDMETHOD.

@@ -3,9 +3,9 @@
  <asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
   <asx:values>
    <VSEOCLASS>
-    <CLSNAME>Z2UI5_CL_CGUI_SAMPLE_07</CLSNAME>
+    <CLSNAME>Z2UI5_CL_CGUI_APP_SMP_09</CLSNAME>
     <LANGU>E</LANGU>
-    <DESCRIPT>cloud gui - sample - value helps</DESCRIPT>
+    <DESCRIPT>cloud gui - sample: converted classic report (tabstrip)</DESCRIPT>
     <STATE>1</STATE>
     <CLSCCINCL>X</CLSCCINCL>
     <FIXPT>X</FIXPT>

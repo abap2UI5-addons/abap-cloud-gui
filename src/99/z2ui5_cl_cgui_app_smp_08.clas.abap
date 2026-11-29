@@ -8,11 +8,11 @@
 "!   popups            POPUP_TO_DECIDE, POPUP_GET_VALUES and a selection
 "!                     screen as popup (CALL SELECTION-SCREEN)
 "!   SUBMIT            the flight report sample 05, with the airline
-"!   variants          on the server (table Z2UI5_T_UK3 of ui-kit): shared,
+"!   variants          on the server (table Z2UI5_UTK3 of ui-kit): shared,
 "!                     protected, dynamic dates
-"! Start it with ?app_start=z2ui5_cl_cgui_sample_08 - or with values and
+"! Start it with ?app_start=z2ui5_cl_cgui_app_smp_08 - or with values and
 "! without selection screen: &p_carrid=LH&skip_screen=X
-CLASS z2ui5_cl_cgui_sample_08 DEFINITION PUBLIC
+CLASS z2ui5_cl_cgui_app_smp_08 DEFINITION PUBLIC
   INHERITING FROM z2ui5_cl_cgui_report
   FINAL
   CREATE PUBLIC.
@@ -74,7 +74,7 @@ CLASS z2ui5_cl_cgui_sample_08 DEFINITION PUBLIC
 ENDCLASS.
 
 
-CLASS z2ui5_cl_cgui_sample_08 IMPLEMENTATION.
+CLASS z2ui5_cl_cgui_app_smp_08 IMPLEMENTATION.
 
   METHOD initialization.
 
@@ -290,7 +290,7 @@ CLASS z2ui5_cl_cgui_sample_08 IMPLEMENTATION.
                                title = `Booking` ).
 
       WHEN `REPORT`.
-        " SUBMIT z2ui5_cl_cgui_sample_05 WITH p_carrid = ... AND RETURN
+        " SUBMIT z2ui5_cl_cgui_app_smp_05 WITH p_carrid = ... AND RETURN
         IF p_carrid IS NOT INITIAL.
           lt_values = VALUE #( ( name = `P_CARRID` kind = z2ui5_cl_cgui_variant=>cs_kind-parameter low = p_carrid ) ).
         ENDIF.
@@ -317,7 +317,7 @@ CLASS z2ui5_cl_cgui_sample_08 IMPLEMENTATION.
 
   METHOD sample_05.
 
-    DATA lo_report TYPE REF TO z2ui5_cl_cgui_sample_05.
+    DATA lo_report TYPE REF TO z2ui5_cl_cgui_app_smp_05.
     result = CAST cl_abap_refdescr( cl_abap_typedescr=>describe_by_data( lo_report ) )->get_referenced_type( )->get_relative_name( ).
 
   ENDMETHOD.

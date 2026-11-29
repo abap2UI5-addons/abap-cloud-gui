@@ -51,7 +51,7 @@ Install with [abapGit](https://abapgit.org), in this order:
    `abap-cloud-gui-X.Y.Z-702.zip` is the copy downported to NW 7.02.
 
 Then run a sample like any abap2UI5 app, e.g.
-`?app_start=z2ui5_cl_cgui_sample_05` for a complete report.
+`?app_start=z2ui5_cl_cgui_app_smp_05` for a complete report.
 
 A class converted in the [playground](/playground) comes into the system the
 same way: **abapGit zip** under the class gives you its files - in abapGit,

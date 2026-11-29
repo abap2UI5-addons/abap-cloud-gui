@@ -1,4 +1,4 @@
-CLASS z2ui5_cl_cgui_sample_07 DEFINITION PUBLIC
+CLASS z2ui5_cl_cgui_app_smp_07 DEFINITION PUBLIC
   INHERITING FROM z2ui5_cl_cgui_report
   FINAL
   CREATE PUBLIC.
@@ -30,7 +30,7 @@ CLASS z2ui5_cl_cgui_sample_07 DEFINITION PUBLIC
 ENDCLASS.
 
 
-CLASS z2ui5_cl_cgui_sample_07 IMPLEMENTATION.
+CLASS z2ui5_cl_cgui_app_smp_07 IMPLEMENTATION.
 
   METHOD initialization.
 

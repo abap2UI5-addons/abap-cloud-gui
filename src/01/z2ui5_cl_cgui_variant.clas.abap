@@ -54,7 +54,7 @@ CLASS z2ui5_cl_cgui_variant DEFINITION PUBLIC FINAL CREATE PUBLIC.
     TYPES ty_t_variant TYPE z2ui5_cl_utk_var_store=>ty_t_variant.
 
     "! the server store of the variants - ui-kit's z2ui5_cl_utk_var_store
-    "! (table Z2UI5_T_UK3) with the texts of this addon
+    "! (table Z2UI5_UTK3) with the texts of this addon
     CLASS-METHODS store
       RETURNING
         VALUE(result) TYPE REF TO z2ui5_cl_utk_var_store.

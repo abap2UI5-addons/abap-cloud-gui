@@ -24,7 +24,7 @@ CLASS ltcl_test DEFINITION FINAL FOR TESTING
   RISK LEVEL HARMLESS.
 
   PRIVATE SECTION.
-    DATA mo_app    TYPE REF TO z2ui5_cl_cgui_sample_10.
+    DATA mo_app    TYPE REF TO z2ui5_cl_cgui_app_smp_10.
     DATA mo_client TYPE REF TO ltcl_client.
 
     METHODS setup.

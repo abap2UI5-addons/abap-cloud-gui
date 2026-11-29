@@ -14,7 +14,7 @@ ENDCLASS.
 
 " a layout store of a customer - in memory, plugged in with
 " set_layout_store( ); the tests keep the default store, the table
-" Z2UI5_T_UK1 and _UK2 of ui-kit, out of the way with it
+" Z2UI5_UTK1 and Z2UI5_UTK2 of ui-kit, out of the way with it
 CLASS ltcl_layout_store DEFINITION FINAL INHERITING FROM z2ui5_cl_utk_layo_store.
   PUBLIC SECTION.
     METHODS load REDEFINITION.
@@ -208,11 +208,11 @@ ENDCLASS.
 
 CLASS ltcl_catalog IMPLEMENTATION.
   METHOD z2ui5_if_cgui_catalog~get.
-    result = VALUE #( ( code = `ZFLY`  report = `z2ui5_cl_cgui_sample_04` text = `Flights` variant = `MINE` )
+    result = VALUE #( ( code = `ZFLY`  report = `z2ui5_cl_cgui_app_smp_04` text = `Flights` variant = `MINE` )
                       ( code = `ZGONE` report = `ZCL_NOT_THERE`           text = `Gone` )
                       ( code = `ZAIR`  report = `LTCL_REPORT`             text = `Airline`
                         semantic_object = `Airline` action = `display` )
-                      ( code = `zlow`  report = `z2ui5_cl_cgui_sample_04` text = `Lower case` ) ).
+                      ( code = `zlow`  report = `z2ui5_cl_cgui_app_smp_04` text = `Lower case` ) ).
   ENDMETHOD.
 ENDCLASS.
 
@@ -408,7 +408,7 @@ CLASS ltcl_report IMPLEMENTATION.
                           no_display = abap_true
         )->parameter( val                = p_var
                       text               = `Report of a variant`
-                      value_help_entity  = `Z2UI5_T_UK3`
+                      value_help_entity  = `Z2UI5_UTK3`
                       value_help_element = `HANDLE01` ).
 
   ENDMETHOD.
@@ -2044,7 +2044,7 @@ CLASS ltcl_test IMPLEMENTATION.
     mo_cut->call_transaction( `zfly` ).
     DATA(lo_called) = CAST z2ui5_cl_cgui_report( mo_client->mo_called ).
     cl_abap_unit_assert=>assert_equals( act = cl_abap_typedescr=>describe_by_object_ref( lo_called )->get_relative_name( )
-                                        exp = `Z2UI5_CL_CGUI_SAMPLE_04` ).
+                                        exp = `Z2UI5_CL_CGUI_APP_SMP_04` ).
     cl_abap_unit_assert=>assert_equals( act = lo_called->mv_cgui_variant_start
                                         exp = `MINE` ).
     cl_abap_unit_assert=>assert_false( lo_called->mv_cgui_skip ).
@@ -2486,7 +2486,7 @@ CLASS ltcl_test IMPLEMENTATION.
 
     " /o and a transaction: a new tab with the report and its variant
     mo_cut->okcode_execute( `/oZFLY` ).
-    DATA(lv_tab) = |{ z2ui5_if_client=>cs_event-open_new_tab }:https://host/sap/bc/z2ui5?sap-client=100&app_start=z2ui5_cl_cgui_sample_04&variant=MINE|.
+    DATA(lv_tab) = |{ z2ui5_if_client=>cs_event-open_new_tab }:https://host/sap/bc/z2ui5?sap-client=100&app_start=z2ui5_cl_cgui_app_smp_04&variant=MINE|.
     cl_abap_unit_assert=>assert_true( xsdbool( line_exists( mo_client->mt_action[ table_line = lv_tab ] ) ) ).
 
     " the transaction in this window
@@ -2513,7 +2513,7 @@ CLASS ltcl_test IMPLEMENTATION.
                                          exp = `*Z2UI5_CL_CGUI_MSG*` ).
     cl_abap_unit_assert=>assert_not_bound( z2ui5_cl_cgui_command=>start_resolve( code    = `Z2UI5_CL_CGUI_LOG`
                                                                                  catalog = mo_cut->mo_cgui_catalog )-app ).
-    cl_abap_unit_assert=>assert_bound( z2ui5_cl_cgui_command=>start_resolve( code    = `z2ui5_cl_cgui_sample_04`
+    cl_abap_unit_assert=>assert_bound( z2ui5_cl_cgui_command=>start_resolve( code    = `z2ui5_cl_cgui_app_smp_04`
                                                                              catalog = mo_cut->mo_cgui_catalog )-app ).
 
     " the code of the catalog in any case, as CALL TRANSACTION finds it

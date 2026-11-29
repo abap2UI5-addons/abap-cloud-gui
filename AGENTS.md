@@ -15,7 +15,7 @@ list, ALV grid, messages. Language of code, comments, commits and docs:
 |---|---|
 | `src/00` | the utilities: `z2ui5_cl_cgui_context` (its own RTTI and conversion helpers - the shared ones are ui-kit's, see the rules below) and `z2ui5_cx_cgui_error` |
 | `src/01` | the framework: `z2ui5_cl_cgui_report` (report runtime), `_selscreen`, `_list`, `_alv`, `_tree`, `_layout` (the layout dialog of the ALV), `_popup` (the types of the popups and the factory of ui-kit's popups with this addon's texts), `_variant` (selection variants on the selection screen; their store is ui-kit's). No table and no data element: the stores are ui-kit's |
-| `src/99` | samples `z2ui5_cl_cgui_sample_01` … `_11` |
+| `src/99` | samples `z2ui5_cl_cgui_app_smp_01` … `_11` |
 | `src/03` | the test set: the corpus reports of report2UI5 as converted (`z2ui5_cl_cgui_r2c_NN`), generated - never edit by hand, `UPDATE_SNAPSHOTS=1 npm run test:report2ui5` writes it. Only the reports of `CLOUD_READY` in `tools/report2ui5/test/corpus.mjs` - those that read no table and call no API ABAP Cloud lacks, so the package activates there too; the gate test's scratch copy leaves it out and lints the conversion of now under `src/r2c` |
 | `tools/report2ui5` | `report2UI5`, a Node CLI (no ABAP object) that converts a classic report into a report class of this addon - THE generator of this repository, see below |
 | `tools/report2cloud/lib` | the path of the converter before its rename - three re-exports of `tools/report2ui5/lib/{convert,textpool,report}.mjs` for abap2UI5/mcp-server's `migrate_report`; nothing else goes there |
@@ -52,14 +52,17 @@ and downportable to 7.02. Report and class generation runs in Node only
   `_show_tr` (the transport request), every one created by
   `z2ui5_cl_cgui_popup` with this addon's texts and the report's event; and
   the two stores: `z2ui5_cl_utk_var_store` of its
-  `src/03` (var) (the selection variants, table `Z2UI5_T_UK3`) and
+  `src/03` (var) (the selection variants, table `Z2UI5_UTK3`) and
   `z2ui5_cl_utk_layo_store` of its `src/02` (layo)
-  (the ALV layouts, tables `Z2UI5_T_UK1` / `_UK2`). Pinned by commit in
+  (the ALV layouts, tables `Z2UI5_UTK1` / `Z2UI5_UTK2`). Pinned by commit in
   `.github/deps.json`; the abaplint configs read the same branch (for now
-  ui-kit's work branch, until its prefix `gui` is on `standard`) with a
+  ui-toolkit's work branch, until it is merged to `main`) with a
   files glob that names these objects one by one - the other objects of
   `src/01` (pop), `src/03` (var) and `src/02` (layo) call each other and do not lint alone,
-  and the namespace rename lints what the glob takes. The transpiled builds
+  and the namespace rename lints what the glob takes. ui-toolkit's `main` is
+  v750 code; the 7.02 gate (`.github/scripts/check-702.sh`) clones the pinned
+  commit into `build/702/ui-toolkit`, downports it with ui-toolkit's own
+  `abap_702.jsonc` and reads it as a local dependency (no `url`). The transpiled builds
   - `npm run unit`, the runtime tests of report2UI5, the playground's
   `runtime.json` - take ui-kit's `src/00` (util) and the objects of
   `UI_KIT_OBJECTS` from `scripts/ui-kit.mjs` (a checkout at the pin under
@@ -169,7 +172,7 @@ toolbar and the grid are not frozen.
   to `selected` - so a table that brings a `ZZSELKZ` comes up checked. The
   popup heads a column with the DDIC label of its type, and with `STRING`
   for a string: give value lists character types.
-- **Variants live in ui-kit's table `Z2UI5_T_UK3` by default**
+- **Variants live in ui-kit's table `Z2UI5_UTK3` by default**
   (`z2ui5_cl_utk_var_store`, created by `z2ui5_cl_cgui_variant=>store( )`:
   shared and protected variants, one owner each, HANDLE01 the report,
   HANDLE04 `SELSCREEN`; set after `initialization( )` unless it chose
@@ -194,7 +197,7 @@ toolbar and the grid are not frozen.
   core rolls back). The two stores commit after their own `MODIFY` /
   `DELETE` as well, so they stay persistent when used without the report;
   their DANGEROUS tests commit the cleanup in `teardown`.
-- **ALV layouts live in ui-kit's tables `Z2UI5_T_UK1` / `_UK2` by default**
+- **ALV layouts live in ui-kit's tables `Z2UI5_UTK1` / `Z2UI5_UTK2` by default**
   (`z2ui5_cl_utk_layo_store`, created by `z2ui5_cl_cgui_layout=>store( )`:
   CONTROL `ALV`, one namespace per report class and ALV handle - the
   attribute `alv( )` shows - a row per column): shared and protected like

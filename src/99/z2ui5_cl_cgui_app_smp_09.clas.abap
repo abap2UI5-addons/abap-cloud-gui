@@ -1,7 +1,7 @@
 "! The classic SAP demo report DEMO_SEL_SCREEN_WITH_TABSTRIP as a report
 "! class: a selection screen with a tabbed block whose tabs show the
 "! subscreens 100 and 200.
-CLASS z2ui5_cl_cgui_sample_09 DEFINITION PUBLIC
+CLASS z2ui5_cl_cgui_app_smp_09 DEFINITION PUBLIC
   INHERITING FROM z2ui5_cl_cgui_report
   FINAL
   CREATE PUBLIC.
@@ -28,7 +28,7 @@ CLASS z2ui5_cl_cgui_sample_09 DEFINITION PUBLIC
 ENDCLASS.
 
 
-CLASS z2ui5_cl_cgui_sample_09 IMPLEMENTATION.
+CLASS z2ui5_cl_cgui_app_smp_09 IMPLEMENTATION.
 
   METHOD selection_screen.
 

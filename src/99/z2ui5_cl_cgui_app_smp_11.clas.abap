@@ -11,8 +11,8 @@
 "!   MODULE status_0100 OUTPUT.   dynpro_pbo( dynnr )
 "!   MODULE user_command_0100.    dynpro_pai( dynnr ucomm )
 "!     LEAVE TO SCREEN 0.           leave_to_screen( `0` )
-"! Start it with ?app_start=z2ui5_cl_cgui_sample_11
-CLASS z2ui5_cl_cgui_sample_11 DEFINITION PUBLIC
+"! Start it with ?app_start=z2ui5_cl_cgui_app_smp_11
+CLASS z2ui5_cl_cgui_app_smp_11 DEFINITION PUBLIC
   INHERITING FROM z2ui5_cl_cgui_report
   FINAL
   CREATE PUBLIC.
@@ -39,7 +39,7 @@ CLASS z2ui5_cl_cgui_sample_11 DEFINITION PUBLIC
 ENDCLASS.
 
 
-CLASS z2ui5_cl_cgui_sample_11 IMPLEMENTATION.
+CLASS z2ui5_cl_cgui_app_smp_11 IMPLEMENTATION.
 
   METHOD initialization.
 

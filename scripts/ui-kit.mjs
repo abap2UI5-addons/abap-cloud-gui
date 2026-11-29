@@ -75,10 +75,10 @@ export const UI_KIT_OBJECTS = [
   "01/z2ui5_cl_utk_pop_select.clas",
   "01/z2ui5_cl_utk_pop_range.clas",
   "03/z2ui5_cl_utk_var_store.clas",
-  "03/z2ui5_t_uk3.tabl",
+  "03/z2ui5_utk3.tabl",
   "02/z2ui5_cl_utk_layo_store.clas",
-  "02/z2ui5_t_uk1.tabl",
-  "02/z2ui5_t_uk2.tabl",
+  "02/z2ui5_utk1.tabl",
+  "02/z2ui5_utk2.tabl",
 ];
 
 /** The files of UI_KIT_OBJECTS in ui-kit's src - sources and XML, never tests. */
