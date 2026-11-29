@@ -273,7 +273,7 @@ CLASS z2ui5_cl_cgui_variant IMPLEMENTATION.
             CONTINUE.
           ENDIF.
 
-          z2ui5_cl_cgui_range=>line_append( EXPORTING sign   = lr_value->sign
+          z2ui5_cl_gui_pop_range=>line_append( EXPORTING sign   = lr_value->sign
                                                       option = lr_value->option
                                                       low    = lr_value->low
                                                       high   = lr_value->high

@@ -707,9 +707,10 @@ CLASS z2ui5_cl_cgui_memory IMPLEMENTATION.
     ENDIF.
     IF field-kind = z2ui5_cl_cgui_selscreen=>cs_field_kind-select_option.
       ASSIGN lr_val->* TO <range>.
-      z2ui5_cl_cgui_range=>rows_to_range( EXPORTING rows  = VALUE #( ( sign = `I` option = `EQ` low = value ) )
-                                          IMPORTING error = DATA(lv_error)
-                                          CHANGING  range = <range> ).
+      z2ui5_cl_gui_pop_range=>rows_to_range( EXPORTING rows  = VALUE #( ( sign = `I` option = `EQ` low = value ) )
+                                                       texts = z2ui5_cl_cgui_popup=>range_texts( )
+                                             IMPORTING error = DATA(lv_error)
+                                             CHANGING  range = <range> ).
       IF lv_error IS NOT INITIAL.
         CLEAR <range>.
       ENDIF.

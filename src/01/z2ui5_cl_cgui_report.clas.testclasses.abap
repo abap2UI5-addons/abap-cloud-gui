@@ -369,7 +369,7 @@ CLASS ltcl_test DEFINITION FINAL FOR TESTING
         event         TYPE string
         args          TYPE string_table OPTIONAL
       RETURNING
-        VALUE(result) TYPE REF TO z2ui5_cl_cgui_range.
+        VALUE(result) TYPE REF TO z2ui5_cl_gui_pop_range.
 
 ENDCLASS.
 
@@ -2667,11 +2667,11 @@ CLASS ltcl_test IMPLEMENTATION.
     event( name = z2ui5_cl_cgui_selscreen=>cs_event-select_option
            args = VALUE #( ( `S_CODE` ) ) ).
 
-    DATA(lo_popup) = CAST z2ui5_cl_cgui_range( mo_client->mo_called ).
+    DATA(lo_popup) = CAST z2ui5_cl_gui_pop_range( mo_client->mo_called ).
     cl_abap_unit_assert=>assert_equals( act = lines( lo_popup->mt_row )
                                         exp = 2 ).
     lo_popup->mt_row[ 2 ]-low = `c`.
-    range_popup_leave( z2ui5_cl_cgui_range=>cs_event-ok ).
+    range_popup_leave( z2ui5_cl_gui_pop_range=>cs_event-ok ).
 
     " the excluding line stays one - and is in upper case like the field
     cl_abap_unit_assert=>assert_equals( act = mo_report->s_code[ 2 ]-sign
@@ -2687,15 +2687,15 @@ CLASS ltcl_test IMPLEMENTATION.
     init( ).
     event( name = z2ui5_cl_cgui_selscreen=>cs_event-select_option
            args = VALUE #( ( `S_CODE` ) ) ).
-    DATA(lo_first) = CAST z2ui5_cl_cgui_range( mo_client->mo_called ).
+    DATA(lo_first) = CAST z2ui5_cl_gui_pop_range( mo_client->mo_called ).
 
     " F4 on line 1: the code has no value help - the report says so and
     " opens the popup again with the lines as they were
-    range_popup_leave( event = z2ui5_cl_cgui_range=>cs_event-f4
+    range_popup_leave( event = z2ui5_cl_gui_pop_range=>cs_event-f4
                        args  = VALUE #( ( lo_first->mt_row[ 1 ]-key ) ( `LOW` ) ) ).
 
     cl_abap_unit_assert=>assert_bound( mo_client->mo_called ).
-    DATA(lo_again) = CAST z2ui5_cl_cgui_range( mo_client->mo_called ).
+    DATA(lo_again) = CAST z2ui5_cl_gui_pop_range( mo_client->mo_called ).
     cl_abap_unit_assert=>assert_false( xsdbool( lo_again = lo_first ) ).
     cl_abap_unit_assert=>assert_equals( act = lo_again->mt_row[ 1 ]-sign
                                         exp = `E` ).
@@ -3168,9 +3168,9 @@ CLASS ltcl_test IMPLEMENTATION.
     mo_client->mv_navigated = abap_false.
 
     " its multiple selection - UA only
-    DATA(lo_range) = CAST z2ui5_cl_cgui_range( mo_client->mo_called ).
+    DATA(lo_range) = CAST z2ui5_cl_gui_pop_range( mo_client->mo_called ).
     lo_range->mt_row = VALUE #( ( key = `1` sign = `I` option = `EQ` low = `UA` ) ).
-    range_popup_leave( z2ui5_cl_cgui_range=>cs_event-ok ).
+    range_popup_leave( z2ui5_cl_gui_pop_range=>cs_event-ok ).
 
     cl_abap_unit_assert=>assert_equals( act = lines( mo_cut->mo_cgui_alv->get_filter( ) )
                                         exp = 1 ).
@@ -3545,8 +3545,8 @@ CLASS ltcl_test IMPLEMENTATION.
                                        msg = `select popup: the result table after the roundtrip` ).
 
     " the other dialogs - saved without an error, their state kept
-    DATA(lo_range) = CAST z2ui5_cl_cgui_range( roundtrip(
-        app  = z2ui5_cl_cgui_range=>factory( range = mo_report->s_code )
+    DATA(lo_range) = CAST z2ui5_cl_gui_pop_range( roundtrip(
+        app  = z2ui5_cl_gui_pop_range=>factory( t_range = mo_report->s_code )
         step = `range popup` ) ).
     cl_abap_unit_assert=>assert_bound( lo_range ).
     roundtrip( app  = z2ui5_cl_cgui_layout=>factory( layout = VALUE #( ) )

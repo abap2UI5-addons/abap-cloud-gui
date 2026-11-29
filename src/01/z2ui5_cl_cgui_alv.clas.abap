@@ -185,7 +185,7 @@ CLASS z2ui5_cl_cgui_alv DEFINITION PUBLIC FINAL CREATE PUBLIC.
     TYPES:
       BEGIN OF ty_s_filter,
         name TYPE string,
-        rows TYPE z2ui5_cl_cgui_range=>ty_t_row,
+        rows TYPE z2ui5_cl_gui_pop_range=>ty_t_row,
       END OF ty_s_filter.
     TYPES ty_t_filter TYPE STANDARD TABLE OF ty_s_filter WITH EMPTY KEY.
 
@@ -539,7 +539,7 @@ CLASS z2ui5_cl_cgui_alv DEFINITION PUBLIC FINAL CREATE PUBLIC.
     METHODS set_filter
       IMPORTING
         name          TYPE clike
-        rows          TYPE z2ui5_cl_cgui_range=>ty_t_row
+        rows          TYPE z2ui5_cl_gui_pop_range=>ty_t_row
       RETURNING
         VALUE(result) TYPE REF TO z2ui5_cl_cgui_alv.
 
@@ -557,7 +557,7 @@ CLASS z2ui5_cl_cgui_alv DEFINITION PUBLIC FINAL CREATE PUBLIC.
     METHODS check_filter
       IMPORTING
         name          TYPE clike
-        rows          TYPE z2ui5_cl_cgui_range=>ty_t_row
+        rows          TYPE z2ui5_cl_gui_pop_range=>ty_t_row
         tab           TYPE STANDARD TABLE
       RETURNING
         VALUE(result) TYPE string.
@@ -1040,7 +1040,7 @@ CLASS z2ui5_cl_cgui_alv DEFINITION PUBLIC FINAL CREATE PUBLIC.
         tab           TYPE STANDARD TABLE
         name          TYPE string
       RETURNING
-        VALUE(result) TYPE z2ui5_cl_cgui_range=>ty_s_setting.
+        VALUE(result) TYPE z2ui5_cl_gui_pop_range=>ty_s_setting.
 
     "! a request of the paged grid (cs_event-rows): a SORT or a FILTER of a
     "! column menu is kept - the order window_order( ) gives from now on, as
@@ -1126,7 +1126,7 @@ CLASS z2ui5_cl_cgui_alv DEFINITION PUBLIC FINAL CREATE PUBLIC.
     METHODS filter_range
       IMPORTING
         name          TYPE clike
-        rows          TYPE z2ui5_cl_cgui_range=>ty_t_row
+        rows          TYPE z2ui5_cl_gui_pop_range=>ty_t_row
         tab           TYPE STANDARD TABLE
         pattern       TYPE abap_bool DEFAULT abap_false
       EXPORTING
@@ -1138,10 +1138,10 @@ CLASS z2ui5_cl_cgui_alv DEFINITION PUBLIC FINAL CREATE PUBLIC.
     "! pattern - CP / NP against its text
     METHODS filter_split
       IMPORTING
-        rows    TYPE z2ui5_cl_cgui_range=>ty_t_row
+        rows    TYPE z2ui5_cl_gui_pop_range=>ty_t_row
       EXPORTING
-        typed   TYPE z2ui5_cl_cgui_range=>ty_t_row
-        pattern TYPE z2ui5_cl_cgui_range=>ty_t_row.
+        typed   TYPE z2ui5_cl_gui_pop_range=>ty_t_row
+        pattern TYPE z2ui5_cl_gui_pop_range=>ty_t_row.
 
     "! whether val matches one line of range - the target of a data ref,
     "! its lines signed I (filter_include( ))
@@ -2541,8 +2541,8 @@ CLASS z2ui5_cl_cgui_alv IMPLEMENTATION.
 
   METHOD check_filter.
 
-    DATA lt_typed   TYPE z2ui5_cl_cgui_range=>ty_t_row.
-    DATA lt_pattern TYPE z2ui5_cl_cgui_range=>ty_t_row.
+    DATA lt_typed   TYPE z2ui5_cl_gui_pop_range=>ty_t_row.
+    DATA lt_pattern TYPE z2ui5_cl_gui_pop_range=>ty_t_row.
 
     filter_split( EXPORTING rows    = rows
                   IMPORTING typed   = lt_typed
@@ -2602,9 +2602,10 @@ CLASS z2ui5_cl_cgui_alv IMPLEMENTATION.
         RETURN.
     ENDTRY.
     ASSIGN result->* TO <range>.
-    z2ui5_cl_cgui_range=>rows_to_range( EXPORTING rows  = rows
-                                        IMPORTING error = error
-                                        CHANGING  range = <range> ).
+    z2ui5_cl_gui_pop_range=>rows_to_range( EXPORTING rows  = rows
+                                                     texts = z2ui5_cl_cgui_popup=>range_texts( )
+                                           IMPORTING error = error
+                                           CHANGING  range = <range> ).
 
   ENDMETHOD.
 
@@ -2625,10 +2626,10 @@ CLASS z2ui5_cl_cgui_alv IMPLEMENTATION.
       END OF ty_s_check.
     DATA lt_check   TYPE STANDARD TABLE OF ty_s_check WITH EMPTY KEY.
     DATA ls_check   TYPE ty_s_check.
-    DATA lt_typed   TYPE z2ui5_cl_cgui_range=>ty_t_row.
-    DATA lt_pattern TYPE z2ui5_cl_cgui_range=>ty_t_row.
-    DATA lt_incl    TYPE z2ui5_cl_cgui_range=>ty_t_row.
-    DATA lt_excl    TYPE z2ui5_cl_cgui_range=>ty_t_row.
+    DATA lt_typed   TYPE z2ui5_cl_gui_pop_range=>ty_t_row.
+    DATA lt_pattern TYPE z2ui5_cl_gui_pop_range=>ty_t_row.
+    DATA lt_incl    TYPE z2ui5_cl_gui_pop_range=>ty_t_row.
+    DATA lt_excl    TYPE z2ui5_cl_gui_pop_range=>ty_t_row.
     DATA lv_error   TYPE string.
     DATA lv_text    TYPE string.
     FIELD-SYMBOLS <cell> TYPE any.
@@ -3105,10 +3106,10 @@ CLASS z2ui5_cl_cgui_alv IMPLEMENTATION.
         group TYPE i,
         name  TYPE string,
         mixed TYPE abap_bool,
-        rows  TYPE z2ui5_cl_cgui_range=>ty_t_row,
+        rows  TYPE z2ui5_cl_gui_pop_range=>ty_t_row,
       END OF ty_s_group.
     DATA lt_group TYPE STANDARD TABLE OF ty_s_group WITH EMPTY KEY.
-    DATA ls_row   TYPE z2ui5_cl_cgui_range=>ty_s_row.
+    DATA ls_row   TYPE z2ui5_cl_gui_pop_range=>ty_s_row.
 
     DATA(lt_comp) = z2ui5_cl_cgui_context=>rtti_get_t_comp( tab ).
     LOOP AT mt_window_filter INTO DATA(ls_cond).
@@ -4605,7 +4606,7 @@ CLASS z2ui5_cl_cgui_alv IMPLEMENTATION.
 
   METHOD filter_setting.
 
-    result-control = z2ui5_cl_cgui_range=>cs_control-input.
+    result-control = z2ui5_cl_gui_pop_range=>cs_control-input.
     DATA(lt_layout) = get_layout( tab ).
     READ TABLE lt_layout INTO DATA(ls_layout) WITH KEY name = name.
     result-title = COND #( WHEN ls_layout-text IS NOT INITIAL THEN ls_layout-text ELSE name ).
@@ -4613,9 +4614,9 @@ CLASS z2ui5_cl_cgui_alv IMPLEMENTATION.
     READ TABLE lt_comp INTO DATA(ls_comp) WITH KEY name = name.
     CASE ls_comp-type_kind.
       WHEN cl_abap_typedescr=>typekind_date.
-        result-control = z2ui5_cl_cgui_range=>cs_control-date.
+        result-control = z2ui5_cl_gui_pop_range=>cs_control-date.
       WHEN cl_abap_typedescr=>typekind_time.
-        result-control = z2ui5_cl_cgui_range=>cs_control-time.
+        result-control = z2ui5_cl_gui_pop_range=>cs_control-time.
     ENDCASE.
 
   ENDMETHOD.

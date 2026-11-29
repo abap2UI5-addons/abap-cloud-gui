@@ -129,6 +129,22 @@ CLASS z2ui5_cl_cgui_popup DEFINITION PUBLIC FINAL CREATE PRIVATE.
       RETURNING
         VALUE(result) TYPE REF TO z2ui5_cl_gui_pop_select.
 
+    "! the multiple selection of a select-option: ui-kit's
+    "! z2ui5_cl_gui_pop_range with this addon's texts
+    CLASS-METHODS range
+      IMPORTING
+        rows          TYPE z2ui5_cl_gui_pop_range=>ty_t_row     OPTIONAL
+        setting       TYPE z2ui5_cl_gui_pop_range=>ty_s_setting OPTIONAL
+        error         TYPE clike                                OPTIONAL
+      RETURNING
+        VALUE(result) TYPE REF TO z2ui5_cl_gui_pop_range.
+
+    "! the texts of the multiple selection - its messages for
+    "! z2ui5_cl_gui_pop_range=>rows_to_range( texts = )
+    CLASS-METHODS range_texts
+      RETURNING
+        VALUE(result) TYPE z2ui5_cl_gui_pop_range=>ty_s_texts.
+
     "! the answer of transport( )
     CLASS-METHODS transport_result
       IMPORTING
@@ -262,6 +278,49 @@ CLASS z2ui5_cl_cgui_popup IMPLEMENTATION.
                                                i_multiselect     = multiselect
                                                i_event_confirmed = CONV #( event )
                                                i_event_canceled  = CONV #( event_cancel ) ).
+
+  ENDMETHOD.
+
+  METHOD range.
+
+    result = z2ui5_cl_gui_pop_range=>factory( rows    = rows
+                                              setting = setting
+                                              error   = error
+                                              texts   = range_texts( ) ).
+
+  ENDMETHOD.
+
+  METHOD range_texts.
+
+    result-title = 'Multiple Selection'(019).
+    result-include = 'Include'(020).
+    result-exclude = 'Exclude'(021).
+    result-add = 'Add'(022).
+    result-pick_values = 'Pick values'(023).
+    result-paste = 'Insert from clipboard'(024).
+    result-delete_all = 'Delete all'(025).
+    result-delete_line = 'Delete line'(026).
+    result-selection = 'Selection'(027).
+    result-option = 'Option'(028).
+    result-from = 'From'(029).
+    result-to = 'To'(030).
+    result-take_over = 'Take over'(031).
+    result-paste_placeholder = 'Paste values, one per line'(032).
+    result-ok = 'OK'(004).
+    result-cancel = 'Cancel'(005).
+    result-invalid_value = 'Line &1: enter a valid value'(033).
+    result-low_above_high = 'Line &1: the lower limit is greater than the upper limit'(034).
+    result-no_data = 'No conditions'(035).
+    result-eq = 'equal to'(036).
+    result-ne = 'not equal to'(037).
+    result-gt = 'greater than'(038).
+    result-ge = 'greater than or equal to'(039).
+    result-lt = 'less than'(040).
+    result-le = 'less than or equal to'(041).
+    result-bt = 'between'(042).
+    result-nb = 'not between'(043).
+    result-cp = 'pattern'(044).
+    result-np = 'not pattern'(045).
 
   ENDMETHOD.
 
