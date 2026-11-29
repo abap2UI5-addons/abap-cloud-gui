@@ -284,9 +284,15 @@ CLASS z2ui5_cl_cgui_gui IMPLEMENTATION.
     LOOP AT lt_handler INTO DATA(ls_handler) WHERE id = mv_id AND event = event.
       " the parameters the handler method takes - an event handler names a
       " part of the event's parameters
-      DATA(lo_type) = COND #( WHEN ls_handler-handler IS BOUND
-                              THEN CAST cl_abap_objectdescr( cl_abap_typedescr=>describe_by_object_ref( ls_handler-handler ) )
-                              ELSE CAST cl_abap_objectdescr( cl_abap_typedescr=>describe_by_name( ls_handler-class ) ) ).
+      " IF, not COND: abaplint's 7.02 downport runs the casts of every COND
+      " result before the IF - describe_by_name( ) of the empty class name of
+      " an instance handler then fails every event
+      DATA lo_type TYPE REF TO cl_abap_objectdescr.
+      IF ls_handler-handler IS BOUND.
+        lo_type ?= cl_abap_typedescr=>describe_by_object_ref( ls_handler-handler ).
+      ELSE.
+        lo_type ?= cl_abap_typedescr=>describe_by_name( ls_handler-class ).
+      ENDIF.
       READ TABLE lo_type->methods INTO DATA(ls_method) WITH KEY name = ls_handler-method.
       IF sy-subrc <> 0.
         CONTINUE.

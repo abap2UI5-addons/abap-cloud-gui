@@ -4237,11 +4237,16 @@ CLASS z2ui5_cl_cgui_alv IMPLEMENTATION.
 
   METHOD aggregate_text.
 
-    result = COND #( WHEN aggregate-aggregation = cs_aggregation-count
-                     THEN |{ CONV i( aggregate-value ) NUMBER = USER }|
-                     WHEN aggregate-aggregation = cs_aggregation-average
-                     THEN |{ aggregate-value NUMBER = USER DECIMALS = 2 }|
-                     ELSE |{ aggregate-value NUMBER = USER }| ).
+    " CASE, not COND: abaplint's 7.02 downport runs the CONV of a COND result
+    " for every aggregation - a sum above the range of i overflows there
+    CASE aggregate-aggregation.
+      WHEN cs_aggregation-count.
+        result = |{ CONV i( aggregate-value ) NUMBER = USER }|.
+      WHEN cs_aggregation-average.
+        result = |{ aggregate-value NUMBER = USER DECIMALS = 2 }|.
+      WHEN OTHERS.
+        result = |{ aggregate-value NUMBER = USER }|.
+    ENDCASE.
     IF aggregate-unit IS NOT INITIAL.
       result = |{ result } { aggregate-unit }|.
     ENDIF.

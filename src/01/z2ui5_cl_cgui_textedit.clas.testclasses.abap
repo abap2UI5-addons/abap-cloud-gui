@@ -319,7 +319,7 @@ CLASS ltcl_test IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = mo_gui->mt_control[ 2 ]-parent
                                         exp = 1 ).
 
-    lo_edit->set_text_as_r3table( VALUE ty_t_line( ( `first line` ) ( `  indented` ) ) ).
+    lo_edit->set_text_as_r3table( VALUE ty_t_line( ( CONV ty_line( `first line` ) ) ( CONV ty_line( `  indented` ) ) ) ).
     cl_abap_unit_assert=>assert_equals( act = mo_gui->mt_control[ 2 ]-text
                                         exp = |first line\n  indented| ).
 
@@ -327,7 +327,7 @@ CLASS ltcl_test IMPLEMENTATION.
     mo_gui->mt_control[ 2 ]-text = |one\r\ntwo\nthree|.
     lo_edit->get_text_as_r3table( IMPORTING table = lt_out ).
     cl_abap_unit_assert=>assert_equals( act = lt_out
-                                        exp = VALUE ty_t_line( ( `one` ) ( `two` ) ( `three` ) ) ).
+                                        exp = VALUE ty_t_line( ( CONV ty_line( `one` ) ) ( CONV ty_line( `two` ) ) ( CONV ty_line( `three` ) ) ) ).
     lo_edit->get_textstream( IMPORTING text = lv_text ).
     cl_abap_unit_assert=>assert_equals( act = lv_text
                                         exp = |one\r\ntwo\nthree| ).
@@ -335,7 +335,7 @@ CLASS ltcl_test IMPLEMENTATION.
     lo_edit->set_textstream( `plain` ).
     lo_edit->get_text_as_stream( IMPORTING text = lt_out ).
     cl_abap_unit_assert=>assert_equals( act = lt_out
-                                        exp = VALUE ty_t_line( ( `plain` ) ) ).
+                                        exp = VALUE ty_t_line( ( CONV ty_line( `plain` ) ) ) ).
     lo_edit->delete_text( ).
     lo_edit->get_text_as_r3table( IMPORTING table = lt_out ).
     cl_abap_unit_assert=>assert_initial( lt_out ).
@@ -347,7 +347,7 @@ CLASS ltcl_test IMPLEMENTATION.
     mo_gui->mt_control[ 2 ]-text = |abcdefghijklmnopqrstuvw\nend|.
     lo_edit->get_text_as_r3table( IMPORTING table = lt_short ).
     cl_abap_unit_assert=>assert_equals( act = lt_short
-                                        exp = VALUE ty_t_short( ( `abcdefghij` ) ( `klmnopqrst` ) ( `uvw` ) ( `end` ) ) ).
+                                        exp = VALUE ty_t_short( ( CONV ty_short( `abcdefghij` ) ) ( CONV ty_short( `klmnopqrst` ) ) ( CONV ty_short( `uvw` ) ) ( CONV ty_short( `end` ) ) ) ).
 
   ENDMETHOD.
 
@@ -667,7 +667,7 @@ CLASS ltcl_test IMPLEMENTATION.
 
     DATA(lo_html) = NEW z2ui5_cl_cgui_html_viewer( parent = mo_cont ).
     " a line filled to its end goes on in the next one, a shorter one ends
-    lt_html = VALUE #( ( `<p>Hello w` ) ( `orld</p>` ) ( `<p>Bye</p>` ) ).
+    lt_html = VALUE #( ( CONV ty_html( `<p>Hello w` ) ) ( CONV ty_html( `orld</p>` ) ) ( CONV ty_html( `<p>Bye</p>` ) ) ).
     lo_html->load_data( IMPORTING assigned_url = lv_url
                         CHANGING  data_table   = lt_html ).
     cl_abap_unit_assert=>assert_not_initial( lv_url ).
