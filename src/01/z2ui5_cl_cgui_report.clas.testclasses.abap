@@ -11,19 +11,19 @@ ENDCLASS.
 
 " a layout store of a customer - in memory, plugged in with
 " set_layout_store( ); the tests keep the default store, the table
-" Z2UI5_T_18, out of the way with it
+" Z2UI5_T_UK1 and _UK2 of ui-kit, out of the way with it
 CLASS ltcl_layout_store DEFINITION FINAL.
   PUBLIC SECTION.
-    INTERFACES z2ui5_if_cgui_layouts.
+    INTERFACES z2ui5_if_gui_layo_store.
     DATA mt_layout TYPE z2ui5_cl_cgui_layout=>ty_t_saved.
 ENDCLASS.
 
 CLASS ltcl_layout_store IMPLEMENTATION.
-  METHOD z2ui5_if_cgui_layouts~load.
+  METHOD z2ui5_if_gui_layo_store~load.
     result = mt_layout.
   ENDMETHOD.
 
-  METHOD z2ui5_if_cgui_layouts~save.
+  METHOD z2ui5_if_gui_layo_store~save.
     IF layout-is_default = abap_true.
       LOOP AT mt_layout REFERENCE INTO DATA(lr_layout).
         lr_layout->is_default = abap_false.
@@ -33,11 +33,11 @@ CLASS ltcl_layout_store IMPLEMENTATION.
     INSERT layout INTO TABLE mt_layout.
   ENDMETHOD.
 
-  METHOD z2ui5_if_cgui_layouts~delete.
+  METHOD z2ui5_if_gui_layo_store~delete.
     DELETE mt_layout WHERE name = name.
   ENDMETHOD.
 
-  METHOD z2ui5_if_cgui_layouts~check_sharing.
+  METHOD z2ui5_if_gui_layo_store~check_sharing.
     result = abap_true.
   ENDMETHOD.
 ENDCLASS.

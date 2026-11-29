@@ -200,21 +200,10 @@ CLASS z2ui5_cl_cgui_alv DEFINITION PUBLIC FINAL CREATE PUBLIC.
       END OF ty_s_header.
     TYPES ty_t_header TYPE STANDARD TABLE OF ty_s_header WITH EMPTY KEY.
 
-    " a column of the layout: position from 1, sort cs_sort and sort_seq
-    " its rank among the sorted columns, numeric whether it can be summed
-    TYPES:
-      BEGIN OF ty_s_layout,
-        name     TYPE string,
-        text     TYPE string,
-        hidden   TYPE abap_bool,
-        position TYPE i,
-        sort     TYPE string,
-        sort_seq TYPE i,
-        sum      TYPE abap_bool,
-        subtotal TYPE abap_bool,
-        numeric  TYPE abap_bool,
-      END OF ty_s_layout.
-    TYPES ty_t_layout TYPE STANDARD TABLE OF ty_s_layout WITH EMPTY KEY.
+    " a column of the layout - ui-kit's: position from 1, sort cs_sort and
+    " sort_seq its rank among the sorted columns, numeric whether it can be
+    " summed
+    TYPES ty_t_layout TYPE z2ui5_if_gui_layo_store=>ty_t_column.
 
     " the subtotal of column for the rows whose subtotal columns hold group
     " - and, where the column has a currency or unit, that one (unit)

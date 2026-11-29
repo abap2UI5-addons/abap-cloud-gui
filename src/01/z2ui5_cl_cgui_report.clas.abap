@@ -1146,11 +1146,11 @@ CLASS z2ui5_cl_cgui_report DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
         store TYPE REF TO z2ui5_if_gui_var_store OPTIONAL.
 
     "! keep the ALV layouts in store instead of table Z2UI5_T_18
-    "! (z2ui5_cl_cgui_layout_db, the default) - set it in initialization( ).
+    "! (ui-kit's z2ui5_cl_gui_layo_store, the default) - set it in initialization( ).
     "! Without a store the layouts are kept with the selection variants
     METHODS set_layout_store
       IMPORTING
-        store TYPE REF TO z2ui5_if_cgui_layouts OPTIONAL.
+        store TYPE REF TO z2ui5_if_gui_layo_store OPTIONAL.
 
     "! the URL that starts the report with the values of the selection screen
     "! - run straight away with skip_screen
@@ -1265,9 +1265,9 @@ CLASS z2ui5_cl_cgui_report DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
     " the browser's local storage)
     DATA mo_cgui_store         TYPE REF TO z2ui5_if_gui_var_store.
     DATA mv_cgui_store_none    TYPE abap_bool.
-    " the store of the ALV layouts - z2ui5_cl_cgui_layout_db unless
+    " the store of the ALV layouts - z2ui5_cl_gui_layo_store unless
     " set_layout_store( ) named another one or none (mv_cgui_lay_none)
-    DATA mo_cgui_lay_store     TYPE REF TO z2ui5_if_cgui_layouts.
+    DATA mo_cgui_lay_store     TYPE REF TO z2ui5_if_gui_layo_store.
     DATA mv_cgui_lay_none      TYPE abap_bool.
     DATA mt_cgui_vrm           TYPE ty_t_cgui_vrm.
     DATA mt_cgui_url           TYPE z2ui5_cl_cgui_variant=>ty_t_value.
@@ -1872,7 +1872,7 @@ CLASS z2ui5_cl_cgui_report DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
     "! selection variants
     METHODS layout_store
       RETURNING
-        VALUE(result) TYPE REF TO z2ui5_if_cgui_layouts.
+        VALUE(result) TYPE REF TO z2ui5_if_gui_layo_store.
 
     "! the ALV the layouts belong to - the attribute alv( ) shows
     METHODS layout_handle
@@ -5416,7 +5416,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
   METHOD layout_store.
 
     IF mo_cgui_lay_store IS NOT BOUND AND mv_cgui_lay_none = abap_false.
-      mo_cgui_lay_store = z2ui5_cl_cgui_layout_db=>factory( ).
+      mo_cgui_lay_store = z2ui5_cl_cgui_layout=>store( ).
     ENDIF.
     result = mo_cgui_lay_store.
 
@@ -5432,16 +5432,16 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
     TRY.
         IF delete = abap_true.
-          layout_store( )->delete( report = variant_key( )
+          layout_store( )->delete( app    = variant_key( )
                                    handle = layout_handle( )
                                    name   = layout-name ).
         ELSE.
-          layout_store( )->save( report = variant_key( )
+          layout_store( )->save( app    = variant_key( )
                                  handle = layout_handle( )
                                  layout = layout ).
         ENDIF.
         result = abap_true.
-      CATCH z2ui5_cx_cgui_error INTO DATA(lx_error).
+      CATCH z2ui5_cx_gui_util_error INTO DATA(lx_error).
         message( text = lx_error->get_text( )
                  type = `E` ).
     ENDTRY.
@@ -7239,7 +7239,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
     DATA(lo_store) = layout_store( ).
     IF lo_store IS BOUND.
-      result = lo_store->load( report = variant_key( )
+      result = lo_store->load( app    = variant_key( )
                                handle = layout_handle( ) ).
     ELSE.
       result = z2ui5_cl_cgui_layout=>from_variants( z2ui5_cl_cgui_memory=>variant_catalog( memory_ctx( ) ) ).

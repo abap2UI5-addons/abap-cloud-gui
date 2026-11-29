@@ -57,10 +57,17 @@ What it is not:
   [Compatibility](#compatibility))
 - [abap2UI5](https://github.com/abap2UI5/abap2UI5)
 - [abap2UI5-addons/ui-kit](https://github.com/abap2UI5-addons/ui-kit) - its
-  utilities (the Excel workbooks, ZIP, XML, conversions) and its popups to
-  decide, confirm, inform and enter values; the value help, the multiple
-  selection, the file upload and the transport request are still classes
-  of this addon
+  utilities (the Excel workbooks, ZIP, XML, conversions), its popups (decide,
+  confirm, inform, values, value help, multiple selection, file upload,
+  transport request) and its stores of the selection variants and the ALV
+  layouts (tables `Z2UI5_T_UK3`, `Z2UI5_T_UK1`, `Z2UI5_T_UK2`)
+
+**Variants and layouts moved to ui-kit (2026-11).** The selection variants
+and the ALV layouts are kept in ui-kit's tables now. `Z2UI5_T_19` and
+`Z2UI5_T_18` stay where they are; copy their rows once per client with
+ui-kit's migration app, `?app_start=z2ui5_cl_gui_app_migrate` (Copy - it
+can run any number of times, a variant or layout already there stays),
+before you delete the two tables.
 
 **Renumbered tables (2026-11).** The tables follow the numbering all addons share now: `Z2UI5_CGUI_LAY` is `Z2UI5_T_18`, `Z2UI5_CGUI_VAR` is `Z2UI5_T_19`. The pull creates the new tables empty, and the data stays in the old ones. Copy it once per client before you delete an old table - for each pair, in a scratch report:
 
@@ -78,8 +85,9 @@ COMMIT WORK.
 
 1. [abap2UI5](https://github.com/abap2UI5/abap2UI5)
 2. [abap2UI5-addons/ui-kit](https://github.com/abap2UI5-addons/ui-kit)
-3. this repository - classes, two interfaces and the two tables
-   `Z2UI5_T_19` / `Z2UI5_T_18`; nothing else to set up. A release
+3. this repository - classes and interfaces (and the two old tables
+   `Z2UI5_T_19` / `Z2UI5_T_18`, kept for the migration); nothing else to
+   set up. A release
    (a tag `vX.Y.Z`, [CHANGELOG.md](CHANGELOG.md)) is what to pin: pull the
    tag, or import the zip of its
    [GitHub release](https://github.com/abap2UI5-addons/abap-cloud-gui/releases)
@@ -145,8 +153,9 @@ is a complete report.
 | `z2ui5_cl_cgui_alv` | `CL_SALV_TABLE` — columns and headers from RTTI/DDIC, sort, filter, double click |
 | `z2ui5_cl_cgui_tree` | `CL_SALV_TREE` — an ALV tree with lazy nodes and checkboxes |
 | `z2ui5_cl_cgui_variant` | selection variants — get, save, delete, start with a variant |
-| `z2ui5_cl_cgui_variant_db` | the server store of the selection variants — table `Z2UI5_T_19`, shared and protected variants |
-| `z2ui5_cl_cgui_layout`, `z2ui5_cl_cgui_layout_db` | the ALV layout dialog and the store of the layouts — table `Z2UI5_T_18`, shared, protected and a default per user |
+| `z2ui5_cl_gui_var_store` (ui-kit) | the server store of the selection variants — table `Z2UI5_T_UK3`, shared and protected variants |
+| `z2ui5_cl_cgui_layout`, `z2ui5_cl_gui_layo_store` (ui-kit) | the ALV layout dialog and the store of the layouts — tables `Z2UI5_T_UK1` / `_UK2`, shared, protected and a default per user |
+| `z2ui5_cl_cgui_popup` | the popups of ui-kit with the texts of this addon - decide, confirm, values, value help, multiple selection, upload, transport request |
 | `z2ui5_cl_cgui_context` | helpers — among them `range_check( )`, the `IN` of a select-option for internal tables |
 
 Everything is ABAP Cloud ready, transpilable to Node and downportable to
@@ -431,11 +440,11 @@ METHOD initialization.
 ENDMETHOD.
 ```
 
-The variants are kept in table `Z2UI5_T_19`
-(`z2ui5_cl_cgui_variant_db`), one namespace per report class — nothing to
+The variants are kept in ui-kit's table `Z2UI5_T_UK3`
+(`z2ui5_cl_gui_var_store`), one namespace per report class — nothing to
 set up, on ABAP Cloud as on premise: shared with all users, protected against
 changes of others, one owner each. A store of your own - another table, a
-RAP business object - implements `z2ui5_if_cgui_variants` (load, save,
+RAP business object - implements ui-kit's `z2ui5_if_gui_var_store` (load, save,
 delete, check_sharing) and is set with `set_variant_store( store )` in
 `initialization( )`. `set_variant_store( )` without a store keeps the
 variants in the browser's local storage instead - per browser and device,
@@ -492,8 +501,9 @@ The layout button of every ALV opens the classic "Change Layout": the
 columns shown and their order, sort, totals and subtotals. A layout is saved
 under a name, shared with all users or protected when wanted, and one of
 them is the user's default - the report starts with it. They are kept in
-table `Z2UI5_T_18` (`z2ui5_cl_cgui_layout_db`), one namespace per report
-class and ALV. A store of your own implements `z2ui5_if_cgui_layouts`
+ui-kit's tables `Z2UI5_T_UK1` and `_UK2` (`z2ui5_cl_gui_layo_store`), one
+namespace per report class and ALV. A store of your own implements
+ui-kit's `z2ui5_if_gui_layo_store`
 and is set with `set_layout_store( store )` in `initialization( )`;
 `set_layout_store( )` without a store keeps the layouts with the selection
 variants.
@@ -764,14 +774,14 @@ Selection screen
 - [x] A phone layout of the selection screen: labels above the fields, a
       select-option's from and to and a line of fields wrap instead of
       squeezing (the browser test checks it at 390 px, themed)
-- [x] Selection variants on the server (table `Z2UI5_T_19`): shared
+- [x] Selection variants on the server (ui-kit's table `Z2UI5_T_UK3`): shared
       and protected variants, a pluggable store beside the browser's local
       storage, dynamic date values
 
 Output
 
-- [x] ALV: Excel export (Office Open XML), layouts on the server (table
-      `Z2UI5_T_18`, shared, protected, a default per user)
+- [x] ALV: Excel export (Office Open XML), layouts on the server (ui-kit's
+      tables `Z2UI5_T_UK1` / `_UK2`, shared, protected, a default per user)
 - [x] ALV: formatted dates, times and amounts (the locale of the browser),
       totals and subtotals, hotspot per column, toolbar with own functions,
       editable cells
@@ -797,7 +807,7 @@ Messages and logging
 Dialogs and screens
 
 - [x] Popups: transport request selection - `popup_transport( )` /
-      `_popup( )->transport( )`, `z2ui5_cl_cgui_transport`, beside
+      `_popup( )->transport( )`, ui-kit's `z2ui5_cl_gui_pop_show_tr`, beside
       `POPUP_TO_DECIDE` and `POPUP_GET_VALUES`; no popup of another addon is
       needed any more
 - [x] `CALL SCREEN` of a screen in another class - the dynpro of a

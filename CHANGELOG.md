@@ -6,27 +6,47 @@ release.
 
 ## Unreleased
 
-**Popups: decide, confirm and get values are ui-kit's**
+**Popups, selection variants and ALV layouts are ui-kit's** (breaking)
 
-- `POPUP_TO_DECIDE`, `POPUP_TO_DECIDE_LIST`, `POPUP_TO_CONFIRM` and
-  `POPUP_GET_VALUES` of a report (`popup_to_decide( )`,
-  `popup_to_confirm( )`, `popup_get_values( )`, `_popup( )`, the variant and
-  SU3 / SPRO dialogs) open ui-kit's popup apps `z2ui5_cl_gui_pop_decide`,
-  `_confirm` and `_values`; the F1 help of a field opens
-  `z2ui5_cl_gui_pop_inform` - Escape closes it now, the dialog stayed open.
-  The answers, the texts and the user commands are the same.
-- **Breaking:** `z2ui5_cl_cgui_popup` is no popup app any more. It keeps its
-  types and constants (`ty_t_field`, `ty_t_listbox` - now ui-kit's -,
-  `ty_s_spopli`, `cs_kind`, `cs_answer`) and creates the popups of ui-kit:
-  `decide( )`, `get_values( )` and `confirm( )` return
-  `z2ui5_cl_gui_pop_decide`, `_values` and `_confirm`, whose `result( )`
-  has `check_confirmed` instead of `confirmed` (`answer( )` gives the answer
-  of `popup_answer( )`, `field_keys( )` the keys of a multi listbox).
-  `result_keys( )` and the `mt_field` of the popup are ui-kit's.
-- ui-kit is a dependency for `src/pop` too: the abaplint configs read the
-  four popups and `z2ui5_if_gui_pop_result` of it, the transpiled builds and
-  the playground's `runtime.json` take them from `scripts/ui-kit.mjs`
-  (`UI_KIT_POPUPS`).
+- Every popup of a report is a popup app of ui-kit, created by
+  `z2ui5_cl_cgui_popup` with this addon's texts and the report's event:
+  POPUP_TO_DECIDE / _LIST, POPUP_TO_CONFIRM and POPUP_GET_VALUES
+  (`z2ui5_cl_gui_pop_decide`, `_confirm`, `_values`), the F1 help
+  (`_inform` - Escape closes it now), the value help, the variant catalog,
+  the ALV filter values and the palette (`_select`), the multiple selection
+  of a select-option and of an ALV filter (`_range`), the upload
+  (`_file_ul`) and the transport request (`_show_tr`). ui-kit's popups got
+  what this addon's had - the window of 100 rows and the search on the
+  server of the hit list, F4 on a line, pasted values, date and time inputs
+  and the checks of the multiple selection, the events, titles and texts of
+  the upload and the transport popup.
+- `z2ui5_cl_cgui_range`, `_select`, `_file` and `_transport` are gone.
+  `z2ui5_cl_cgui_popup` is no popup app any more: it keeps its types and
+  constants (`ty_t_field`, `ty_t_listbox` - now ui-kit's -, `ty_s_spopli`,
+  `cs_kind`, `cs_answer`, `ty_s_transport`, the answer of `get_transport( )`)
+  and its `decide( )`, `get_values( )`, `confirm( )` return ui-kit's popups,
+  whose `result( )` has `check_confirmed` instead of `confirmed`; `select( )`,
+  `range( )`, `file( )` and `transport( )` are new.
+- The selection variants, the user parameters and the customizing are kept
+  in ui-kit's `z2ui5_cl_gui_var_store` (table `Z2UI5_T_UK3`), the ALV
+  layouts in `z2ui5_cl_gui_layo_store` (tables `Z2UI5_T_UK1` / `_UK2`) -
+  shared, protected, one owner each and a personal default layout as
+  before, names of 40 characters. `set_variant_store( )` takes a
+  `z2ui5_if_gui_var_store`, `set_layout_store( )` a
+  `z2ui5_if_gui_layo_store`; `z2ui5_cl_cgui_variant_db`,
+  `z2ui5_cl_cgui_layout_db`, `z2ui5_if_cgui_variants` and
+  `z2ui5_if_cgui_layouts` are gone, and the types of
+  `z2ui5_cl_cgui_variant` and `z2ui5_cl_cgui_layout` are ui-kit's.
+- **Migration:** `Z2UI5_T_19` and `Z2UI5_T_18` stay. Run ui-kit's
+  `z2ui5_cl_gui_app_migrate` (`?app_start=z2ui5_cl_gui_app_migrate`, Copy)
+  once per client: it copies the variants and the layouts into ui-kit's
+  tables, a variant or layout already there stays. Delete the two old tables
+  after that.
+- ui-kit is a dependency for `src/pop`, `src/var` and `src/layo` too: the
+  abaplint configs read these objects of it, the transpiled builds and the
+  playground's `runtime.json` take them from `scripts/ui-kit.mjs`
+  (`UI_KIT_OBJECTS`). `npm run unit` no longer stops at ui-kit's
+  `src/util/abaplint.json`.
 
 **ALV: the Excel export writes typed cells (`z2ui5_cl_cgui_xlsx`)**
 

@@ -13,7 +13,7 @@ list, ALV grid, messages. Language of code, comments, commits and docs:
 
 | Path | Content |
 |---|---|
-| `src/01` | the framework: `z2ui5_cl_cgui_report` (report runtime), `_selscreen`, `_list`, `_alv`, `_tree`, `_layout` (the layout dialog of the ALV), `_popup` (the types of the popups and the factory of ui-kit's decide / confirm / values popups), `_range`, `_select`, `_variant` (selection variants), `_context` (its own RTTI and conversion helpers - the shared ones are ui-kit's, see the rules below), `z2ui5_cx_cgui_error`; the two stores: `z2ui5_if_cgui_variants` with `z2ui5_cl_cgui_variant_db` (table `Z2UI5_T_19`, data elements `Z2UI5_CGUI_VAR_*`) and `z2ui5_if_cgui_layouts` with `z2ui5_cl_cgui_layout_db` (table `Z2UI5_T_18`) |
+| `src/01` | the framework: `z2ui5_cl_cgui_report` (report runtime), `_selscreen`, `_list`, `_alv`, `_tree`, `_layout` (the layout dialog of the ALV), `_popup` (the types of the popups and the factory of ui-kit's popups with this addon's texts), `_variant` (selection variants on the selection screen; their store is ui-kit's), `_context` (its own RTTI and conversion helpers - the shared ones are ui-kit's, see the rules below), `z2ui5_cx_cgui_error`; the old tables `Z2UI5_T_19` (data elements `Z2UI5_CGUI_VAR_*`) and `Z2UI5_T_18` - no code reads them, they stay until ui-kit's `z2ui5_cl_gui_app_migrate` has copied them into ui-kit's tables (`unused_ddic` excludes them) |
 | `src/02` | samples `z2ui5_cl_cgui_sample_01` … `_11` |
 | `src/03` | the test set: the corpus reports of report2UI5 as converted (`z2ui5_cl_cgui_r2c_NN`), generated - never edit by hand, `UPDATE_SNAPSHOTS=1 npm run test:report2ui5` writes it. Only the reports of `CLOUD_READY` in `tools/report2ui5/test/corpus.mjs` - those that read no table and call no API ABAP Cloud lacks, so the package activates there too; the gate test's scratch copy leaves it out and lints the conversion of now under `src/r2c` |
 | `tools/report2ui5` | `report2UI5`, a Node CLI (no ABAP object) that converts a classic report into a report class of this addon - THE generator of this repository, see below |
@@ -46,30 +46,29 @@ elements that are released on ABAP Cloud and exist on 7.02 (`MANDT`,
   `z2ui5_cl_gui_util_context` (ZIP, the XML reader, type kinds, time
   zones, conversion exits, the UI5 binding helpers, ...), `z2ui5_cl_gui_util_xlsx`
   (the Excel workbooks of the ALV export) and `z2ui5_cx_gui_util_error`;
-  and four popups of its `src/pop` with their result interface
-  `z2ui5_if_gui_pop_result`: `z2ui5_cl_gui_pop_decide`, `_confirm`,
-  `_values` (POPUP_TO_DECIDE, POPUP_TO_CONFIRM, POPUP_GET_VALUES - created
-  by `z2ui5_cl_cgui_popup` with this addon's texts and the report's event)
-  and `_inform` (the F1 help). Pinned by commit in `.github/deps.json`; the
-  abaplint configs read the same branch (for now ui-kit's work branch, until
-  its prefix `gui` is on `standard`) with a files glob that names these
-  popups one by one - the other popups of `src/pop` call `src/layo` and do
-  not lint alone, and the namespace rename lints what the glob takes. The
-  transpiled builds - `npm run unit`, the runtime tests of report2UI5, the
-  playground's `runtime.json` - take ui-kit's `src/util` and the popups of
+  the popups of its `src/pop` with their result interface
+  `z2ui5_if_gui_pop_result` - `z2ui5_cl_gui_pop_decide`, `_confirm`,
+  `_values`, `_inform` (the F1 help), `_select` (the value help, the variant
+  catalog), `_range` (the multiple selection), `_file_ul` (the upload) and
+  `_show_tr` (the transport request), every one created by
+  `z2ui5_cl_cgui_popup` with this addon's texts and the report's event; and
+  the two stores: `z2ui5_if_gui_var_store` / `z2ui5_cl_gui_var_store` of its
+  `src/var` (the selection variants, table `Z2UI5_T_UK3`) and
+  `z2ui5_if_gui_layo_store` / `z2ui5_cl_gui_layo_store` of its `src/layo`
+  (the ALV layouts, tables `Z2UI5_T_UK1` / `_UK2`). Pinned by commit in
+  `.github/deps.json`; the abaplint configs read the same branch (for now
+  ui-kit's work branch, until its prefix `gui` is on `standard`) with a
+  files glob that names these objects one by one - the other objects of
+  `src/pop`, `src/var` and `src/layo` call each other and do not lint alone,
+  and the namespace rename lints what the glob takes. The transpiled builds
+  - `npm run unit`, the runtime tests of report2UI5, the playground's
+  `runtime.json` - take ui-kit's `src/util` and the objects of
   `UI_KIT_OBJECTS` from `scripts/ui-kit.mjs` (a checkout at the pin under
-  `.deps/ui-kit`, or `UI_KIT_HOME`); a further popup of ui-kit goes into
-  that list and into the three globs together.
-Nothing else. The value help (`z2ui5_cl_cgui_select`), the multiple
-selection (`_range`), the file upload (`_file`) and the transport request
-(`_transport`) are still classes of this addon: ui-kit's `pop_select`,
-`pop_range`, `pop_file_ul` and `pop_show_tr` lack what the report runtime
-relies on - the hit list held in windows of 100 rows with the search on
-the server; F4 on a line of the range, pasted values, date and time inputs,
-NO INTERVALS and the check of the values; the event the upload and the
-transport popup leave with, the SAP GUI file filter, the requests a test
-passes in - the switch waits for those features in ui-kit. Do not bring a dependency on
-abap2UI5-addons/popups back.
+  `.deps/ui-kit`, or `UI_KIT_HOME`); a further object of ui-kit goes into
+  that list and into the three globs together. A feature a popup or a store
+  lacks is added in ui-kit (7.02 there, `npm run downport`), never as a
+  copy here.
+Nothing else. Do not bring a dependency on abap2UI5-addons/popups back.
 
 abaplint resolves abap2UI5 as a git dependency. The core is **pinned to a
 release tag** (the `"branch"` key of the abap2UI5 dependency, abap2UI5
@@ -171,11 +170,13 @@ toolbar and the grid are not frozen.
   to `selected` - so a table that brings a `ZZSELKZ` comes up checked. The
   popup heads a column with the DDIC label of its type, and with `STRING`
   for a string: give value lists character types.
-- **Variants live in table `Z2UI5_T_19` by default**
-  (`z2ui5_cl_cgui_variant_db`: shared and protected variants, one owner each,
-  set after `initialization( )` unless it chose otherwise);
-  `set_variant_store( store )` plugs in another `z2ui5_if_cgui_variants`,
-  `set_variant_store( )` without one keeps them in the browser's local
+- **Variants live in ui-kit's table `Z2UI5_T_UK3` by default**
+  (`z2ui5_cl_gui_var_store`, created by `z2ui5_cl_cgui_variant=>store( )`:
+  shared and protected variants, one owner each, HANDLE01 the report,
+  HANDLE04 `SELSCREEN`; set after `initialization( )` unless it chose
+  otherwise); `set_variant_store( store )` plugs in another
+  `z2ui5_if_gui_var_store`, `set_variant_store( )` without one keeps them in
+  the browser's local
   storage. For the browser's storage, the invisible `z2ui5:Storage` control reads the catalog
   into the PUBLIC `mv_cgui_variants` and fires `finished` while the first
   view still renders - the wire needs `check_queue_last`, or the event is
@@ -194,14 +195,16 @@ toolbar and the grid are not frozen.
   core rolls back). The two stores commit after their own `MODIFY` /
   `DELETE` as well, so they stay persistent when used without the report;
   their DANGEROUS tests commit the cleanup in `teardown`.
-- **ALV layouts live in table `Z2UI5_T_18` by default**
-  (`z2ui5_cl_cgui_layout_db`, one namespace per report class and ALV handle -
-  the attribute `alv( )` shows): shared and protected like the variants, and
-  the default layout is personal - the store keeps one per user and counts
-  the flag for its owner only. `set_layout_store( store )` plugs in another
-  `z2ui5_if_cgui_layouts`; `set_layout_store( )` without one keeps the
-  layouts with the selection variants (`#L#` names). The report tests plug in
-  an in-memory store, so only the store's own DANGEROUS test writes the table.
+- **ALV layouts live in ui-kit's tables `Z2UI5_T_UK1` / `_UK2` by default**
+  (`z2ui5_cl_gui_layo_store`, created by `z2ui5_cl_cgui_layout=>store( )`:
+  CONTROL `ALV`, one namespace per report class and ALV handle - the
+  attribute `alv( )` shows - a row per column): shared and protected like
+  the variants, and the default layout is personal - the store keeps one per
+  user and counts the flag for its owner only. `set_layout_store( store )`
+  plugs in another `z2ui5_if_gui_layo_store`; `set_layout_store( )` without
+  one keeps the layouts with the selection variants (`#L#` names). The
+  report tests plug in an in-memory store, so only the store's own DANGEROUS
+  test (in ui-kit) writes the tables.
 - **ABAP Cloud has no `WRITE ... TO`, no spool, no SAP memory, no background
   job API that is also on 7.02.** The list formats with string templates
   (an edit mask by hand, the date formats from the user's separator, a

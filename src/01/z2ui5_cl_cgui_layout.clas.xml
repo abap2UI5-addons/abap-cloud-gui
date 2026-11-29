@@ -139,6 +139,18 @@
      <ENTRY>Protected</ENTRY>
      <LENGTH>20</LENGTH>
     </item>
+    <item>
+     <ID>I</ID>
+     <KEY>022</KEY>
+     <ENTRY>Layout &amp;1 is a private layout of user &amp;2</ENTRY>
+     <LENGTH>80</LENGTH>
+    </item>
+    <item>
+     <ID>I</ID>
+     <KEY>023</KEY>
+     <ENTRY>Layout &amp;1 is protected by user &amp;2</ENTRY>
+     <LENGTH>70</LENGTH>
+    </item>
    </TPOOL>
   </asx:values>
  </asx:abap>

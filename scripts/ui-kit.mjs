@@ -58,8 +58,9 @@ export function uiKitUtil() {
 
 /**
  * The objects of ui-kit beside src/util the report runtime uses - the popups
- * z2ui5_cl_cgui_popup creates with their result interface, the store of the
- * selection variants with its table. Only these of src/pop and src/var go
+ * z2ui5_cl_cgui_popup creates with their result interface, the stores of the
+ * selection variants and of the ALV layouts with their tables. Only these of
+ * src/pop, src/var and src/layo go
  * into the transpiled builds and the playground: the others call what the
  * runtime does not need. The abaplint configs name the same in their files
  * glob of ui-kit.
@@ -77,6 +78,10 @@ export const UI_KIT_OBJECTS = [
   "var/z2ui5_if_gui_var_store.intf",
   "var/z2ui5_cl_gui_var_store.clas",
   "var/z2ui5_t_uk3.tabl",
+  "layo/z2ui5_if_gui_layo_store.intf",
+  "layo/z2ui5_cl_gui_layo_store.clas",
+  "layo/z2ui5_t_uk1.tabl",
+  "layo/z2ui5_t_uk2.tabl",
 ];
 
 /** The files of UI_KIT_OBJECTS in ui-kit's src - sources and XML, never tests. */
