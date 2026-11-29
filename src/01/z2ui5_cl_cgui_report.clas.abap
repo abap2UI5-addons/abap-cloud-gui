@@ -1145,7 +1145,7 @@ CLASS z2ui5_cl_cgui_report DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
       IMPORTING
         store TYPE REF TO z2ui5_if_gui_var_store OPTIONAL.
 
-    "! keep the ALV layouts in store instead of table Z2UI5_T_18
+    "! keep the ALV layouts in store instead of tables Z2UI5_T_UK1 / _UK2
     "! (ui-kit's z2ui5_cl_gui_layo_store, the default) - set it in initialization( ).
     "! Without a store the layouts are kept with the selection variants
     METHODS set_layout_store

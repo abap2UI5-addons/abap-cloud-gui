@@ -56,38 +56,29 @@ What it is not:
   from `main` on every push, or a downported release copy (see
   [Compatibility](#compatibility))
 - [abap2UI5](https://github.com/abap2UI5/abap2UI5)
-- [abap2UI5-addons/ui-kit](https://github.com/abap2UI5-addons/ui-kit) - its
+- [abap2UI5-addons/ui-toolkit](https://github.com/abap2UI5-addons/ui-toolkit) - its
   utilities (the Excel workbooks, ZIP, XML, conversions), its popups (decide,
   confirm, inform, values, value help, multiple selection, file upload,
   transport request) and its stores of the selection variants and the ALV
   layouts (tables `Z2UI5_T_UK3`, `Z2UI5_T_UK1`, `Z2UI5_T_UK2`)
 
 **Variants and layouts moved to ui-kit (2026-11).** The selection variants
-and the ALV layouts are kept in ui-kit's tables now. `Z2UI5_T_19` and
-`Z2UI5_T_18` stay where they are; copy their rows once per client with
-ui-kit's migration app, `?app_start=z2ui5_cl_gui_app_migrate` (Copy - it
-can run any number of times, a variant or layout already there stays),
-before you delete the two tables.
+and the ALV layouts are kept in ui-kit's tables now; this repository has no
+table any more. Before you pull this version, copy the rows of `Z2UI5_T_19`
+and `Z2UI5_T_18` once per client with ui-kit's migration app,
+`?app_start=z2ui5_cl_gui_app_migrate` (Copy - it can run any number of
+times, a variant or layout already there stays). abapGit then offers to
+delete the two old tables and their data elements `Z2UI5_CGUI_VAR_*`.
 
-**Renumbered tables (2026-11).** The tables follow the numbering all addons share now: `Z2UI5_CGUI_LAY` is `Z2UI5_T_18`, `Z2UI5_CGUI_VAR` is `Z2UI5_T_19`. The pull creates the new tables empty, and the data stays in the old ones. Copy it once per client before you delete an old table - for each pair, in a scratch report:
-
-```abap
-DATA lr_rows TYPE REF TO data.
-FIELD-SYMBOLS <rows> TYPE STANDARD TABLE.
-CREATE DATA lr_rows TYPE STANDARD TABLE OF ('Z2UI5_T_18').
-ASSIGN lr_rows->* TO <rows>.
-SELECT * FROM ('Z2UI5_CGUI_LAY') INTO TABLE <rows>.
-MODIFY ('Z2UI5_T_18') FROM TABLE <rows>.
-COMMIT WORK.
-```
+**Renumbered tables (2026-11).** An installation from before still has
+`Z2UI5_CGUI_LAY` / `Z2UI5_CGUI_VAR`: copy them into `Z2UI5_T_18` /
+`Z2UI5_T_19` with a release of 2026-11 first, then run the migration above.
 
 **Steps** - with [abapGit](https://abapgit.org), in this order:
 
 1. [abap2UI5](https://github.com/abap2UI5/abap2UI5)
-2. [abap2UI5-addons/ui-kit](https://github.com/abap2UI5-addons/ui-kit)
-3. this repository - classes and interfaces (and the two old tables
-   `Z2UI5_T_19` / `Z2UI5_T_18`, kept for the migration); nothing else to
-   set up. A release
+2. [abap2UI5-addons/ui-toolkit](https://github.com/abap2UI5-addons/ui-toolkit)
+3. this repository - classes and interfaces; nothing else to set up. A release
    (a tag `vX.Y.Z`, [CHANGELOG.md](CHANGELOG.md)) is what to pin: pull the
    tag, or import the zip of its
    [GitHub release](https://github.com/abap2UI5-addons/abap-cloud-gui/releases)

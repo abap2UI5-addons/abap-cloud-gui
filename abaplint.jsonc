@@ -28,7 +28,7 @@
       // (z2ui5_cl_gui_util_context, _xlsx, z2ui5_cx_gui_util_error) - its
       // src/util - and the popups and stores the report runtime uses
       // (UI_KIT_OBJECTS of scripts/ui-kit.mjs), only these of src/pop, src/var and src/layo. The work branch until the prefix gui is on standard
-      "url": "https://github.com/abap2UI5-addons/ui-kit",
+      "url": "https://github.com/abap2UI5-addons/ui-toolkit",
       "branch": "claude/awesome-hamilton-ckf1u9",
       "folder": "/ui-kit",
       "files": "/src/{util/**/*.*,var/z2ui5_{if_gui_var_store,cl_gui_var_store,t_uk3}.*,layo/z2ui5_{if_gui_layo_store,cl_gui_layo_store,t_uk1,t_uk2}.*,pop/z2ui5_{if_gui_pop_result,cl_gui_pop_confirm,cl_gui_pop_decide,cl_gui_pop_inform,cl_gui_pop_values,cl_gui_pop_show_tr,cl_gui_pop_file_ul,cl_gui_pop_select,cl_gui_pop_range}.*}"
@@ -74,7 +74,7 @@
     // classes, the interface of the variant store and the packages - no
     // programs, no dictionary objects: everything is ABAP Cloud ready
     "allowed_object_types": {
-      "allowed": ["CLAS", "INTF", "DEVC", "TABL", "DTEL"]
+      "allowed": ["CLAS", "INTF", "DEVC"]
     },
     "allowed_object_naming": true,
     "object_naming": {
@@ -357,12 +357,7 @@
     "unnecessary_pragma": true,
     "unreachable_code": true,
     "unsecure_fae": true,
-    // Z2UI5_T_19 and Z2UI5_T_18: the selection variants and ALV layouts of
-    // before ui-kit's stores - no code reads them any more, they stay until
-    // ui-kit's z2ui5_cl_gui_app_migrate has copied them on every system
-    "unused_ddic": {
-      "exclude": ["z2ui5_t_19.tabl.xml", "z2ui5_t_18.tabl.xml"]
-    },
+    "unused_ddic": true,
     "unused_macros": true,
     // z2ui5_cl_cgui_frontend stands in for CL_GUI_FRONTEND_SERVICES and
     // z2ui5_cl_cgui_gui and its stand-ins for the SAP GUI controls, whose classic exceptions

@@ -17,13 +17,13 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
-const URL_ = "https://github.com/abap2UI5-addons/ui-kit";
+const URL_ = "https://github.com/abap2UI5-addons/ui-toolkit";
 
 /** The pin of ui-kit in .github/deps.json: { branch, sha }. */
 export function uiKitPin() {
   const deps = JSON.parse(readFileSync(join(ROOT, ".github", "deps.json"), "utf8"));
-  const pin = deps["abap2UI5-addons/ui-kit"];
-  if (!pin?.sha) throw new Error("ui-kit: .github/deps.json pins no commit of abap2UI5-addons/ui-kit");
+  const pin = deps["abap2UI5-addons/ui-toolkit"];
+  if (!pin?.sha) throw new Error("ui-kit: .github/deps.json pins no commit of abap2UI5-addons/ui-toolkit");
   return pin;
 }
 

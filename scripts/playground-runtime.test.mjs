@@ -1,6 +1,6 @@
 // What the site hands the abap2UI5 playground beside a converted class
 // (scripts/playground-runtime.mjs): only files it takes, the app's runtime
-// whole, no data element left that it would not know.
+// whole, no data element it would not know.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync } from "node:fs";
@@ -25,13 +25,10 @@ test("only files the playground takes: classes with their local classes, interfa
   for (const t of ["scarr", "spfli", "sflight", "snodetext"]) assert.ok(names.includes(`${t}.tabl.xml`), t);
 });
 
-test("no data element of the runtime is left - the playground has none", () => {
-  const dtels = readdirSync(join(ROOT, "src", "01")).filter((f) => f.endsWith(".dtel.xml")).map((f) => f.replace(/\.dtel\.xml$/, ""));
-  assert.ok(dtels.length > 0);
-  for (const f of files) {
-    for (const d of dtels) assert.doesNotMatch(f.source, new RegExp(`\\b${d}\\b(?!-)`, "i"), `${f.name} names ${d}`);
-    assert.doesNotMatch(f.source, /^﻿/, `${f.name} starts with a BOM`);
-  }
+test("src/01 has no data element and no table - the playground takes none of them", () => {
+  const ddic = readdirSync(join(ROOT, "src", "01")).filter((f) => /\.(dtel|tabl)\.xml$/.test(f));
+  assert.deepEqual(ddic, []);
+  for (const f of files) assert.doesNotMatch(f.source, /^\uFEFF/, `${f.name} starts with a BOM`);
 });
 
 test("ui-kit's ajson goes along unchanged, its local classes included", () => {
