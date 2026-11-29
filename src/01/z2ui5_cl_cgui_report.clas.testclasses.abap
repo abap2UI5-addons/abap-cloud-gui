@@ -1281,7 +1281,7 @@ CLASS ltcl_test IMPLEMENTATION.
     " F4 opens the upload - the dialog answers cancel the first time
     event( name = z2ui5_cl_cgui_selscreen=>cs_event-value_request
            args = VALUE #( ( `P_TEXT` ) ) ).
-    DATA(lo_file) = CAST z2ui5_cl_cgui_file( mo_client->mo_called ).
+    DATA(lo_file) = CAST z2ui5_cl_gui_pop_file_ul( mo_client->mo_called ).
     cl_abap_unit_assert=>assert_initial( mo_report->p_text ).
 
     " the user picks a file in the browser and confirms
@@ -1294,9 +1294,9 @@ CLASS ltcl_test IMPLEMENTATION.
     lo_file->mv_value = `data:text/plain;base64,` && z2ui5_cl_cgui_context=>conv_encode_x_base64(
         z2ui5_cl_cgui_context=>conv_get_xstring_by_string( |LH\tLufthansa\r\nAA\tAmerican\r\n| ) ).
     lo_file->mv_path = `C:\fakepath\airlines.txt`.
-    mo_client->mv_event = `CGUI_FILE_UPLOAD`.
+    mo_client->mv_event = `UPLOAD`.
     lo_file->z2ui5_if_app~main( mo_client ).
-    mo_client->mv_event = `CGUI_FILE_OK`.
+    mo_client->mv_event = `BUTTON_CONFIRM`.
     lo_file->z2ui5_if_app~main( mo_client ).
     cl_abap_unit_assert=>assert_true( mo_client->mv_left ).
 
@@ -1332,7 +1332,7 @@ CLASS ltcl_test IMPLEMENTATION.
       CATCH z2ui5_cx_cgui_stop ##NO_HANDLER.
     ENDTRY.
     cl_abap_unit_assert=>assert_initial( lt_air ).
-    lo_file = CAST z2ui5_cl_cgui_file( mo_client->mo_called ).
+    lo_file = CAST z2ui5_cl_gui_pop_file_ul( mo_client->mo_called ).
     mo_client->mo_app = lo_file.
     mo_client->mv_init = abap_true.
     lo_file->z2ui5_if_app~main( mo_client ).
@@ -1994,12 +1994,12 @@ CLASS ltcl_test IMPLEMENTATION.
 
     init( ).
     mo_cut->_popup( )->transport( `TR` ).
-    DATA(lo_popup) = CAST z2ui5_cl_cgui_transport( mo_client->mo_called ).
+    DATA(lo_popup) = CAST z2ui5_cl_gui_pop_show_tr( mo_client->mo_called ).
     " the transpiled runtime has no E070 - the list is empty
     lo_popup->z2ui5_if_app~main( mo_client ).
 
     " No Transport - the popup leaves with TR, at_user_command( ) runs
-    mo_client->mv_event = z2ui5_cl_cgui_transport=>cs_event-local.
+    mo_client->mv_event = `LOCL`.
     lo_popup->z2ui5_if_app~main( mo_client ).
     mo_client->mo_prev = lo_popup.
     mo_client->mv_event = `TR`.

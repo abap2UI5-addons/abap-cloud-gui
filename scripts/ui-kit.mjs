@@ -68,6 +68,8 @@ export const UI_KIT_POPUPS = [
   "z2ui5_cl_gui_pop_decide.clas",
   "z2ui5_cl_gui_pop_inform.clas",
   "z2ui5_cl_gui_pop_values.clas",
+  "z2ui5_cl_gui_pop_file_ul.clas",
+  "z2ui5_cl_gui_pop_show_tr.clas",
 ];
 
 /** The files of UI_KIT_POPUPS in ui-kit's src/pop - sources and XML, never tests. */

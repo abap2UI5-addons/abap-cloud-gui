@@ -5,7 +5,9 @@
 "! and keeps the public types the report's methods and the classes
 "! report2UI5 writes name: the fields of popup_get_values( ) (ty_t_field,
 "! ty_t_listbox, cs_kind - ui-kit's), the answer of popup_answer( )
-"! (cs_answer) and the line of POPUP_TO_DECIDE_LIST (ty_s_spopli):
+"! (cs_answer), the line of POPUP_TO_DECIDE_LIST (ty_s_spopli) and the
+"! answer of the transport request popup (transport( ), ty_s_transport);
+"! file( ) is ui-kit's upload, z2ui5_cl_gui_pop_file_ul:
 "!   client->nav_app_call( z2ui5_cl_cgui_popup=>decide(
 "!       question = `Save the changes?`
 "!       options  = VALUE #( ( `Save` ) ( `Discard` ) )
@@ -83,6 +85,44 @@ CLASS z2ui5_cl_cgui_popup DEFINITION PUBLIC FINAL CREATE PRIVATE.
       RETURNING
         VALUE(result) TYPE REF TO z2ui5_cl_gui_pop_confirm.
 
+    TYPES:
+      "! the answer of the transport request popup - confirmed: a request
+      "! picked or local (no transport wanted)
+      BEGIN OF ty_s_transport,
+        confirmed TYPE abap_bool,
+        local     TYPE abap_bool,
+        transport TYPE string,
+        task      TYPE string,
+      END OF ty_s_transport.
+
+    "! the transport request popup - the modifiable requests of the user
+    "! with a task of the user (none on ABAP Cloud), or No Transport; it
+    "! leaves with event after a pick, No Transport and Cancel
+    CLASS-METHODS transport
+      IMPORTING
+        title         TYPE clike OPTIONAL
+        event         TYPE clike OPTIONAL
+      RETURNING
+        VALUE(result) TYPE REF TO z2ui5_cl_gui_pop_show_tr.
+
+    "! the file upload - filter is the file filter of SAP GUI
+    "! (`CSV (*.csv)|*.csv|`); without event the popup leaves with none
+    CLASS-METHODS file
+      IMPORTING
+        title         TYPE clike     OPTIONAL
+        multiple      TYPE abap_bool DEFAULT abap_false
+        filter        TYPE clike     OPTIONAL
+        event         TYPE clike     OPTIONAL
+      RETURNING
+        VALUE(result) TYPE REF TO z2ui5_cl_gui_pop_file_ul.
+
+    "! the answer of transport( )
+    CLASS-METHODS transport_result
+      IMPORTING
+        popup         TYPE REF TO z2ui5_if_app
+      RETURNING
+        VALUE(result) TYPE ty_s_transport.
+
     "! the answer of a popup of this class as popup_answer( ) has it -
     "! the number of the button of decide( ), cs_answer-ok for OK of
     "! get_values( ) and confirm( ), else cs_answer-cancel
@@ -157,6 +197,60 @@ CLASS z2ui5_cl_cgui_popup IMPLEMENTATION.
                                                 i_button_text_cancel  = CONV #( 'Cancel'(005) )
                                                 i_event_confirm       = CONV #( event )
                                                 i_event_cancel        = CONV #( event_cancel ) ).
+
+  ENDMETHOD.
+
+  METHOD transport.
+
+    DATA(lv_title) = CONV string( title ).
+    IF lv_title IS INITIAL.
+      lv_title = 'Transport Request'(007).
+    ENDIF.
+    result = z2ui5_cl_gui_pop_show_tr=>factory( i_title              = lv_title
+                                                i_event_confirm      = CONV #( event )
+                                                i_event_cancel       = CONV #( event )
+                                                i_button_text_select = CONV #( 'Select'(008) )
+                                                i_button_text_local  = CONV #( 'No Transport'(009) )
+                                                i_button_text_cancel = CONV #( 'Cancel'(005) )
+                                                i_text_no_data       = CONV #( 'No modifiable transport request of yours'(010) )
+                                                i_text_select        = CONV #( 'Select a transport request'(011) )
+                                                i_text_request       = CONV #( 'Request'(012) )
+                                                i_text_task          = CONV #( 'Task'(013) )
+                                                i_text_description   = CONV #( 'Description'(014) ) ).
+
+  ENDMETHOD.
+
+  METHOD file.
+
+    DATA(lv_title) = CONV string( title ).
+    IF lv_title IS INITIAL.
+      lv_title = 'Upload File'(015).
+    ENDIF.
+    result = z2ui5_cl_gui_pop_file_ul=>factory( i_text                = ``
+                                                i_title               = lv_title
+                                                i_button_text_confirm = CONV #( 'OK'(004) )
+                                                i_button_text_cancel  = CONV #( 'Cancel'(005) )
+                                                i_placeholder         = CONV #( 'Choose a file'(016) )
+                                                i_multiple            = multiple
+                                                i_filter              = CONV #( filter )
+                                                i_event_confirm       = CONV #( event )
+                                                i_event_cancel        = CONV #( event ) ).
+
+  ENDMETHOD.
+
+  METHOD transport_result.
+
+    DATA lo_popup TYPE REF TO z2ui5_cl_gui_pop_show_tr.
+
+    TRY.
+        lo_popup ?= popup.
+      CATCH cx_sy_move_cast_error.
+        RETURN.
+    ENDTRY.
+    result = VALUE #( confirmed = CAST z2ui5_if_gui_pop_result( lo_popup )->check_confirmed( )
+                      local     = lo_popup->ms_transport-locl
+                      transport = condense( CONV string( lo_popup->ms_transport-transport ) )
+                      task      = condense( CONV string( lo_popup->ms_transport-task ) ) ).
 
   ENDMETHOD.
 

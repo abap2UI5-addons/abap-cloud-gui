@@ -31,7 +31,7 @@
       "url": "https://github.com/abap2UI5-addons/ui-kit",
       "branch": "claude/awesome-hamilton-ckf1u9",
       "folder": "/ui-kit",
-      "files": "/src/{util/**/*.*,pop/z2ui5_{if_gui_pop_result,cl_gui_pop_confirm,cl_gui_pop_decide,cl_gui_pop_inform,cl_gui_pop_values}.*}"
+      "files": "/src/{util/**/*.*,pop/z2ui5_{if_gui_pop_result,cl_gui_pop_confirm,cl_gui_pop_decide,cl_gui_pop_inform,cl_gui_pop_values,cl_gui_pop_show_tr,cl_gui_pop_file_ul}.*}"
     }
   ],
   "syntax": {
