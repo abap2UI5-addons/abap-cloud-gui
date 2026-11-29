@@ -45,19 +45,19 @@ CLASS z2ui5_cl_cgui_variant DEFINITION PUBLIC FINAL CREATE PUBLIC.
     "! value in low, a select-option one line per range line, and one line
     "! without sign when it is empty; dynamic / dynamic_high a dynamic date
     "! (cs_dynamic, TODAY-3 / TODAY+7) resolved whenever it is loaded
-    TYPES ty_s_value TYPE z2ui5_cl_gui_var_store=>ty_s_value.
-    TYPES ty_t_value TYPE z2ui5_cl_gui_var_store=>ty_t_value.
+    TYPES ty_s_value TYPE z2ui5_cl_utk_var_store=>ty_s_value.
+    TYPES ty_t_value TYPE z2ui5_cl_utk_var_store=>ty_t_value.
 
     "! a variant - ui-kit's: its values, shared and protected (kept by a
     "! server store), the protected and hidden fields
-    TYPES ty_s_variant TYPE z2ui5_cl_gui_var_store=>ty_s_variant.
-    TYPES ty_t_variant TYPE z2ui5_cl_gui_var_store=>ty_t_variant.
+    TYPES ty_s_variant TYPE z2ui5_cl_utk_var_store=>ty_s_variant.
+    TYPES ty_t_variant TYPE z2ui5_cl_utk_var_store=>ty_t_variant.
 
-    "! the server store of the variants - ui-kit's z2ui5_cl_gui_var_store
+    "! the server store of the variants - ui-kit's z2ui5_cl_utk_var_store
     "! (table Z2UI5_T_UK3) with the texts of this addon
     CLASS-METHODS store
       RETURNING
-        VALUE(result) TYPE REF TO z2ui5_cl_gui_var_store.
+        VALUE(result) TYPE REF TO z2ui5_cl_utk_var_store.
 
     "! the current values of the attributes names of app
     CLASS-METHODS values_get
@@ -141,7 +141,7 @@ CLASS z2ui5_cl_cgui_variant IMPLEMENTATION.
 
   METHOD store.
 
-    result = z2ui5_cl_gui_var_store=>factory(
+    result = z2ui5_cl_utk_var_store=>factory(
         VALUE #( private   = 'Variant &1 is a private variant of user &2'(009)
                  protected = 'Variant &1 is protected by user &2'(010) ) ).
 
@@ -264,7 +264,7 @@ CLASS z2ui5_cl_cgui_variant IMPLEMENTATION.
             CONTINUE.
           ENDIF.
 
-          z2ui5_cl_gui_pop_range=>line_append( EXPORTING sign   = lr_value->sign
+          z2ui5_cl_utk_pop_range=>line_append( EXPORTING sign   = lr_value->sign
                                                       option = lr_value->option
                                                       low    = lr_value->low
                                                       high   = lr_value->high

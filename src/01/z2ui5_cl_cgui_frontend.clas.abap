@@ -1218,7 +1218,7 @@ CLASS z2ui5_cl_cgui_frontend IMPLEMENTATION.
       result = `text/plain`.
       RETURN.
     ENDIF.
-    result = z2ui5_cl_gui_util_context=>file_get_mimetype( name ).
+    result = z2ui5_cl_utk_util_context=>file_get_mimetype( name ).
 
   ENDMETHOD.
 

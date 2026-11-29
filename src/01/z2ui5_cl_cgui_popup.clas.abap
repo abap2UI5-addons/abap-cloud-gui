@@ -1,5 +1,5 @@
 "! The popups of a report - POPUP_TO_DECIDE, POPUP_TO_CONFIRM and
-"! POPUP_GET_VALUES are ui-kit's popup apps z2ui5_cl_gui_pop_decide,
+"! POPUP_GET_VALUES are ui-kit's popup apps z2ui5_cl_utk_pop_decide,
 "! _confirm and _values. This class creates them with the texts of this
 "! addon (translated in its text pool) and the event the report waits for,
 "! and keeps the public types the report's methods and the classes
@@ -7,13 +7,13 @@
 "! ty_t_listbox, cs_kind - ui-kit's), the answer of popup_answer( )
 "! (cs_answer), the line of POPUP_TO_DECIDE_LIST (ty_s_spopli) and the
 "! answer of the transport request popup (transport( ), ty_s_transport);
-"! file( ) is ui-kit's upload, z2ui5_cl_gui_pop_file_ul:
+"! file( ) is ui-kit's upload, z2ui5_cl_utk_pop_file_ul:
 "!   client->nav_app_call( z2ui5_cl_cgui_popup=>decide(
 "!       question = `Save the changes?`
 "!       options  = VALUE #( ( `Save` ) ( `Discard` ) )
 "!       event    = `DECIDED` ) ).
 "!   ...
-"!   DATA(lv_answer) = CAST z2ui5_cl_gui_pop_decide( client->get_app_prev( ) )->result( ).
+"!   DATA(lv_answer) = CAST z2ui5_cl_utk_pop_decide( client->get_app_prev( ) )->result( ).
 "! decide( ) answers with the number of the button (`1`, `2`, ...) or
 "! cs_answer-cancel and leaves with event either way; get_values( ) leaves
 "! with event on OK and on Cancel; confirm( ) with event on OK and with
@@ -40,11 +40,11 @@ CLASS z2ui5_cl_cgui_popup DEFINITION PUBLIC FINAL CREATE PRIVATE.
     "! a field of popup_get_values( ): value is the text of an input, a date
     "! as yyyyMMdd, the key of a listbox; flag the value of a checkbox; keys
     "! the keys picked in a multi listbox (cs_kind-multi)
-    TYPES ty_s_field TYPE z2ui5_cl_gui_pop_values=>ty_s_field.
-    TYPES ty_t_field TYPE z2ui5_cl_gui_pop_values=>ty_t_field.
+    TYPES ty_s_field TYPE z2ui5_cl_utk_pop_values=>ty_s_field.
+    TYPES ty_t_field TYPE z2ui5_cl_utk_pop_values=>ty_t_field.
 
     "! the values of the listbox of field name
-    TYPES ty_t_listbox TYPE z2ui5_cl_gui_pop_values=>ty_t_listbox.
+    TYPES ty_t_listbox TYPE z2ui5_cl_utk_pop_values=>ty_t_listbox.
 
     TYPES:
       "! a line of POPUP_TO_DECIDE_LIST - SPOPLI of the classic; ABAP Cloud
@@ -64,7 +64,7 @@ CLASS z2ui5_cl_cgui_popup DEFINITION PUBLIC FINAL CREATE PRIVATE.
         event         TYPE clike     OPTIONAL
         cancel        TYPE abap_bool DEFAULT abap_true
       RETURNING
-        VALUE(result) TYPE REF TO z2ui5_cl_gui_pop_decide.
+        VALUE(result) TYPE REF TO z2ui5_cl_utk_pop_decide.
 
     CLASS-METHODS get_values
       IMPORTING
@@ -74,7 +74,7 @@ CLASS z2ui5_cl_cgui_popup DEFINITION PUBLIC FINAL CREATE PRIVATE.
         listbox       TYPE ty_t_listbox OPTIONAL
         event         TYPE clike        OPTIONAL
       RETURNING
-        VALUE(result) TYPE REF TO z2ui5_cl_gui_pop_values.
+        VALUE(result) TYPE REF TO z2ui5_cl_utk_pop_values.
 
     CLASS-METHODS confirm
       IMPORTING
@@ -83,7 +83,7 @@ CLASS z2ui5_cl_cgui_popup DEFINITION PUBLIC FINAL CREATE PRIVATE.
         event         TYPE clike OPTIONAL
         event_cancel  TYPE clike OPTIONAL
       RETURNING
-        VALUE(result) TYPE REF TO z2ui5_cl_gui_pop_confirm.
+        VALUE(result) TYPE REF TO z2ui5_cl_utk_pop_confirm.
 
     TYPES:
       "! the answer of the transport request popup - confirmed: a request
@@ -103,7 +103,7 @@ CLASS z2ui5_cl_cgui_popup DEFINITION PUBLIC FINAL CREATE PRIVATE.
         title         TYPE clike OPTIONAL
         event         TYPE clike OPTIONAL
       RETURNING
-        VALUE(result) TYPE REF TO z2ui5_cl_gui_pop_show_tr.
+        VALUE(result) TYPE REF TO z2ui5_cl_utk_pop_show_tr.
 
     "! the file upload - filter is the file filter of SAP GUI
     "! (`CSV (*.csv)|*.csv|`); without event the popup leaves with none
@@ -114,10 +114,10 @@ CLASS z2ui5_cl_cgui_popup DEFINITION PUBLIC FINAL CREATE PRIVATE.
         filter        TYPE clike     OPTIONAL
         event         TYPE clike     OPTIONAL
       RETURNING
-        VALUE(result) TYPE REF TO z2ui5_cl_gui_pop_file_ul.
+        VALUE(result) TYPE REF TO z2ui5_cl_utk_pop_file_ul.
 
     "! value selection - a hit list to pick one row or several from: ui-kit's
-    "! z2ui5_cl_gui_pop_select; event / event_cancel - what it leaves with
+    "! z2ui5_cl_utk_pop_select; event / event_cancel - what it leaves with
     "! after a pick and after Cancel (none when empty)
     CLASS-METHODS select
       IMPORTING
@@ -127,23 +127,23 @@ CLASS z2ui5_cl_cgui_popup DEFINITION PUBLIC FINAL CREATE PRIVATE.
         event         TYPE clike     OPTIONAL
         event_cancel  TYPE clike     OPTIONAL
       RETURNING
-        VALUE(result) TYPE REF TO z2ui5_cl_gui_pop_select.
+        VALUE(result) TYPE REF TO z2ui5_cl_utk_pop_select.
 
     "! the multiple selection of a select-option: ui-kit's
-    "! z2ui5_cl_gui_pop_range with this addon's texts
+    "! z2ui5_cl_utk_pop_range with this addon's texts
     CLASS-METHODS range
       IMPORTING
-        rows          TYPE z2ui5_cl_gui_pop_range=>ty_t_row     OPTIONAL
-        setting       TYPE z2ui5_cl_gui_pop_range=>ty_s_setting OPTIONAL
+        rows          TYPE z2ui5_cl_utk_pop_range=>ty_t_row     OPTIONAL
+        setting       TYPE z2ui5_cl_utk_pop_range=>ty_s_setting OPTIONAL
         error         TYPE clike                                OPTIONAL
       RETURNING
-        VALUE(result) TYPE REF TO z2ui5_cl_gui_pop_range.
+        VALUE(result) TYPE REF TO z2ui5_cl_utk_pop_range.
 
     "! the texts of the multiple selection - its messages for
-    "! z2ui5_cl_gui_pop_range=>rows_to_range( texts = )
+    "! z2ui5_cl_utk_pop_range=>rows_to_range( texts = )
     CLASS-METHODS range_texts
       RETURNING
-        VALUE(result) TYPE z2ui5_cl_gui_pop_range=>ty_s_texts.
+        VALUE(result) TYPE z2ui5_cl_utk_pop_range=>ty_s_texts.
 
     "! the answer of transport( )
     CLASS-METHODS transport_result
@@ -184,7 +184,7 @@ CLASS z2ui5_cl_cgui_popup IMPLEMENTATION.
       lv_title = 'Decide'(001).
     ENDIF.
     " the caller reads the answer: Cancel leaves with the same event
-    result = z2ui5_cl_gui_pop_decide=>factory( i_question_text      = CONV #( question )
+    result = z2ui5_cl_utk_pop_decide=>factory( i_question_text      = CONV #( question )
                                                i_options            = options
                                                i_title              = lv_title
                                                i_icon               = ``
@@ -201,7 +201,7 @@ CLASS z2ui5_cl_cgui_popup IMPLEMENTATION.
     IF lv_title IS INITIAL.
       lv_title = 'Enter Values'(002).
     ENDIF.
-    result = z2ui5_cl_gui_pop_values=>factory( i_fields              = fields
+    result = z2ui5_cl_utk_pop_values=>factory( i_fields              = fields
                                                i_title               = lv_title
                                                i_text                = CONV #( text )
                                                i_listbox             = listbox
@@ -219,7 +219,7 @@ CLASS z2ui5_cl_cgui_popup IMPLEMENTATION.
     IF lv_title IS INITIAL.
       lv_title = 'Confirm'(006).
     ENDIF.
-    result = z2ui5_cl_gui_pop_confirm=>factory( i_question_text       = CONV #( question )
+    result = z2ui5_cl_utk_pop_confirm=>factory( i_question_text       = CONV #( question )
                                                 i_title               = lv_title
                                                 i_icon                = ``
                                                 i_button_text_confirm = CONV #( 'OK'(004) )
@@ -235,7 +235,7 @@ CLASS z2ui5_cl_cgui_popup IMPLEMENTATION.
     IF lv_title IS INITIAL.
       lv_title = 'Transport Request'(007).
     ENDIF.
-    result = z2ui5_cl_gui_pop_show_tr=>factory( i_title              = lv_title
+    result = z2ui5_cl_utk_pop_show_tr=>factory( i_title              = lv_title
                                                 i_event_confirm      = CONV #( event )
                                                 i_event_cancel       = CONV #( event )
                                                 i_button_text_select = CONV #( 'Select'(008) )
@@ -255,7 +255,7 @@ CLASS z2ui5_cl_cgui_popup IMPLEMENTATION.
     IF lv_title IS INITIAL.
       lv_title = 'Upload File'(015).
     ENDIF.
-    result = z2ui5_cl_gui_pop_file_ul=>factory( i_text                = ``
+    result = z2ui5_cl_utk_pop_file_ul=>factory( i_text                = ``
                                                 i_title               = lv_title
                                                 i_button_text_confirm = CONV #( 'OK'(004) )
                                                 i_button_text_cancel  = CONV #( 'Cancel'(005) )
@@ -273,7 +273,7 @@ CLASS z2ui5_cl_cgui_popup IMPLEMENTATION.
     IF lv_title IS INITIAL.
       lv_title = COND #( WHEN multiselect = abap_true THEN 'Select Values'(017) ELSE 'Select a Value'(018) ).
     ENDIF.
-    result = z2ui5_cl_gui_pop_select=>factory( i_tab             = tab
+    result = z2ui5_cl_utk_pop_select=>factory( i_tab             = tab
                                                i_title           = lv_title
                                                i_multiselect     = multiselect
                                                i_event_confirmed = CONV #( event )
@@ -283,7 +283,7 @@ CLASS z2ui5_cl_cgui_popup IMPLEMENTATION.
 
   METHOD range.
 
-    result = z2ui5_cl_gui_pop_range=>factory( rows    = rows
+    result = z2ui5_cl_utk_pop_range=>factory( rows    = rows
                                               setting = setting
                                               error   = error
                                               texts   = range_texts( ) ).
@@ -326,7 +326,7 @@ CLASS z2ui5_cl_cgui_popup IMPLEMENTATION.
 
   METHOD transport_result.
 
-    DATA lo_popup TYPE REF TO z2ui5_cl_gui_pop_show_tr.
+    DATA lo_popup TYPE REF TO z2ui5_cl_utk_pop_show_tr.
 
     TRY.
         lo_popup ?= popup.
@@ -342,9 +342,9 @@ CLASS z2ui5_cl_cgui_popup IMPLEMENTATION.
 
   METHOD answer.
 
-    DATA lo_decide  TYPE REF TO z2ui5_cl_gui_pop_decide.
-    DATA lo_confirm TYPE REF TO z2ui5_cl_gui_pop_confirm.
-    DATA lo_values  TYPE REF TO z2ui5_cl_gui_pop_values.
+    DATA lo_decide  TYPE REF TO z2ui5_cl_utk_pop_decide.
+    DATA lo_confirm TYPE REF TO z2ui5_cl_utk_pop_confirm.
+    DATA lo_values  TYPE REF TO z2ui5_cl_utk_pop_values.
 
     " decide( ) answers the number of its button, confirm( ) and
     " get_values( ) OK or Cancel

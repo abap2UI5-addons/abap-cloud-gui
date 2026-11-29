@@ -233,13 +233,13 @@ CLASS ltcl_test IMPLEMENTATION.
   METHOD mimetype_by_name.
 
     cl_abap_unit_assert=>assert_equals( exp = `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`
-                                        act = z2ui5_cl_gui_util_context=>file_get_mimetype( `Report.XLSX` ) ).
+                                        act = z2ui5_cl_utk_util_context=>file_get_mimetype( `Report.XLSX` ) ).
     cl_abap_unit_assert=>assert_equals( exp = `text/plain`
-                                        act = z2ui5_cl_gui_util_context=>file_get_mimetype( ` notes.txt ` ) ).
+                                        act = z2ui5_cl_utk_util_context=>file_get_mimetype( ` notes.txt ` ) ).
     cl_abap_unit_assert=>assert_equals( exp = `application/octet-stream`
-                                        act = z2ui5_cl_gui_util_context=>file_get_mimetype( `archive.tar.gz` ) ).
+                                        act = z2ui5_cl_utk_util_context=>file_get_mimetype( `archive.tar.gz` ) ).
     cl_abap_unit_assert=>assert_equals( exp = `application/octet-stream`
-                                        act = z2ui5_cl_gui_util_context=>file_get_mimetype( `` ) ).
+                                        act = z2ui5_cl_utk_util_context=>file_get_mimetype( `` ) ).
 
   ENDMETHOD.
 
@@ -373,11 +373,11 @@ CLASS ltcl_test IMPLEMENTATION.
 
     cl_abap_unit_assert=>assert_equals(
         exp = `{path: '/DATE', type: 'DateType', formatOptions: {source: {pattern: 'yyyy-MM-dd'}}}`
-        act = z2ui5_cl_gui_util_context=>ui5_binding_typed( path = `/DATE`
+        act = z2ui5_cl_utk_util_context=>ui5_binding_typed( path = `/DATE`
                                                         val  = lv_date ) ).
     cl_abap_unit_assert=>assert_equals(
         exp = `{path: 'TIME', type: 'TimeType', formatOptions: {source: {pattern: 'HH:mm:ss'}}}`
-        act = z2ui5_cl_gui_util_context=>ui5_binding_typed( path = `TIME`
+        act = z2ui5_cl_utk_util_context=>ui5_binding_typed( path = `TIME`
                                                         val  = lv_time ) ).
 
   ENDMETHOD.
@@ -390,15 +390,15 @@ CLASS ltcl_test IMPLEMENTATION.
 
     cl_abap_unit_assert=>assert_equals(
         exp = `{path: 'N', type: 'IntType', formatOptions: {groupingEnabled: true}}`
-        act = z2ui5_cl_gui_util_context=>ui5_binding_typed( path = `N`
+        act = z2ui5_cl_utk_util_context=>ui5_binding_typed( path = `N`
                                                         val  = lv_int ) ).
     cl_abap_unit_assert=>assert_equals(
         exp = `{path: 'P', type: 'FloatType', formatOptions: {minFractionDigits: 3, maxFractionDigits: 3, groupingEnabled: true}}`
-        act = z2ui5_cl_gui_util_context=>ui5_binding_typed( path = `P`
+        act = z2ui5_cl_utk_util_context=>ui5_binding_typed( path = `P`
                                                         val  = lv_packed ) ).
     cl_abap_unit_assert=>assert_equals(
         exp = `{path: 'F', type: 'FloatType', formatOptions: {groupingEnabled: true}}`
-        act = z2ui5_cl_gui_util_context=>ui5_binding_typed( path = `F`
+        act = z2ui5_cl_utk_util_context=>ui5_binding_typed( path = `F`
                                                         val  = lv_float ) ).
 
   ENDMETHOD.
@@ -409,12 +409,12 @@ CLASS ltcl_test IMPLEMENTATION.
 
     cl_abap_unit_assert=>assert_equals(
         exp = `{parts: [{path: 'PRICE'}, {path: 'CURRENCY'}], type: 'CurrType', formatOptions: {showMeasure: false}}`
-        act = z2ui5_cl_gui_util_context=>ui5_binding_typed( path          = `PRICE`
+        act = z2ui5_cl_utk_util_context=>ui5_binding_typed( path          = `PRICE`
                                                         val           = lv_amount
                                                         currency_path = `CURRENCY` ) ).
     cl_abap_unit_assert=>assert_equals(
         exp = `{parts: [{path: 'MENGE'}, {path: 'MEINS'}], type: 'UnitType', formatOptions: {showMeasure: false}}`
-        act = z2ui5_cl_gui_util_context=>ui5_binding_typed( path      = `MENGE`
+        act = z2ui5_cl_utk_util_context=>ui5_binding_typed( path      = `MENGE`
                                                         val       = lv_amount
                                                         unit_path = `MEINS` ) ).
 
@@ -427,16 +427,16 @@ CLASS ltcl_test IMPLEMENTATION.
     DATA lv_flag TYPE abap_bool.
 
     cl_abap_unit_assert=>assert_equals( exp = `{TEXT}`
-                                        act = z2ui5_cl_gui_util_context=>ui5_binding_typed( path = `TEXT`
+                                        act = z2ui5_cl_utk_util_context=>ui5_binding_typed( path = `TEXT`
                                                                                         val  = lv_text ) ).
     cl_abap_unit_assert=>assert_equals( exp = `{/CHAR}`
-                                        act = z2ui5_cl_gui_util_context=>ui5_binding_typed( path = `/CHAR`
+                                        act = z2ui5_cl_utk_util_context=>ui5_binding_typed( path = `/CHAR`
                                                                                         val  = lv_char ) ).
     cl_abap_unit_assert=>assert_equals( exp = `{FLAG}`
-                                        act = z2ui5_cl_gui_util_context=>ui5_binding_typed( path = `FLAG`
+                                        act = z2ui5_cl_utk_util_context=>ui5_binding_typed( path = `FLAG`
                                                                                         val  = lv_flag ) ).
     cl_abap_unit_assert=>assert_char_cp( exp = `*CurrType: 'sap/ui/model/type/Currency'*`
-                                         act = z2ui5_cl_gui_util_context=>ui5_get_type_require( ) ).
+                                         act = z2ui5_cl_utk_util_context=>ui5_get_type_require( ) ).
 
   ENDMETHOD.
 
@@ -452,20 +452,20 @@ CLASS ltcl_test IMPLEMENTATION.
 
     cl_abap_unit_assert=>assert_equals(
         exp = `{path: 'FLDATE', type: 'DateType', formatOptions: {source: {pattern: 'yyyy-MM-dd'}}}`
-        act = z2ui5_cl_gui_util_context=>ui5_binding_typed_comp( struc = ls_row
+        act = z2ui5_cl_utk_util_context=>ui5_binding_typed_comp( struc = ls_row
                                                              comp  = `fldate` ) ).
     " a local type has no DDIC reference field - the amount is a number
     cl_abap_unit_assert=>assert_equals(
         exp = `{path: 'PRICE', type: 'FloatType', formatOptions: {minFractionDigits: 2, maxFractionDigits: 2, groupingEnabled: true}}`
-        act = z2ui5_cl_gui_util_context=>ui5_binding_typed_comp( struc = ls_row
+        act = z2ui5_cl_utk_util_context=>ui5_binding_typed_comp( struc = ls_row
                                                              comp  = `PRICE` ) ).
-    cl_abap_unit_assert=>assert_initial( z2ui5_cl_gui_util_context=>rtti_get_ref_field( struc = ls_row
+    cl_abap_unit_assert=>assert_initial( z2ui5_cl_utk_util_context=>rtti_get_ref_field( struc = ls_row
                                                                                    comp  = `PRICE` ) ).
     cl_abap_unit_assert=>assert_equals( exp = `{TEXT}`
-                                        act = z2ui5_cl_gui_util_context=>ui5_binding_typed_comp( struc = ls_row
+                                        act = z2ui5_cl_utk_util_context=>ui5_binding_typed_comp( struc = ls_row
                                                                                              comp  = `TEXT` ) ).
     cl_abap_unit_assert=>assert_equals( exp = `{MISSING}`
-                                        act = z2ui5_cl_gui_util_context=>ui5_binding_typed_comp( struc = ls_row
+                                        act = z2ui5_cl_utk_util_context=>ui5_binding_typed_comp( struc = ls_row
                                                                                              comp  = `MISSING` ) ).
 
   ENDMETHOD.

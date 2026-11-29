@@ -25,7 +25,7 @@ CLASS z2ui5_cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
       BEGIN OF ty_s_ctx,
         app           TYPE REF TO object,
         client        TYPE REF TO z2ui5_if_client,
-        store         TYPE REF TO z2ui5_cl_gui_var_store,
+        store         TYPE REF TO z2ui5_cl_utk_var_store,
         key           TYPE string,
         batch         TYPE abap_bool,
         fields        TYPE REF TO z2ui5_cl_cgui_selscreen=>ty_t_field,
@@ -99,7 +99,7 @@ CLASS z2ui5_cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
     CLASS-METHODS variant_save
       IMPORTING
         ctx           TYPE ty_s_ctx
-        popup         TYPE REF TO z2ui5_cl_gui_pop_values
+        popup         TYPE REF TO z2ui5_cl_utk_pop_values
       RETURNING
         VALUE(result) TYPE string
       RAISING
@@ -167,7 +167,7 @@ CLASS z2ui5_cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
     CLASS-METHODS su3_result
       IMPORTING
         ctx           TYPE ty_s_ctx
-        popup         TYPE REF TO z2ui5_cl_gui_pop_values
+        popup         TYPE REF TO z2ui5_cl_utk_pop_values
       RETURNING
         VALUE(result) TYPE abap_bool
       RAISING
@@ -178,7 +178,7 @@ CLASS z2ui5_cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
     CLASS-METHODS spro_result
       IMPORTING
         ctx           TYPE ty_s_ctx
-        popup         TYPE REF TO z2ui5_cl_gui_pop_values
+        popup         TYPE REF TO z2ui5_cl_utk_pop_values
       RETURNING
         VALUE(result) TYPE abap_bool
       RAISING
@@ -252,16 +252,16 @@ CLASS z2ui5_cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
     "! save into the store - its refusal as z2ui5_cx_cgui_error
     CLASS-METHODS store_save
       IMPORTING
-        store   TYPE REF TO z2ui5_cl_gui_var_store
+        store   TYPE REF TO z2ui5_cl_utk_var_store
         app     TYPE clike
-        variant TYPE z2ui5_cl_gui_var_store=>ty_s_variant
+        variant TYPE z2ui5_cl_utk_var_store=>ty_s_variant
       RAISING
         z2ui5_cx_cgui_error.
 
     "! delete in the store - its refusal as z2ui5_cx_cgui_error
     CLASS-METHODS store_delete
       IMPORTING
-        store TYPE REF TO z2ui5_cl_gui_var_store
+        store TYPE REF TO z2ui5_cl_utk_var_store
         app   TYPE clike
         name  TYPE clike
       RAISING
@@ -286,7 +286,7 @@ CLASS z2ui5_cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
     "! the dynamic dates of the popup into the values of a variant
     CLASS-METHODS variant_dynamic_dates
       IMPORTING
-        popup  TYPE REF TO z2ui5_cl_gui_pop_values
+        popup  TYPE REF TO z2ui5_cl_utk_pop_values
       CHANGING
         values TYPE z2ui5_cl_cgui_variant=>ty_t_value.
 
@@ -294,7 +294,7 @@ CLASS z2ui5_cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
     "! value, the new ID and its value added
     CLASS-METHODS popup_values
       IMPORTING
-        popup         TYPE REF TO z2ui5_cl_gui_pop_values
+        popup         TYPE REF TO z2ui5_cl_utk_pop_values
       RETURNING
         VALUE(result) TYPE z2ui5_if_client=>ty_t_name_value.
 
@@ -730,7 +730,7 @@ CLASS z2ui5_cl_cgui_memory IMPLEMENTATION.
     ENDIF.
     IF field-kind = z2ui5_cl_cgui_selscreen=>cs_field_kind-select_option.
       ASSIGN lr_val->* TO <range>.
-      z2ui5_cl_gui_pop_range=>rows_to_range( EXPORTING rows  = VALUE #( ( sign = `I` option = `EQ` low = value ) )
+      z2ui5_cl_utk_pop_range=>rows_to_range( EXPORTING rows  = VALUE #( ( sign = `I` option = `EQ` low = value ) )
                                                        texts = z2ui5_cl_cgui_popup=>range_texts( )
                                              IMPORTING error = DATA(lv_error)
                                              CHANGING  range = <range> ).
@@ -1019,7 +1019,7 @@ CLASS z2ui5_cl_cgui_memory IMPLEMENTATION.
     TRY.
         store->save( app     = app
                      variant = variant ).
-      CATCH z2ui5_cx_gui_util_error INTO DATA(lx_error).
+      CATCH z2ui5_cx_utk_util_error INTO DATA(lx_error).
         RAISE EXCEPTION TYPE z2ui5_cx_cgui_error
           EXPORTING
             val = lx_error->get_text( ).
@@ -1032,7 +1032,7 @@ CLASS z2ui5_cl_cgui_memory IMPLEMENTATION.
     TRY.
         store->delete( app  = app
                        name = name ).
-      CATCH z2ui5_cx_gui_util_error INTO DATA(lx_error).
+      CATCH z2ui5_cx_utk_util_error INTO DATA(lx_error).
         RAISE EXCEPTION TYPE z2ui5_cx_cgui_error
           EXPORTING
             val = lx_error->get_text( ).

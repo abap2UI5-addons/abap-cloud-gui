@@ -541,7 +541,7 @@ test("zr2c_06_dynamic: radio buttons and checkbox with USER-COMMAND, MODIF ID, L
   assert.equal(s.fields.find((f) => f.name === "P_PLANT")?.value, "1000", "display mode keeps the plant");
   s = await d.act(s.session, { event: "CGUI_VALUE_REQUEST" });
   assert.equal(s.layer, "popup");
-  // the F4 popup (ui-kit's z2ui5_cl_gui_pop_select) is a table of the snapshot
+  // the F4 popup (ui-kit's z2ui5_cl_utk_pop_select) is a table of the snapshot
   let [f4] = s.tables;
   assert.equal(f4.control, "sap.m.TableSelectDialog");
   assert.deepEqual(rowsOf(f4), ["1000 Hamburg", "2000 Walldorf", "3000 Berlin"]);

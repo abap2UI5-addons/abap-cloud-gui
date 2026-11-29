@@ -11,7 +11,7 @@ release.
 - Every popup of a report is a popup app of ui-kit, created by
   `z2ui5_cl_cgui_popup` with this addon's texts and the report's event:
   POPUP_TO_DECIDE / _LIST, POPUP_TO_CONFIRM and POPUP_GET_VALUES
-  (`z2ui5_cl_gui_pop_decide`, `_confirm`, `_values`), the F1 help
+  (`z2ui5_cl_utk_pop_decide`, `_confirm`, `_values`), the F1 help
   (`_inform` - Escape closes it now), the value help, the variant catalog,
   the ALV filter values and the palette (`_select`), the multiple selection
   of a select-option and of an ALV filter (`_range`), the upload
@@ -28,23 +28,23 @@ release.
   whose `result( )` has `check_confirmed` instead of `confirmed`; `select( )`,
   `range( )`, `file( )` and `transport( )` are new.
 - The selection variants, the user parameters and the customizing are kept
-  in ui-kit's `z2ui5_cl_gui_var_store` (table `Z2UI5_T_UK3`), the ALV
-  layouts in `z2ui5_cl_gui_layo_store` (tables `Z2UI5_T_UK1` / `_UK2`) -
+  in ui-kit's `z2ui5_cl_utk_var_store` (table `Z2UI5_T_UK3`), the ALV
+  layouts in `z2ui5_cl_utk_layo_store` (tables `Z2UI5_T_UK1` / `_UK2`) -
   shared, protected, one owner each and a personal default layout as
   before, names of 40 characters. `set_variant_store( )` takes a
-  `z2ui5_cl_gui_var_store`, `set_layout_store( )` a
-  `z2ui5_cl_gui_layo_store` (a store of your own inherits from them); `z2ui5_cl_cgui_variant_db`,
+  `z2ui5_cl_utk_var_store`, `set_layout_store( )` a
+  `z2ui5_cl_utk_layo_store` (a store of your own inherits from them); `z2ui5_cl_cgui_variant_db`,
   `z2ui5_cl_cgui_layout_db`, `z2ui5_if_cgui_variants` and
   `z2ui5_if_cgui_layouts` are gone, and the types of
   `z2ui5_cl_cgui_variant` and `z2ui5_cl_cgui_layout` are ui-kit's.
 - The tables `Z2UI5_T_19` and `Z2UI5_T_18` and the data elements
   `Z2UI5_CGUI_VAR_*` are gone; the variants and layouts saved in them are
   not taken over.
-- ui-kit is a dependency for `src/pop`, `src/var` and `src/layo` too: the
+- ui-kit is a dependency for its packages `01` (pop), `02` (layo) and `03` (var) too: the
   abaplint configs read these objects of it, the transpiled builds and the
   playground's `runtime.json` take them from `scripts/ui-kit.mjs`
   (`UI_KIT_OBJECTS`). `npm run unit` no longer stops at ui-kit's
-  `src/util/abaplint.json`.
+  `src/util/abaplint.json` (now `src/00`).
 
 **ALV: the Excel export writes typed cells (`z2ui5_cl_cgui_xlsx`)**
 

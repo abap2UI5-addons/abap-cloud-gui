@@ -886,7 +886,7 @@ CLASS z2ui5_cl_cgui_context IMPLEMENTATION.
       RETURN.
     ENDIF.
 
-    DATA(ls_texts) = z2ui5_cl_gui_util_context=>rtti_get_data_element_texts( lv_name ).
+    DATA(ls_texts) = z2ui5_cl_utk_util_context=>rtti_get_data_element_texts( lv_name ).
     result = ls_texts-medium.
     IF result IS INITIAL.
       result = ls_texts-long.

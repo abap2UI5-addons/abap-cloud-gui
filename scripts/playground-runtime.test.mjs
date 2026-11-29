@@ -6,14 +6,14 @@ import assert from "node:assert/strict";
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { runtimeFiles } from "./playground-runtime.mjs";
+import { RUNTIME_PACKAGES, runtimeFiles } from "./playground-runtime.mjs";
 
 const ROOT = join(fileURLToPath(import.meta.url), "..", "..");
 const files = runtimeFiles(ROOT);
 const names = files.map((f) => f.name);
 
-test("every class and interface of src/01 goes, its unit tests do not", () => {
-  const wanted = readdirSync(join(ROOT, "src", "01")).filter((f) => /^[a-z0-9_]+\.(clas|intf)\.abap$/.test(f));
+test("every class and interface of src/00 and src/01 goes, its unit tests do not", () => {
+  const wanted = RUNTIME_PACKAGES.flatMap((p) => readdirSync(join(ROOT, "src", p))).filter((f) => /^[a-z0-9_]+\.(clas|intf)\.abap$/.test(f));
   for (const f of wanted) assert.ok(names.includes(f), f);
   assert.ok(names.includes("z2ui5_cl_cgui_report.clas.abap"));
   assert.ok(!names.some((n) => n.includes("testclasses")));
@@ -25,19 +25,19 @@ test("only files the playground takes: classes with their local classes, interfa
   for (const t of ["scarr", "spfli", "sflight", "snodetext"]) assert.ok(names.includes(`${t}.tabl.xml`), t);
 });
 
-test("src/01 has no data element and no table - the playground takes none of them", () => {
-  const ddic = readdirSync(join(ROOT, "src", "01")).filter((f) => /\.(dtel|tabl)\.xml$/.test(f));
+test("the runtime has no data element and no table - the playground takes none of them", () => {
+  const ddic = RUNTIME_PACKAGES.flatMap((p) => readdirSync(join(ROOT, "src", p))).filter((f) => /\.(dtel|tabl)\.xml$/.test(f));
   assert.deepEqual(ddic, []);
   for (const f of files) assert.doesNotMatch(f.source, /^\uFEFF/, `${f.name} starts with a BOM`);
 });
 
 test("ui-kit's ajson goes along unchanged, its local classes included", () => {
-  for (const f of ["z2ui5_cl_gui_ajs.clas.abap", "z2ui5_cl_gui_ajs.clas.locals_imp.abap", "z2ui5_if_gui_ajs.intf.abap"]) assert.ok(names.includes(f), f);
+  for (const f of ["z2ui5_cl_utk_ajs.clas.abap", "z2ui5_cl_utk_ajs.clas.locals_imp.abap", "z2ui5_if_utk_ajs.intf.abap"]) assert.ok(names.includes(f), f);
   // every locals include beside its class, which the playground needs open
   for (const n of names.filter((x) => /\.clas\.locals_(imp|def)\.abap$/.test(x))) {
     assert.ok(names.includes(n.replace(/\.locals_(imp|def)\.abap$/, ".abap")), n);
   }
-  const context = files.find((f) => f.name === "z2ui5_cl_gui_util_context.clas.abap").source;
-  assert.match(context, /z2ui5_cl_gui_ajs/i);
+  const context = files.find((f) => f.name === "z2ui5_cl_utk_util_context.clas.abap").source;
+  assert.match(context, /z2ui5_cl_utk_ajs/i);
   assert.doesNotMatch(context, /not available in the playground/);
 });

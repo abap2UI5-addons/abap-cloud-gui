@@ -3,7 +3,7 @@ CLASS z2ui5_cl_cgui_report DEFINITION LOCAL FRIENDS ltcl_test.
 
 " a variant store of a customer - in memory, plugged in with
 " set_variant_store( ); it travels in the draft with the report
-CLASS ltcl_variant_store DEFINITION FINAL INHERITING FROM z2ui5_cl_gui_var_store.
+CLASS ltcl_variant_store DEFINITION FINAL INHERITING FROM z2ui5_cl_utk_var_store.
   PUBLIC SECTION.
     METHODS load REDEFINITION.
     METHODS save REDEFINITION.
@@ -15,7 +15,7 @@ ENDCLASS.
 " a layout store of a customer - in memory, plugged in with
 " set_layout_store( ); the tests keep the default store, the table
 " Z2UI5_T_UK1 and _UK2 of ui-kit, out of the way with it
-CLASS ltcl_layout_store DEFINITION FINAL INHERITING FROM z2ui5_cl_gui_layo_store.
+CLASS ltcl_layout_store DEFINITION FINAL INHERITING FROM z2ui5_cl_utk_layo_store.
   PUBLIC SECTION.
     METHODS load REDEFINITION.
     METHODS save REDEFINITION.
@@ -375,7 +375,7 @@ CLASS ltcl_test DEFINITION FINAL FOR TESTING
         event         TYPE string
         args          TYPE string_table OPTIONAL
       RETURNING
-        VALUE(result) TYPE REF TO z2ui5_cl_gui_pop_range.
+        VALUE(result) TYPE REF TO z2ui5_cl_utk_pop_range.
 
 ENDCLASS.
 
@@ -1287,7 +1287,7 @@ CLASS ltcl_test IMPLEMENTATION.
     " F4 opens the upload - the dialog answers cancel the first time
     event( name = z2ui5_cl_cgui_selscreen=>cs_event-value_request
            args = VALUE #( ( `P_TEXT` ) ) ).
-    DATA(lo_file) = CAST z2ui5_cl_gui_pop_file_ul( mo_client->mo_called ).
+    DATA(lo_file) = CAST z2ui5_cl_utk_pop_file_ul( mo_client->mo_called ).
     cl_abap_unit_assert=>assert_initial( mo_report->p_text ).
 
     " the user picks a file in the browser and confirms
@@ -1338,7 +1338,7 @@ CLASS ltcl_test IMPLEMENTATION.
       CATCH z2ui5_cx_cgui_stop ##NO_HANDLER.
     ENDTRY.
     cl_abap_unit_assert=>assert_initial( lt_air ).
-    lo_file = CAST z2ui5_cl_gui_pop_file_ul( mo_client->mo_called ).
+    lo_file = CAST z2ui5_cl_utk_pop_file_ul( mo_client->mo_called ).
     mo_client->mo_app = lo_file.
     mo_client->mv_init = abap_true.
     lo_file->z2ui5_if_app~main( mo_client ).
@@ -2000,7 +2000,7 @@ CLASS ltcl_test IMPLEMENTATION.
 
     init( ).
     mo_cut->_popup( )->transport( `TR` ).
-    DATA(lo_popup) = CAST z2ui5_cl_gui_pop_show_tr( mo_client->mo_called ).
+    DATA(lo_popup) = CAST z2ui5_cl_utk_pop_show_tr( mo_client->mo_called ).
     " the transpiled runtime has no E070 - the list is empty
     lo_popup->z2ui5_if_app~main( mo_client ).
 
@@ -2112,7 +2112,7 @@ CLASS ltcl_test IMPLEMENTATION.
     mo_cut->popup_to_decide_list( question = `Which objects?`
                                   list     = lt_list
                                   then     = `ON_SURE` ).
-    DATA(lo_popup) = CAST z2ui5_cl_gui_pop_decide( mo_client->mo_called ).
+    DATA(lo_popup) = CAST z2ui5_cl_utk_pop_decide( mo_client->mo_called ).
     " the popup's first roundtrip draws it
     mo_client->mv_init = abap_true.
     lo_popup->z2ui5_if_app~main( mo_client ).
@@ -2137,7 +2137,7 @@ CLASS ltcl_test IMPLEMENTATION.
     mo_cut->popup_to_decide_list( question = `Which objects?`
                                   list     = lt_list
                                   then     = `ON_SURE` ).
-    lo_popup = CAST z2ui5_cl_gui_pop_decide( mo_client->mo_called ).
+    lo_popup = CAST z2ui5_cl_utk_pop_decide( mo_client->mo_called ).
     mo_client->mv_init = abap_true.
     lo_popup->z2ui5_if_app~main( mo_client ).
     mo_client->mv_init = abap_false.
@@ -2161,7 +2161,7 @@ CLASS ltcl_test IMPLEMENTATION.
     " then: on both answers on_sure( answer ) runs, not at_user_command( )
     mo_cut->_popup( )->confirm( question = `Sure?`
                                 then     = `on_sure` ).
-    DATA(lo_popup) = CAST z2ui5_cl_gui_pop_confirm( mo_client->mo_called ).
+    DATA(lo_popup) = CAST z2ui5_cl_utk_pop_confirm( mo_client->mo_called ).
     lo_popup->z2ui5_if_app~main( mo_client ).
     " the Cancel button of the popup
     mo_client->mv_event = `BUTTON_CANCEL`.
@@ -2179,7 +2179,7 @@ CLASS ltcl_test IMPLEMENTATION.
     mo_cut->popup_to_decide( question = `Which one?`
                              options  = VALUE #( ( `First` ) ( `Second` ) )
                              then     = `ON_SURE` ).
-    DATA(lo_decide) = CAST z2ui5_cl_gui_pop_decide( mo_client->mo_called ).
+    DATA(lo_decide) = CAST z2ui5_cl_utk_pop_decide( mo_client->mo_called ).
     mo_client->mv_event = `OPTION_2`.
     lo_decide->z2ui5_if_app~main( mo_client ).
     mo_client->mo_prev = lo_decide.
@@ -2251,7 +2251,7 @@ CLASS ltcl_test IMPLEMENTATION.
 
     " the log as a popup
     mo_cut->log_display( lo_bapi ).
-    DATA lo_popup TYPE REF TO z2ui5_cl_gui_pop_select.
+    DATA lo_popup TYPE REF TO z2ui5_cl_utk_pop_select.
     lo_popup ?= mo_client->mo_called.
     cl_abap_unit_assert=>assert_bound( lo_popup ).
 
@@ -2280,7 +2280,7 @@ CLASS ltcl_test IMPLEMENTATION.
     mo_cut->set_parameter_id( id    = `ZCGUI_DEL`
                               value = `X1` ).
     mo_cut->okcode_execute( `/nSU3` ).
-    DATA(lo_popup) = CAST z2ui5_cl_gui_pop_values( mo_client->mo_called ).
+    DATA(lo_popup) = CAST z2ui5_cl_utk_pop_values( mo_client->mo_called ).
     cl_abap_unit_assert=>assert_true( xsdbool( line_exists( lo_popup->mt_field[ name = `ZCGUI_SRV` value = `UA` ] ) ) ).
     lo_popup->mt_field[ name = `ZCGUI_SRV` ]-value = `LH`.
     lo_popup->mt_field[ name = `ZCGUI_DEL` ]-value = ``.
@@ -2394,7 +2394,7 @@ CLASS ltcl_test IMPLEMENTATION.
     " F4 on the field: the rows of the entity, the element named the value
     event( name = z2ui5_cl_cgui_selscreen=>cs_event-value_request
            args = VALUE #( ( `P_VAR` ) ) ).
-    DATA(lo_select) = CAST z2ui5_cl_gui_pop_select( mo_client->mo_called ).
+    DATA(lo_select) = CAST z2ui5_cl_utk_pop_select( mo_client->mo_called ).
     ASSIGN lo_select->mr_tab->* TO <rows>.
     cl_abap_unit_assert=>assert_true( xsdbool( lines( <rows> ) > 0 ) ).
 
@@ -2423,7 +2423,7 @@ CLASS ltcl_test IMPLEMENTATION.
     " with it: the customizing parameters in a popup, one added
     mo_report->mv_customizing = abap_true.
     mo_cut->okcode_execute( `SPRO` ).
-    DATA(lo_popup) = CAST z2ui5_cl_gui_pop_values( mo_client->mo_called ).
+    DATA(lo_popup) = CAST z2ui5_cl_utk_pop_values( mo_client->mo_called ).
     lo_popup->mt_field[ name = `%NEW_ID` ]-value = `zcgui_lvl`.
     lo_popup->mt_field[ name = `%NEW_VALUE` ]-value = `CUST`.
     mo_client->mv_event = `BUTTON_CONFIRM`.
@@ -2523,7 +2523,7 @@ CLASS ltcl_test IMPLEMENTATION.
 
     " Ctrl+K: the palette - the transactions and Execute
     event( z2ui5_cl_cgui_report=>cs_ucomm-palette ).
-    DATA lo_palette TYPE REF TO z2ui5_cl_gui_pop_select.
+    DATA lo_palette TYPE REF TO z2ui5_cl_utk_pop_select.
     lo_palette ?= mo_client->mo_called.
     cl_abap_unit_assert=>assert_bound( lo_palette ).
     DATA(lt_rows) = z2ui5_cl_cgui_command=>palette_rows( mo_cut->command_ctx( ) ).
@@ -2673,11 +2673,11 @@ CLASS ltcl_test IMPLEMENTATION.
     event( name = z2ui5_cl_cgui_selscreen=>cs_event-select_option
            args = VALUE #( ( `S_CODE` ) ) ).
 
-    DATA(lo_popup) = CAST z2ui5_cl_gui_pop_range( mo_client->mo_called ).
+    DATA(lo_popup) = CAST z2ui5_cl_utk_pop_range( mo_client->mo_called ).
     cl_abap_unit_assert=>assert_equals( act = lines( lo_popup->mt_row )
                                         exp = 2 ).
     lo_popup->mt_row[ 2 ]-low = `c`.
-    range_popup_leave( z2ui5_cl_gui_pop_range=>cs_event-ok ).
+    range_popup_leave( z2ui5_cl_utk_pop_range=>cs_event-ok ).
 
     " the excluding line stays one - and is in upper case like the field
     cl_abap_unit_assert=>assert_equals( act = mo_report->s_code[ 2 ]-sign
@@ -2693,15 +2693,15 @@ CLASS ltcl_test IMPLEMENTATION.
     init( ).
     event( name = z2ui5_cl_cgui_selscreen=>cs_event-select_option
            args = VALUE #( ( `S_CODE` ) ) ).
-    DATA(lo_first) = CAST z2ui5_cl_gui_pop_range( mo_client->mo_called ).
+    DATA(lo_first) = CAST z2ui5_cl_utk_pop_range( mo_client->mo_called ).
 
     " F4 on line 1: the code has no value help - the report says so and
     " opens the popup again with the lines as they were
-    range_popup_leave( event = z2ui5_cl_gui_pop_range=>cs_event-f4
+    range_popup_leave( event = z2ui5_cl_utk_pop_range=>cs_event-f4
                        args  = VALUE #( ( lo_first->mt_row[ 1 ]-key ) ( `LOW` ) ) ).
 
     cl_abap_unit_assert=>assert_bound( mo_client->mo_called ).
-    DATA(lo_again) = CAST z2ui5_cl_gui_pop_range( mo_client->mo_called ).
+    DATA(lo_again) = CAST z2ui5_cl_utk_pop_range( mo_client->mo_called ).
     cl_abap_unit_assert=>assert_false( xsdbool( lo_again = lo_first ) ).
     cl_abap_unit_assert=>assert_equals( act = lo_again->mt_row[ 1 ]-sign
                                         exp = `E` ).
@@ -2725,7 +2725,7 @@ CLASS ltcl_test IMPLEMENTATION.
                                                      multiselect = abap_true ).
     lo_select->select_row( 1 ).
     lo_select->select_row( 2 ).
-    mo_client->mv_event = z2ui5_cl_gui_pop_select=>cs_event-confirm.
+    mo_client->mv_event = z2ui5_cl_utk_pop_select=>cs_event-confirm.
     lo_select->z2ui5_if_app~main( mo_client ).
     CLEAR mo_client->mv_event.
     mo_client->mo_prev = lo_select.
@@ -2760,7 +2760,7 @@ CLASS ltcl_test IMPLEMENTATION.
     mo_cut->popup_get_values_sval( sval  = lt_sval
                                    ucomm = `VALUES`
                                    title = `Flight` ).
-    DATA(lo_popup) = CAST z2ui5_cl_gui_pop_values( mo_client->mo_called ).
+    DATA(lo_popup) = CAST z2ui5_cl_utk_pop_values( mo_client->mo_called ).
     cl_abap_unit_assert=>assert_equals( act = lo_popup->mt_field[ 1 ]-name
                                         exp = `CARRID` ).
     cl_abap_unit_assert=>assert_equals( act = lo_popup->mt_field[ 1 ]-text
@@ -2795,7 +2795,7 @@ CLASS ltcl_test IMPLEMENTATION.
     mo_cut->popup_to_confirm( question = `Sure?`
                               ucomm    = `DO_IT` ).
     TRY.
-        cl_abap_unit_assert=>assert_bound( CAST z2ui5_cl_gui_pop_confirm( mo_client->mo_called ) ).
+        cl_abap_unit_assert=>assert_bound( CAST z2ui5_cl_utk_pop_confirm( mo_client->mo_called ) ).
       CATCH cx_sy_move_cast_error.
         cl_abap_unit_assert=>fail( `not a popup of ui-kit` ).
     ENDTRY.
@@ -2828,9 +2828,9 @@ CLASS ltcl_test IMPLEMENTATION.
     mo_cut->value_help_popup( tab = VALUE ty_t_pick( ( value = `A` ) ( value = `B` ) )
                               col = `VALUE` ).
     TRY.
-        cl_abap_unit_assert=>assert_bound( CAST z2ui5_cl_gui_pop_select( mo_client->mo_called ) ).
+        cl_abap_unit_assert=>assert_bound( CAST z2ui5_cl_utk_pop_select( mo_client->mo_called ) ).
       CATCH cx_sy_move_cast_error.
-        cl_abap_unit_assert=>fail( `not a z2ui5_cl_gui_pop_select` ).
+        cl_abap_unit_assert=>fail( `not a z2ui5_cl_utk_pop_select` ).
     ENDTRY.
 
   ENDMETHOD.
@@ -2905,7 +2905,7 @@ CLASS ltcl_test IMPLEMENTATION.
                                options  = VALUE #( ( `First` ) ( `Second` ) )
                                ucomm    = `PICK` ).
     TRY.
-        cl_abap_unit_assert=>assert_bound( CAST z2ui5_cl_gui_pop_decide( mo_client->mo_called ) ).
+        cl_abap_unit_assert=>assert_bound( CAST z2ui5_cl_utk_pop_decide( mo_client->mo_called ) ).
       CATCH cx_sy_move_cast_error.
         cl_abap_unit_assert=>fail( `not a popup of ui-kit` ).
     ENDTRY.
@@ -3163,8 +3163,8 @@ CLASS ltcl_test IMPLEMENTATION.
 
     " the filter button lists the columns - pick the airline
     event( z2ui5_cl_cgui_alv=>cs_event-filter ).
-    DATA(lo_select) = CAST z2ui5_cl_gui_pop_select( mo_client->mo_called ).
-    mo_client->mv_event = z2ui5_cl_gui_pop_select=>cs_event-confirm.
+    DATA(lo_select) = CAST z2ui5_cl_utk_pop_select( mo_client->mo_called ).
+    mo_client->mv_event = z2ui5_cl_utk_pop_select=>cs_event-confirm.
     mo_client->mt_arg = VALUE #( ( `/XX/MR_VIEW/0` ) ).
     lo_select->z2ui5_if_app~main( mo_client ).
     CLEAR: mo_client->mo_called, mo_client->mv_event, mo_client->mt_arg.
@@ -3174,9 +3174,9 @@ CLASS ltcl_test IMPLEMENTATION.
     mo_client->mv_navigated = abap_false.
 
     " its multiple selection - UA only
-    DATA(lo_range) = CAST z2ui5_cl_gui_pop_range( mo_client->mo_called ).
+    DATA(lo_range) = CAST z2ui5_cl_utk_pop_range( mo_client->mo_called ).
     lo_range->mt_row = VALUE #( ( key = `1` sign = `I` option = `EQ` low = `UA` ) ).
-    range_popup_leave( z2ui5_cl_gui_pop_range=>cs_event-ok ).
+    range_popup_leave( z2ui5_cl_utk_pop_range=>cs_event-ok ).
 
     cl_abap_unit_assert=>assert_equals( act = lines( mo_cut->mo_cgui_alv->get_filter( ) )
                                         exp = 1 ).
@@ -3333,8 +3333,8 @@ CLASS ltcl_test IMPLEMENTATION.
 
   METHOD select_popup_pick.
 
-    DATA(lo_select) = CAST z2ui5_cl_gui_pop_select( mo_client->mo_called ).
-    mo_client->mv_event = z2ui5_cl_gui_pop_select=>cs_event-confirm.
+    DATA(lo_select) = CAST z2ui5_cl_utk_pop_select( mo_client->mo_called ).
+    mo_client->mv_event = z2ui5_cl_utk_pop_select=>cs_event-confirm.
     mo_client->mt_arg = VALUE #( ( |/XX/MR_VIEW/{ index - 1 }| ) ).
     lo_select->z2ui5_if_app~main( mo_client ).
     CLEAR: mo_client->mo_called, mo_client->mv_event, mo_client->mt_arg.
@@ -3541,7 +3541,7 @@ CLASS ltcl_test IMPLEMENTATION.
                                        msg = `the variant store after the roundtrip` ).
 
     " the popups of the project with their tables of runtime types
-    DATA(lo_select) = CAST z2ui5_cl_gui_pop_select( roundtrip(
+    DATA(lo_select) = CAST z2ui5_cl_utk_pop_select( roundtrip(
         app  = z2ui5_cl_cgui_popup=>select( tab = VALUE ltcl_report=>ty_t_pick( ( value = `A` ) ( value = `B` ) ) )
         step = `select popup` ) ).
     DATA(ls_result) = lo_select->result( ).
@@ -3551,8 +3551,8 @@ CLASS ltcl_test IMPLEMENTATION.
                                        msg = `select popup: the result table after the roundtrip` ).
 
     " the other dialogs - saved without an error, their state kept
-    DATA(lo_range) = CAST z2ui5_cl_gui_pop_range( roundtrip(
-        app  = z2ui5_cl_gui_pop_range=>factory( t_range = mo_report->s_code )
+    DATA(lo_range) = CAST z2ui5_cl_utk_pop_range( roundtrip(
+        app  = z2ui5_cl_utk_pop_range=>factory( t_range = mo_report->s_code )
         step = `range popup` ) ).
     cl_abap_unit_assert=>assert_bound( lo_range ).
     roundtrip( app  = z2ui5_cl_cgui_layout=>factory( layout = VALUE #( ) )

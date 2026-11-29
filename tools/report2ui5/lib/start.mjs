@@ -126,7 +126,7 @@ export async function startAll(rows, { ddic, port = 4499, timeoutMs = 60_000, br
   const stage = new Map();   // class -> { stage, ok, error }
 
   onLine(`start: the syntax check of ${classes.size} classes`);
-  const checked = check({ ...deps, ...files }, classes, { dirs: [join(REPO, "src", "01"), ddic, dirs.downport, dirs.core] });
+  const checked = check({ ...deps, ...files }, classes, { dirs: [join(REPO, "src", "00"), join(REPO, "src", "01"), ddic, dirs.downport, dirs.core] });
   for (const [c, e] of checked.errors) stage.set(c, { stage: "check", ok: false, error: e });
 
   // the classes that pass, the dependencies of their reports, nothing the

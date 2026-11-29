@@ -52,7 +52,7 @@ const OBJECT = /^([a-z0-9_]+)\.(clas|intf|tabl|dtel|ttyp|prog)(\.[a-z_]+)?\.(aba
 function copyObjects(from, to, withTests = false) {
   if (!existsSync(from)) return;
   if (!from.endsWith(".abap") && !from.endsWith(".xml")) {
-    // a folder - a file of another kind (ui-kit's src/util/abaplint.json) is none
+    // a folder - a file of another kind (ui-kit's src/00/abaplint.json) is none
     if (!statSync(from).isDirectory()) return;
     for (const f of readdirSync(from)) copyObjects(join(from, f), to, withTests);
     return;
@@ -124,15 +124,15 @@ export async function runtimeSources({ onLine = () => {} } = {}) {
 
 /**
  * Transpile `files` (generated classes, { name: text }) together with the
- * packages `sources` (default src/01 - every class, interface, table and
- * data element), src/util of ui-kit (scripts/ui-kit.mjs) and the DDIC stubs into a directory inside the
+ * packages `sources` (default src/00 and src/01 - every class, interface, table and
+ * data element), src/00 of ui-kit (scripts/ui-kit.mjs) and the DDIC stubs into a directory inside the
  * runtime's install (the modules resolve the package through its
  * node_modules). `withTests` takes the test includes along and keeps the
  * transpiler's unit-test runner (index.mjs) beside init.mjs - what
  * scripts/unit.mjs runs; the tables are created by init.mjs either way.
  * Resolves { ok, dir, apps, version, reason? }.
  */
-export async function buildBackend({ files = {}, ddic, seed = [], sources = ["src/01"], withTests = false, tolerant = false, onLine = () => {} }) {
+export async function buildBackend({ files = {}, ddic, seed = [], sources = ["src/00", "src/01"], withTests = false, tolerant = false, onLine = () => {} }) {
   const mcp = resolveMcpServer();
   if (mcp.missing) return { ok: false, reason: mcp.missing };
   const pin = corePin();

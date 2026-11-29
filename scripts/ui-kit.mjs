@@ -1,7 +1,7 @@
 // The ui-kit checkout the transpiled builds take the shared utilities from
-// (z2ui5_cl_gui_util_context, _xlsx, z2ui5_cx_gui_util_error and what they
+// (z2ui5_cl_utk_util_context, _xlsx, z2ui5_cx_utk_util_error and what they
 // call) and the popups and stores the report runtime uses (UI_KIT_OBJECTS):
-// its src/util and those files of src/pop and src/var, at the commit .github/deps.json pins - the one CI
+// its src/00 and those files of src/01 and src/03, at the commit .github/deps.json pins - the one CI
 // lints against. abaplint clones it by itself; the unit tests
 // (scripts/unit.mjs), the runtime tests of report2UI5
 // (tools/report2ui5/test/runtime/backend.mjs) and the playground's
@@ -51,34 +51,34 @@ export function uiKitDir() {
   return dir;
 }
 
-/** src/util of ui-kit - the package the builds copy beside src/01. */
+/** src/00 of ui-kit - the package the builds copy beside src/01. */
 export function uiKitUtil() {
-  return join(uiKitDir(), "src", "util");
+  return join(uiKitDir(), "src", "00");
 }
 
 /**
- * The objects of ui-kit beside src/util the report runtime uses - the popups
+ * The objects of ui-kit beside src/00 the report runtime uses - the popups
  * z2ui5_cl_cgui_popup creates, the stores of the
  * selection variants and of the ALV layouts with their tables. Only these of
- * src/pop, src/var and src/layo go
+ * src/01 (pop), src/03 (var) and src/02 (layo) go
  * into the transpiled builds and the playground: the others call what the
  * runtime does not need. The abaplint configs name the same in their files
  * glob of ui-kit.
  */
 export const UI_KIT_OBJECTS = [
-  "pop/z2ui5_cl_gui_pop_confirm.clas",
-  "pop/z2ui5_cl_gui_pop_decide.clas",
-  "pop/z2ui5_cl_gui_pop_inform.clas",
-  "pop/z2ui5_cl_gui_pop_values.clas",
-  "pop/z2ui5_cl_gui_pop_show_tr.clas",
-  "pop/z2ui5_cl_gui_pop_file_ul.clas",
-  "pop/z2ui5_cl_gui_pop_select.clas",
-  "pop/z2ui5_cl_gui_pop_range.clas",
-  "var/z2ui5_cl_gui_var_store.clas",
-  "var/z2ui5_t_uk3.tabl",
-  "layo/z2ui5_cl_gui_layo_store.clas",
-  "layo/z2ui5_t_uk1.tabl",
-  "layo/z2ui5_t_uk2.tabl",
+  "01/z2ui5_cl_utk_pop_confirm.clas",
+  "01/z2ui5_cl_utk_pop_decide.clas",
+  "01/z2ui5_cl_utk_pop_inform.clas",
+  "01/z2ui5_cl_utk_pop_values.clas",
+  "01/z2ui5_cl_utk_pop_show_tr.clas",
+  "01/z2ui5_cl_utk_pop_file_ul.clas",
+  "01/z2ui5_cl_utk_pop_select.clas",
+  "01/z2ui5_cl_utk_pop_range.clas",
+  "03/z2ui5_cl_utk_var_store.clas",
+  "03/z2ui5_t_uk3.tabl",
+  "02/z2ui5_cl_utk_layo_store.clas",
+  "02/z2ui5_t_uk1.tabl",
+  "02/z2ui5_t_uk2.tabl",
 ];
 
 /** The files of UI_KIT_OBJECTS in ui-kit's src - sources and XML, never tests. */

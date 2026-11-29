@@ -185,7 +185,7 @@ CLASS z2ui5_cl_cgui_alv DEFINITION PUBLIC FINAL CREATE PUBLIC.
     TYPES:
       BEGIN OF ty_s_filter,
         name TYPE string,
-        rows TYPE z2ui5_cl_gui_pop_range=>ty_t_row,
+        rows TYPE z2ui5_cl_utk_pop_range=>ty_t_row,
       END OF ty_s_filter.
     TYPES ty_t_filter TYPE STANDARD TABLE OF ty_s_filter WITH EMPTY KEY.
 
@@ -203,7 +203,7 @@ CLASS z2ui5_cl_cgui_alv DEFINITION PUBLIC FINAL CREATE PUBLIC.
     " a column of the layout - ui-kit's: position from 1, sort cs_sort and
     " sort_seq its rank among the sorted columns, numeric whether it can be
     " summed
-    TYPES ty_t_layout TYPE z2ui5_cl_gui_layo_store=>ty_t_column.
+    TYPES ty_t_layout TYPE z2ui5_cl_utk_layo_store=>ty_t_column.
 
     " the subtotal of column for the rows whose subtotal columns hold group
     " - and, where the column has a currency or unit, that one (unit)
@@ -528,7 +528,7 @@ CLASS z2ui5_cl_cgui_alv DEFINITION PUBLIC FINAL CREATE PUBLIC.
     METHODS set_filter
       IMPORTING
         name          TYPE clike
-        rows          TYPE z2ui5_cl_gui_pop_range=>ty_t_row
+        rows          TYPE z2ui5_cl_utk_pop_range=>ty_t_row
       RETURNING
         VALUE(result) TYPE REF TO z2ui5_cl_cgui_alv.
 
@@ -546,7 +546,7 @@ CLASS z2ui5_cl_cgui_alv DEFINITION PUBLIC FINAL CREATE PUBLIC.
     METHODS check_filter
       IMPORTING
         name          TYPE clike
-        rows          TYPE z2ui5_cl_gui_pop_range=>ty_t_row
+        rows          TYPE z2ui5_cl_utk_pop_range=>ty_t_row
         tab           TYPE STANDARD TABLE
       RETURNING
         VALUE(result) TYPE string.
@@ -871,7 +871,7 @@ CLASS z2ui5_cl_cgui_alv DEFINITION PUBLIC FINAL CREATE PUBLIC.
         VALUE(result) TYPE abap_bool.
 
     "! the visible columns of tab as Excel file (Office Open XML), every
-    "! value in its own cell type - see z2ui5_cl_gui_util_xlsx
+    "! value in its own cell type - see z2ui5_cl_utk_util_xlsx
     METHODS to_xlsx
       IMPORTING
         tab           TYPE STANDARD TABLE
@@ -1029,7 +1029,7 @@ CLASS z2ui5_cl_cgui_alv DEFINITION PUBLIC FINAL CREATE PUBLIC.
         tab           TYPE STANDARD TABLE
         name          TYPE string
       RETURNING
-        VALUE(result) TYPE z2ui5_cl_gui_pop_range=>ty_s_setting.
+        VALUE(result) TYPE z2ui5_cl_utk_pop_range=>ty_s_setting.
 
     "! a request of the paged grid (cs_event-rows): a SORT or a FILTER of a
     "! column menu is kept - the order window_order( ) gives from now on, as
@@ -1115,7 +1115,7 @@ CLASS z2ui5_cl_cgui_alv DEFINITION PUBLIC FINAL CREATE PUBLIC.
     METHODS filter_range
       IMPORTING
         name          TYPE clike
-        rows          TYPE z2ui5_cl_gui_pop_range=>ty_t_row
+        rows          TYPE z2ui5_cl_utk_pop_range=>ty_t_row
         tab           TYPE STANDARD TABLE
         pattern       TYPE abap_bool DEFAULT abap_false
       EXPORTING
@@ -1127,10 +1127,10 @@ CLASS z2ui5_cl_cgui_alv DEFINITION PUBLIC FINAL CREATE PUBLIC.
     "! pattern - CP / NP against its text
     METHODS filter_split
       IMPORTING
-        rows    TYPE z2ui5_cl_gui_pop_range=>ty_t_row
+        rows    TYPE z2ui5_cl_utk_pop_range=>ty_t_row
       EXPORTING
-        typed   TYPE z2ui5_cl_gui_pop_range=>ty_t_row
-        pattern TYPE z2ui5_cl_gui_pop_range=>ty_t_row.
+        typed   TYPE z2ui5_cl_utk_pop_range=>ty_t_row
+        pattern TYPE z2ui5_cl_utk_pop_range=>ty_t_row.
 
     "! whether val matches one line of range - the target of a data ref,
     "! its lines signed I (filter_include( ))
@@ -2530,8 +2530,8 @@ CLASS z2ui5_cl_cgui_alv IMPLEMENTATION.
 
   METHOD check_filter.
 
-    DATA lt_typed   TYPE z2ui5_cl_gui_pop_range=>ty_t_row.
-    DATA lt_pattern TYPE z2ui5_cl_gui_pop_range=>ty_t_row.
+    DATA lt_typed   TYPE z2ui5_cl_utk_pop_range=>ty_t_row.
+    DATA lt_pattern TYPE z2ui5_cl_utk_pop_range=>ty_t_row.
 
     filter_split( EXPORTING rows    = rows
                   IMPORTING typed   = lt_typed
@@ -2591,7 +2591,7 @@ CLASS z2ui5_cl_cgui_alv IMPLEMENTATION.
         RETURN.
     ENDTRY.
     ASSIGN result->* TO <range>.
-    z2ui5_cl_gui_pop_range=>rows_to_range( EXPORTING rows  = rows
+    z2ui5_cl_utk_pop_range=>rows_to_range( EXPORTING rows  = rows
                                                      texts = z2ui5_cl_cgui_popup=>range_texts( )
                                            IMPORTING error = error
                                            CHANGING  range = <range> ).
@@ -2615,10 +2615,10 @@ CLASS z2ui5_cl_cgui_alv IMPLEMENTATION.
       END OF ty_s_check.
     DATA lt_check   TYPE STANDARD TABLE OF ty_s_check WITH EMPTY KEY.
     DATA ls_check   TYPE ty_s_check.
-    DATA lt_typed   TYPE z2ui5_cl_gui_pop_range=>ty_t_row.
-    DATA lt_pattern TYPE z2ui5_cl_gui_pop_range=>ty_t_row.
-    DATA lt_incl    TYPE z2ui5_cl_gui_pop_range=>ty_t_row.
-    DATA lt_excl    TYPE z2ui5_cl_gui_pop_range=>ty_t_row.
+    DATA lt_typed   TYPE z2ui5_cl_utk_pop_range=>ty_t_row.
+    DATA lt_pattern TYPE z2ui5_cl_utk_pop_range=>ty_t_row.
+    DATA lt_incl    TYPE z2ui5_cl_utk_pop_range=>ty_t_row.
+    DATA lt_excl    TYPE z2ui5_cl_utk_pop_range=>ty_t_row.
     DATA lv_error   TYPE string.
     DATA lv_text    TYPE string.
     FIELD-SYMBOLS <cell> TYPE any.
@@ -3095,10 +3095,10 @@ CLASS z2ui5_cl_cgui_alv IMPLEMENTATION.
         group TYPE i,
         name  TYPE string,
         mixed TYPE abap_bool,
-        rows  TYPE z2ui5_cl_gui_pop_range=>ty_t_row,
+        rows  TYPE z2ui5_cl_utk_pop_range=>ty_t_row,
       END OF ty_s_group.
     DATA lt_group TYPE STANDARD TABLE OF ty_s_group WITH EMPTY KEY.
-    DATA ls_row   TYPE z2ui5_cl_gui_pop_range=>ty_s_row.
+    DATA ls_row   TYPE z2ui5_cl_utk_pop_range=>ty_s_row.
 
     DATA(lt_comp) = z2ui5_cl_cgui_context=>rtti_get_t_comp( tab ).
     LOOP AT mt_window_filter INTO DATA(ls_cond).
@@ -3420,15 +3420,15 @@ CLASS z2ui5_cl_cgui_alv IMPLEMENTATION.
   METHOD to_xlsx.
 
     " The visible columns in the order of the layout, under their labels,
-    " and the rows as the ALV sorts them - written by z2ui5_cl_gui_util_xlsx: a
+    " and the rows as the ALV sorts them - written by z2ui5_cl_utk_util_xlsx: a
     " number is a number cell, a date a date, a time a time, a flag a
     " boolean, everything else text. The title above, an amount with the
     " decimals of its currency, a quantity with those of its unit, and the
     " totals of the grid in a row below - as formulas, so that they follow
     " the filter the sheet has
     DATA lr_copy   TYPE REF TO data.
-    DATA lt_column TYPE z2ui5_cl_gui_util_xlsx=>ty_t_column.
-    DATA ls_column TYPE z2ui5_cl_gui_util_xlsx=>ty_s_column.
+    DATA lt_column TYPE z2ui5_cl_utk_util_xlsx=>ty_t_column.
+    DATA ls_column TYPE z2ui5_cl_utk_util_xlsx=>ty_s_column.
     FIELD-SYMBOLS <copy> TYPE STANDARD TABLE.
 
     CREATE DATA lr_copy LIKE tab.
@@ -3471,7 +3471,7 @@ CLASS z2ui5_cl_cgui_alv IMPLEMENTATION.
     IF lt_column IS INITIAL.
       " no column is shown: a sheet without a cell - an empty column list
       " would mean every field to the XLSX class
-      result = z2ui5_cl_gui_util_xlsx=>factory( )->get_xlsx( ).
+      result = z2ui5_cl_utk_util_xlsx=>factory( )->get_xlsx( ).
       RETURN.
     ENDIF.
     " a totals row needs a label where its first column has no total
@@ -3482,7 +3482,7 @@ CLASS z2ui5_cl_cgui_alv IMPLEMENTATION.
       EXIT.
     ENDLOOP.
 
-    DATA(lo_xlsx) = z2ui5_cl_gui_util_xlsx=>factory( ).
+    DATA(lo_xlsx) = z2ui5_cl_utk_util_xlsx=>factory( ).
     IF mv_title IS INITIAL.
       lo_xlsx->add_sheet( val    = <copy>
                           layout = VALUE #( t_column      = lt_column
@@ -4190,7 +4190,7 @@ CLASS z2ui5_cl_cgui_alv IMPLEMENTATION.
 
   METHOD cell_binding.
 
-    result = z2ui5_cl_gui_util_context=>ui5_binding_by_kind(
+    result = z2ui5_cl_utk_util_context=>ui5_binding_by_kind(
                  path          = z2ui5_cl_ui5_view_builder=>component_path( comp-name )
                  type_kind     = comp-type_kind
                  decimals      = comp-decimals
@@ -4372,7 +4372,7 @@ CLASS z2ui5_cl_cgui_alv IMPLEMENTATION.
       DATA(lv_xlsx) = to_xlsx( tab ).
       IF lv_xlsx IS NOT INITIAL.
         client->follow_up_action( val   = client->cs_event-download_b64_file
-                                  t_arg = VALUE #( ( |data:{ z2ui5_cl_gui_util_xlsx=>mime_type };base64,|
+                                  t_arg = VALUE #( ( |data:{ z2ui5_cl_utk_util_xlsx=>mime_type };base64,|
                                                   && z2ui5_cl_cgui_context=>conv_encode_x_base64( lv_xlsx ) )
                                                    ( |{ lv_name }.xlsx| ) ) ).
         RETURN.
@@ -4392,7 +4392,7 @@ CLASS z2ui5_cl_cgui_alv IMPLEMENTATION.
 
   METHOD type_require.
 
-    result = z2ui5_cl_gui_util_context=>ui5_get_type_require( ).
+    result = z2ui5_cl_utk_util_context=>ui5_get_type_require( ).
 
   ENDMETHOD.
 
@@ -4595,7 +4595,7 @@ CLASS z2ui5_cl_cgui_alv IMPLEMENTATION.
 
   METHOD filter_setting.
 
-    result-control = z2ui5_cl_gui_pop_range=>cs_control-input.
+    result-control = z2ui5_cl_utk_pop_range=>cs_control-input.
     DATA(lt_layout) = get_layout( tab ).
     READ TABLE lt_layout INTO DATA(ls_layout) WITH KEY name = name.
     result-title = COND #( WHEN ls_layout-text IS NOT INITIAL THEN ls_layout-text ELSE name ).
@@ -4603,9 +4603,9 @@ CLASS z2ui5_cl_cgui_alv IMPLEMENTATION.
     READ TABLE lt_comp INTO DATA(ls_comp) WITH KEY name = name.
     CASE ls_comp-type_kind.
       WHEN cl_abap_typedescr=>typekind_date.
-        result-control = z2ui5_cl_gui_pop_range=>cs_control-date.
+        result-control = z2ui5_cl_utk_pop_range=>cs_control-date.
       WHEN cl_abap_typedescr=>typekind_time.
-        result-control = z2ui5_cl_gui_pop_range=>cs_control-time.
+        result-control = z2ui5_cl_utk_pop_range=>cs_control-time.
     ENDCASE.
 
   ENDMETHOD.

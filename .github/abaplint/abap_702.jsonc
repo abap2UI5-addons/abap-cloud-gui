@@ -30,13 +30,13 @@
     },
     {
       // ui-kit: the utilities abap-cloud-gui shares with the other addons
-      // (z2ui5_cl_gui_util_context, _xlsx, z2ui5_cx_gui_util_error) - its
+      // (z2ui5_cl_utk_util_context, _xlsx, z2ui5_cx_utk_util_error) - its
       // src/util - and the popups and stores the report runtime uses
       // (UI_KIT_OBJECTS of scripts/ui-kit.mjs), only these of src/pop, src/var and src/layo. The work branch until the prefix gui is on standard
       "url": "https://github.com/abap2UI5-addons/ui-toolkit",
       "branch": "claude/awesome-hamilton-ckf1u9",
       "folder": "/ui-kit",
-      "files": "/src/{util/**/*.*,var/z2ui5_{cl_gui_var_store,t_uk3}.*,layo/z2ui5_{cl_gui_layo_store,t_uk1,t_uk2}.*,pop/z2ui5_{cl_gui_pop_confirm,cl_gui_pop_decide,cl_gui_pop_inform,cl_gui_pop_values,cl_gui_pop_show_tr,cl_gui_pop_file_ul,cl_gui_pop_select,cl_gui_pop_range}.*}"
+      "files": "/src/{00/**/*.*,03/z2ui5_{cl_utk_var_store,t_uk3}.*,02/z2ui5_{cl_utk_layo_store,t_uk1,t_uk2}.*,01/z2ui5_{cl_utk_pop_confirm,cl_utk_pop_decide,cl_utk_pop_inform,cl_utk_pop_values,cl_utk_pop_show_tr,cl_utk_pop_file_ul,cl_utk_pop_select,cl_utk_pop_range}.*}"
     }
   ],
   "syntax": {

@@ -74,7 +74,7 @@ the event blocks into the methods of the same name, `WRITE` / `FORMAT` /
 
   ```bash
   npm ci
-  npm run report2ui5 -- zflights.prog.abap --out src/02
+  npm run report2ui5 -- zflights.prog.abap --out src/99
   ```
 
 It is deterministic and refuses rather than guesses: a part of the user

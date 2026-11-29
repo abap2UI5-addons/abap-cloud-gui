@@ -11,7 +11,7 @@ of a report to an abap2UI5 app mechanical, and this tool does it. The parser is
 ecosystem lints with.
 
 ```bash
-npm run report2ui5 -- zflights.prog.abap --out src/02
+npm run report2ui5 -- zflights.prog.abap --out src/99
 # or
 node tools/report2ui5/cli.mjs zflights.prog.abap [--class zcl_flights] [--out dir]
 ```
