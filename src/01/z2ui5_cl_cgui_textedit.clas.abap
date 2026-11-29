@@ -479,9 +479,11 @@ CLASS z2ui5_cl_cgui_textedit IMPLEMENTATION.
         IF lv_max < 0.
           " the characters the field takes - 0 for a string, no limit
           DATA(lo_field) = cl_abap_typedescr=>describe_by_data( <text> ).
-          lv_max = COND #( WHEN lo_field->type_kind = cl_abap_typedescr=>typekind_char
-                           THEN CAST cl_abap_elemdescr( lo_field )->output_length
-                           ELSE 0 ).
+          " IF, not COND: abaplint's 7.02 downport runs the cast of a COND result for every field
+          lv_max = 0.
+          IF lo_field->type_kind = cl_abap_typedescr=>typekind_char.
+            lv_max = CAST cl_abap_elemdescr( lo_field )->output_length.
+          ENDIF.
         ENDIF.
         IF lv_max = 0 OR strlen( lv_line ) <= lv_max.
           <text> = lv_line.

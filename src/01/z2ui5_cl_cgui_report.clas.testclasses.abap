@@ -68,7 +68,11 @@ CLASS ltcl_variant_store IMPLEMENTATION.
 ENDCLASS.
 
 " a report as the tests drive it - every kind of field, a list or an ALV
-CLASS ltcl_report DEFINITION INHERITING FROM z2ui5_cl_cgui_report FINAL.
+" the report the tests run: ltcl_test reaches the protected members of
+" z2ui5_cl_cgui_report through a reference typed with this class, so the
+" friendship has to come from this class too - the one z2ui5_cl_cgui_report
+" grants applies to references typed with it only
+CLASS ltcl_report DEFINITION INHERITING FROM z2ui5_cl_cgui_report FINAL FRIENDS ltcl_test.
 
   PUBLIC SECTION.
     TYPES ty_c4 TYPE c LENGTH 4.
@@ -906,10 +910,11 @@ CLASS ltcl_client IMPLEMENTATION.
       DATA(lv_tab) = attri_name( tab ).
       cl_abap_unit_assert=>assert_not_initial( act = lv_tab
                                                msg = `BINDING_ERROR - the bound table is no public attribute` ).
-      cl_abap_unit_assert=>assert_true( act = xsdbool( tab_index >= 1 AND tab_index <= lines( tab ) )
-                                        msg = |BINDING_ERROR_TAB_CELL_LEVEL - row { tab_index } of { lv_tab } out of range| ).
+      " tab is typed data - lines( ) takes the table behind a field symbol
       FIELD-SYMBOLS <tab> TYPE STANDARD TABLE.
       ASSIGN tab TO <tab>.
+      cl_abap_unit_assert=>assert_true( act = xsdbool( tab_index >= 1 AND tab_index <= lines( <tab> ) )
+                                        msg = |BINDING_ERROR_TAB_CELL_LEVEL - row { tab_index } of { lv_tab } out of range| ).
       ASSIGN <tab>[ tab_index ] TO FIELD-SYMBOL(<row>).
       DATA lr_val  TYPE REF TO data.
       DATA lr_cell TYPE REF TO data.
@@ -1716,7 +1721,10 @@ CLASS ltcl_test IMPLEMENTATION.
     ASSIGN mo_report->mr_cgui_alv_box->* TO <tab>.
     cl_abap_unit_assert=>assert_equals( act = lines( <tab> )
                                         exp = 3 ).
-    ASSIGN COMPONENT z2ui5_cl_cgui_alv=>cv_box_field OF STRUCTURE <tab>[ 2 ] TO <box>.
+    " the row first: abaplint's 7.02 downport turns OF STRUCTURE itab[ n ] into a
+    " READ TABLE of the row and drops the component
+    ASSIGN <tab>[ 2 ] TO FIELD-SYMBOL(<row>).
+    ASSIGN COMPONENT z2ui5_cl_cgui_alv=>cv_box_field OF STRUCTURE <row> TO <box>.
     <box> = abap_true.
 
     cl_abap_unit_assert=>assert_equals( act = mo_cut->get_selected_rows( )
@@ -2301,7 +2309,8 @@ CLASS ltcl_test IMPLEMENTATION.
                                         exp = `0017` ).
     cl_abap_unit_assert=>assert_initial( mo_cut->get_parameter_id( `ZCGUI_DEL` ) ).
     " and on the server
-    z2ui5_cl_cgui_memory=>spa_load( lo_next->memory_ctx( ) ).
+    " memory_ctx( ) is private to z2ui5_cl_cgui_report - reached through its own type
+    z2ui5_cl_cgui_memory=>spa_load( CAST z2ui5_cl_cgui_report( lo_next )->memory_ctx( ) ).
     cl_abap_unit_assert=>assert_equals( act = lo_next->get_parameter_id( `ZCGUI_ADD` )
                                         exp = `0017` ).
 

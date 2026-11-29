@@ -67,8 +67,12 @@ CLASS z2ui5_cl_cgui_salv_nodes IMPLEMENTATION.
   METHOD add_node.
 
     DATA(lo_tree) = mo_tree.
-    DATA(lv_related) = COND i( WHEN condense( CONV string( related_node ) ) CO `0123456789` AND related_node IS NOT INITIAL
-                               THEN CONV i( related_node ) ).
+    " IF, not COND: abaplint's 7.02 downport runs the CONV of a COND result
+    " for every node - a key that is no number fails there
+    DATA(lv_related) = 0.
+    IF condense( CONV string( related_node ) ) CO `0123456789` AND related_node IS NOT INITIAL.
+      lv_related = CONV i( related_node ).
+    ENDIF.
     " a child below the related node, a sibling below its parent
     DATA(lv_parent) = lo_tree->parent_of_related( related      = lv_related
                                                   relationship = relationship ).

@@ -875,10 +875,13 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
         mv_body_line = ls_item-line.
       ELSEIF ls_item-line <> mv_body_line.
         mv_body_line = ls_item-line.
-        " SKIP n is n lines of the page
-        mv_page_lines = mv_page_lines + COND i( WHEN ls_item-kind = cs_kind-skip
-                                                THEN nmax( val1 = 1 val2 = CONV i( ls_item-text ) )
-                                                ELSE 1 ).
+        " SKIP n is n lines of the page - IF, not COND: abaplint's 7.02
+        " downport runs the CONV of a COND result for every line
+        IF ls_item-kind = cs_kind-skip.
+          mv_page_lines = mv_page_lines + nmax( val1 = 1 val2 = CONV i( ls_item-text ) ).
+        ELSE.
+          mv_page_lines = mv_page_lines + 1.
+        ENDIF.
         IF mv_line_count > 0 AND mv_page_lines > mv_line_count.
           mv_id = mv_id + 1.
           INSERT VALUE #( line = mv_line
@@ -1138,9 +1141,11 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
           " on ABAP Cloud, and the CURRENCY of a string template is not in
           " the transpiled runtime
           DATA(lv_cur_decimals) = currency_decimals( currency ).
-          DATA(lv_own_decimals) = COND i( WHEN lv_kind = cl_abap_typedescr=>typekind_packed
-                                          THEN CAST cl_abap_elemdescr( lo_descr )->decimals
-                                          ELSE 0 ).
+          " IF, not COND: abaplint's 7.02 downport runs the cast of a COND result for every kind
+          DATA(lv_own_decimals) = 0.
+          IF lv_kind = cl_abap_typedescr=>typekind_packed.
+            lv_own_decimals = CAST cl_abap_elemdescr( lo_descr )->decimals.
+          ENDIF.
           lv_number = val.
           lv_number = lv_number * ( CONV decfloat34( 10 ) ** ( lv_own_decimals - lv_cur_decimals ) ).
           CASE lv_cur_decimals.
@@ -1165,10 +1170,13 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
           IF round <> 0.
             lv_number = lv_number / ( CONV decfloat34( 10 ) ** round ).
           ENDIF.
-          DATA(lv_decimals) = COND i( WHEN decimals >= 0 THEN decimals
-                                      WHEN lv_kind = cl_abap_typedescr=>typekind_packed
-                                      THEN CAST cl_abap_elemdescr( lo_descr )->decimals
-                                      ELSE 0 ).
+          " IF, not COND: abaplint's 7.02 downport runs the cast of a COND result for every kind
+          DATA(lv_decimals) = 0.
+          IF decimals >= 0.
+            lv_decimals = decimals.
+          ELSEIF lv_kind = cl_abap_typedescr=>typekind_packed.
+            lv_decimals = CAST cl_abap_elemdescr( lo_descr )->decimals.
+          ENDIF.
           " a whole number rounded first - the same on a system, and the
           " transpiled runtime does not round for DECIMALS = 0
           IF lv_decimals = 0.

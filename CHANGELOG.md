@@ -68,6 +68,18 @@ release.
 
 **Fixes**
 
+- The branch `702`: abaplint's 7.02 downport evaluated a cast or conversion
+  inside a `COND` result before the `IF` - also when that branch was not
+  taken. In the downported runtime every SAP GUI control event failed (the
+  class of an instance handler was looked up by its empty name), every
+  `WRITE` of a text that is no number raised `CX_SY_CONVERSION_NO_NUMBER`,
+  and the decimals of a list value, the field length of the text editor, a
+  related node of the SALV tree and the count of an ALV total could fail
+  the same way. The seven places are `IF` / `CASE` in the source now; the
+  unit tests pass on the downported code as well.
+- CI green again with abaplint 2.120.125, which checks friendship and
+  `VALUE` rows more strictly: the test classes reach the protected members
+  of the report through a class that is their friend, and give typed rows.
 - Selection variants, ALV layouts, the default layout and the SU3 / SPRO
   parameters are saved and deleted for good: abap2UI5 rolls back what an
   app leaves open after `main( )`, and the two stores never committed. The
