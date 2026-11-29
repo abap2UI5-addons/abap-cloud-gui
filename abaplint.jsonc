@@ -26,11 +26,12 @@
     {
       // ui-kit: the utilities abap-cloud-gui shares with the other addons
       // (z2ui5_cl_gui_util_context, _xlsx, z2ui5_cx_gui_util_error) - its
-      // src/util only. The work branch until the prefix gui is on standard
+      // src/util - and the popups the report runtime opens (UI_KIT_POPUPS of
+      // scripts/ui-kit.mjs), only these of src/pop. The work branch until the prefix gui is on standard
       "url": "https://github.com/abap2UI5-addons/ui-kit",
       "branch": "claude/awesome-hamilton-ckf1u9",
       "folder": "/ui-kit",
-      "files": "/src/util/**/*.*"
+      "files": "/src/{util/**/*.*,pop/z2ui5_{if_gui_pop_result,cl_gui_pop_confirm,cl_gui_pop_decide,cl_gui_pop_inform,cl_gui_pop_values,cl_gui_pop_show_tr,cl_gui_pop_file_ul}.*}"
     }
   ],
   "syntax": {

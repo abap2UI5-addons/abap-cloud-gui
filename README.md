@@ -57,9 +57,10 @@ What it is not:
   [Compatibility](#compatibility))
 - [abap2UI5](https://github.com/abap2UI5/abap2UI5)
 - [abap2UI5-addons/ui-kit](https://github.com/abap2UI5-addons/ui-kit) - its
-  utilities (the Excel workbooks, ZIP, XML, conversions); the popups (value
-  help, ranges, confirmation, values, transport request) are classes of this
-  addon
+  utilities (the Excel workbooks, ZIP, XML, conversions) and its popups to
+  decide, confirm, inform and enter values; the value help, the multiple
+  selection, the file upload and the transport request are still classes
+  of this addon
 
 **Renumbered tables (2026-11).** The tables follow the numbering all addons share now: `Z2UI5_CGUI_LAY` is `Z2UI5_T_18`, `Z2UI5_CGUI_VAR` is `Z2UI5_T_19`. The pull creates the new tables empty, and the data stays in the old ones. Copy it once per client before you delete an old table - for each pair, in a scratch report:
 

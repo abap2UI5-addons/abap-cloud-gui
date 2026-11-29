@@ -1,6 +1,6 @@
 // The files the abap2UI5 playground needs beside a converted class to run it:
-// the report runtime of src/01, the utilities of ui-kit it calls (src/util,
-// scripts/ui-kit.mjs), the demo tables SCARR, SPFLI and SFLIGHT and
+// the report runtime of src/01, the utilities and popups of ui-kit it calls (src/util,
+// the popups of src/pop in UI_KIT_POPUPS - scripts/ui-kit.mjs), the demo tables SCARR, SPFLI and SFLIGHT and
 // the structure SNODETEXT (tools/report2ui5/test/ddic; their rows come from the page, see
 // site/playground.mjs). scripts/build-site.mjs writes them to runtime.json.
 //
@@ -12,7 +12,7 @@
 // playground could not take fails here, by name, rather than on the page.
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { uiKitUtil } from "./ui-kit.mjs";
+import { uiKitPopups, uiKitUtil } from "./ui-kit.mjs";
 
 const read = (file) => readFileSync(file, "utf8").replace(/^﻿/, "");
 // SNODETEXT is a structure: the node of a tree list (zr2c_46_treelist)
@@ -70,6 +70,11 @@ export function runtimeFiles(root) {
     const f = file.split(/[\\/]/).pop();
     if (!/^[a-z0-9_]+\.(clas|intf)\.abap$/.test(f) && !/^[a-z0-9_]+\.clas\.locals_(imp|def)\.abap$/.test(f) && !/^[a-z0-9_]+\.tabl\.xml$/.test(f)) continue;
     sources.push({ name: f, source: read(file) });
+  }
+  // the popups of ui-kit the report runtime opens, as they are
+  for (const file of uiKitPopups()) {
+    const f = file.split(/[\\/]/).pop();
+    if (/\.(clas|intf)\.abap$/.test(f)) sources.push({ name: f, source: read(file) });
   }
   const demo = DEMO_TABLES.map((t) => ({ name: `${t}.tabl.xml`, source: read(join(root, "tools", "report2ui5", "test", "ddic", `${t}.tabl.xml`)) }));
   return [...sources, ...files, ...demo];

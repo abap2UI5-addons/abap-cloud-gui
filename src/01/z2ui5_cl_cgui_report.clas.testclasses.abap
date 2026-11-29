@@ -1281,7 +1281,7 @@ CLASS ltcl_test IMPLEMENTATION.
     " F4 opens the upload - the dialog answers cancel the first time
     event( name = z2ui5_cl_cgui_selscreen=>cs_event-value_request
            args = VALUE #( ( `P_TEXT` ) ) ).
-    DATA(lo_file) = CAST z2ui5_cl_cgui_file( mo_client->mo_called ).
+    DATA(lo_file) = CAST z2ui5_cl_gui_pop_file_ul( mo_client->mo_called ).
     cl_abap_unit_assert=>assert_initial( mo_report->p_text ).
 
     " the user picks a file in the browser and confirms
@@ -1294,9 +1294,9 @@ CLASS ltcl_test IMPLEMENTATION.
     lo_file->mv_value = `data:text/plain;base64,` && z2ui5_cl_cgui_context=>conv_encode_x_base64(
         z2ui5_cl_cgui_context=>conv_get_xstring_by_string( |LH\tLufthansa\r\nAA\tAmerican\r\n| ) ).
     lo_file->mv_path = `C:\fakepath\airlines.txt`.
-    mo_client->mv_event = `CGUI_FILE_UPLOAD`.
+    mo_client->mv_event = `UPLOAD`.
     lo_file->z2ui5_if_app~main( mo_client ).
-    mo_client->mv_event = `CGUI_FILE_OK`.
+    mo_client->mv_event = `BUTTON_CONFIRM`.
     lo_file->z2ui5_if_app~main( mo_client ).
     cl_abap_unit_assert=>assert_true( mo_client->mv_left ).
 
@@ -1332,7 +1332,7 @@ CLASS ltcl_test IMPLEMENTATION.
       CATCH z2ui5_cx_cgui_stop ##NO_HANDLER.
     ENDTRY.
     cl_abap_unit_assert=>assert_initial( lt_air ).
-    lo_file = CAST z2ui5_cl_cgui_file( mo_client->mo_called ).
+    lo_file = CAST z2ui5_cl_gui_pop_file_ul( mo_client->mo_called ).
     mo_client->mo_app = lo_file.
     mo_client->mv_init = abap_true.
     lo_file->z2ui5_if_app~main( mo_client ).
@@ -1818,9 +1818,9 @@ CLASS ltcl_test IMPLEMENTATION.
       DATA(lo_popup) = z2ui5_cl_cgui_popup=>get_values( VALUE #( ( name = `NAME` value = lv_name ) ) ).
       DATA(lo_client) = NEW ltcl_client( ).
       lo_client->mo_app = lo_popup.
-      lo_client->mv_event = `CGUI_POP_OK`.
+      lo_client->mv_event = `BUTTON_CONFIRM`.
       lo_popup->z2ui5_if_app~main( lo_client ).
-      cl_abap_unit_assert=>assert_true( lo_popup->result( )-confirmed ).
+      cl_abap_unit_assert=>assert_true( lo_popup->result( )-check_confirmed ).
       mo_cut->variant_save( lo_popup ).
       cl_abap_unit_assert=>assert_initial( lo_store->mt_variant ).
       cl_abap_unit_assert=>assert_equals( act = mo_cut->mt_cgui_msg[ lines( mo_cut->mt_cgui_msg ) ]-type
@@ -1994,12 +1994,12 @@ CLASS ltcl_test IMPLEMENTATION.
 
     init( ).
     mo_cut->_popup( )->transport( `TR` ).
-    DATA(lo_popup) = CAST z2ui5_cl_cgui_transport( mo_client->mo_called ).
+    DATA(lo_popup) = CAST z2ui5_cl_gui_pop_show_tr( mo_client->mo_called ).
     " the transpiled runtime has no E070 - the list is empty
     lo_popup->z2ui5_if_app~main( mo_client ).
 
     " No Transport - the popup leaves with TR, at_user_command( ) runs
-    mo_client->mv_event = z2ui5_cl_cgui_transport=>cs_event-local.
+    mo_client->mv_event = `LOCL`.
     lo_popup->z2ui5_if_app~main( mo_client ).
     mo_client->mo_prev = lo_popup.
     mo_client->mv_event = `TR`.
@@ -2106,13 +2106,13 @@ CLASS ltcl_test IMPLEMENTATION.
     mo_cut->popup_to_decide_list( question = `Which objects?`
                                   list     = lt_list
                                   then     = `ON_SURE` ).
-    DATA(lo_popup) = CAST z2ui5_cl_cgui_popup( mo_client->mo_called ).
+    DATA(lo_popup) = CAST z2ui5_cl_gui_pop_decide( mo_client->mo_called ).
     " the popup's first roundtrip draws it
     mo_client->mv_init = abap_true.
     lo_popup->z2ui5_if_app~main( mo_client ).
     mo_client->mv_init = abap_false.
     cl_abap_unit_assert=>assert_true( xsdbool( mo_client->mv_popup CS `Source code` ) ).
-    mo_client->mv_event = `CGUI_POP_OPTION_2`.
+    mo_client->mv_event = `OPTION_2`.
     lo_popup->z2ui5_if_app~main( mo_client ).
     mo_client->mo_prev = lo_popup.
     mo_client->mv_event = z2ui5_cl_cgui_report=>cs_ucomm-popup_answer.
@@ -2131,13 +2131,13 @@ CLASS ltcl_test IMPLEMENTATION.
     mo_cut->popup_to_decide_list( question = `Which objects?`
                                   list     = lt_list
                                   then     = `ON_SURE` ).
-    lo_popup = CAST z2ui5_cl_cgui_popup( mo_client->mo_called ).
+    lo_popup = CAST z2ui5_cl_gui_pop_decide( mo_client->mo_called ).
     mo_client->mv_init = abap_true.
     lo_popup->z2ui5_if_app~main( mo_client ).
     mo_client->mv_init = abap_false.
     cl_abap_unit_assert=>assert_false( xsdbool( mo_client->mv_popup CS `Hidden` ) ).
     cl_abap_unit_assert=>assert_false( xsdbool( mo_client->mv_popup CS `Locked` ) ).
-    mo_client->mv_event = `CGUI_POP_OPTION_2`.
+    mo_client->mv_event = `OPTION_2`.
     lo_popup->z2ui5_if_app~main( mo_client ).
     mo_client->mo_prev = lo_popup.
     mo_client->mv_event = z2ui5_cl_cgui_report=>cs_ucomm-popup_answer.
@@ -2155,10 +2155,10 @@ CLASS ltcl_test IMPLEMENTATION.
     " then: on both answers on_sure( answer ) runs, not at_user_command( )
     mo_cut->_popup( )->confirm( question = `Sure?`
                                 then     = `on_sure` ).
-    DATA(lo_popup) = CAST z2ui5_cl_cgui_popup( mo_client->mo_called ).
+    DATA(lo_popup) = CAST z2ui5_cl_gui_pop_confirm( mo_client->mo_called ).
     lo_popup->z2ui5_if_app~main( mo_client ).
-    " the Cancel button of the popup (its events are private)
-    mo_client->mv_event = `CGUI_POP_CANCEL`.
+    " the Cancel button of the popup
+    mo_client->mv_event = `BUTTON_CANCEL`.
     lo_popup->z2ui5_if_app~main( mo_client ).
     mo_client->mo_prev = lo_popup.
     mo_client->mv_event = z2ui5_cl_cgui_report=>cs_ucomm-popup_answer.
@@ -2173,10 +2173,10 @@ CLASS ltcl_test IMPLEMENTATION.
     mo_cut->popup_to_decide( question = `Which one?`
                              options  = VALUE #( ( `First` ) ( `Second` ) )
                              then     = `ON_SURE` ).
-    lo_popup = CAST z2ui5_cl_cgui_popup( mo_client->mo_called ).
-    mo_client->mv_event = `CGUI_POP_OPTION_2`.
-    lo_popup->z2ui5_if_app~main( mo_client ).
-    mo_client->mo_prev = lo_popup.
+    DATA(lo_decide) = CAST z2ui5_cl_gui_pop_decide( mo_client->mo_called ).
+    mo_client->mv_event = `OPTION_2`.
+    lo_decide->z2ui5_if_app~main( mo_client ).
+    mo_client->mo_prev = lo_decide.
     mo_client->mv_event = z2ui5_cl_cgui_report=>cs_ucomm-popup_answer.
     mo_client->mv_navigated = abap_true.
     mo_cut->z2ui5_if_app~main( mo_client ).
@@ -2274,14 +2274,14 @@ CLASS ltcl_test IMPLEMENTATION.
     mo_cut->set_parameter_id( id    = `ZCGUI_DEL`
                               value = `X1` ).
     mo_cut->okcode_execute( `/nSU3` ).
-    DATA(lo_popup) = CAST z2ui5_cl_cgui_popup( mo_client->mo_called ).
+    DATA(lo_popup) = CAST z2ui5_cl_gui_pop_values( mo_client->mo_called ).
     cl_abap_unit_assert=>assert_true( xsdbool( line_exists( lo_popup->mt_field[ name = `ZCGUI_SRV` value = `UA` ] ) ) ).
     lo_popup->mt_field[ name = `ZCGUI_SRV` ]-value = `LH`.
     lo_popup->mt_field[ name = `ZCGUI_DEL` ]-value = ``.
     lo_popup->mt_field[ name = `%NEW_ID` ]-value = `zcgui_add`.
     lo_popup->mt_field[ name = `%NEW_VALUE` ]-value = `0017`.
     " OK of the popup - its event
-    mo_client->mv_event = `CGUI_POP_OK`.
+    mo_client->mv_event = `BUTTON_CONFIRM`.
     lo_popup->z2ui5_if_app~main( mo_client ).
     CLEAR: mo_client->mo_called, mo_client->mv_event.
     mo_client->mo_prev = lo_popup.
@@ -2417,10 +2417,10 @@ CLASS ltcl_test IMPLEMENTATION.
     " with it: the customizing parameters in a popup, one added
     mo_report->mv_customizing = abap_true.
     mo_cut->okcode_execute( `SPRO` ).
-    DATA(lo_popup) = CAST z2ui5_cl_cgui_popup( mo_client->mo_called ).
+    DATA(lo_popup) = CAST z2ui5_cl_gui_pop_values( mo_client->mo_called ).
     lo_popup->mt_field[ name = `%NEW_ID` ]-value = `zcgui_lvl`.
     lo_popup->mt_field[ name = `%NEW_VALUE` ]-value = `CUST`.
-    mo_client->mv_event = `CGUI_POP_OK`.
+    mo_client->mv_event = `BUTTON_CONFIRM`.
     lo_popup->z2ui5_if_app~main( mo_client ).
     CLEAR: mo_client->mo_called, mo_client->mv_event.
     mo_client->mo_prev = lo_popup.
@@ -2754,7 +2754,7 @@ CLASS ltcl_test IMPLEMENTATION.
     mo_cut->popup_get_values_sval( sval  = lt_sval
                                    ucomm = `VALUES`
                                    title = `Flight` ).
-    DATA(lo_popup) = CAST z2ui5_cl_cgui_popup( mo_client->mo_called ).
+    DATA(lo_popup) = CAST z2ui5_cl_gui_pop_values( mo_client->mo_called ).
     cl_abap_unit_assert=>assert_equals( act = lo_popup->mt_field[ 1 ]-name
                                         exp = `CARRID` ).
     cl_abap_unit_assert=>assert_equals( act = lo_popup->mt_field[ 1 ]-text
@@ -2784,18 +2784,18 @@ CLASS ltcl_test IMPLEMENTATION.
 
   METHOD popups_of_the_project.
 
-    " every popup of the runtime is a class of the project
+    " the popups of the runtime are ui-kit's
     init( ).
     mo_cut->popup_to_confirm( question = `Sure?`
                               ucomm    = `DO_IT` ).
     TRY.
-        cl_abap_unit_assert=>assert_bound( CAST z2ui5_cl_cgui_popup( mo_client->mo_called ) ).
+        cl_abap_unit_assert=>assert_bound( CAST z2ui5_if_gui_pop_result( mo_client->mo_called ) ).
       CATCH cx_sy_move_cast_error.
-        cl_abap_unit_assert=>fail( `not a z2ui5_cl_cgui_popup` ).
+        cl_abap_unit_assert=>fail( `not a popup of ui-kit` ).
     ENDTRY.
 
     " OK leaves with the user command
-    mo_client->mv_event = `CGUI_POP_OK`.
+    mo_client->mv_event = `BUTTON_CONFIRM`.
     mo_client->mo_called->main( mo_client ).
     cl_abap_unit_assert=>assert_true( mo_client->mv_left ).
     CLEAR mo_client->mv_event.
@@ -2808,7 +2808,7 @@ CLASS ltcl_test IMPLEMENTATION.
     " the popup binds its own attributes
     mo_client->mo_app = lo_values.
     mo_client->mv_left = abap_false.
-    mo_client->mv_event = `CGUI_POP_OK`.
+    mo_client->mv_event = `BUTTON_CONFIRM`.
     lo_values->z2ui5_if_app~main( mo_client ).
     cl_abap_unit_assert=>assert_false( mo_client->mv_left ).
     lo_values->mt_field[ 1 ]-keys = VALUE #( ( `LH` ) ).
@@ -2899,9 +2899,9 @@ CLASS ltcl_test IMPLEMENTATION.
                                options  = VALUE #( ( `First` ) ( `Second` ) )
                                ucomm    = `PICK` ).
     TRY.
-        cl_abap_unit_assert=>assert_bound( CAST z2ui5_cl_cgui_popup( mo_client->mo_called ) ).
+        cl_abap_unit_assert=>assert_bound( CAST z2ui5_if_gui_pop_result( mo_client->mo_called ) ).
       CATCH cx_sy_move_cast_error.
-        cl_abap_unit_assert=>fail( `not a z2ui5_cl_cgui_popup` ).
+        cl_abap_unit_assert=>fail( `not a popup of ui-kit` ).
     ENDTRY.
     CLEAR mo_client->mo_called.
     mo_cut->_popup( )->confirm( question = `Sure?`

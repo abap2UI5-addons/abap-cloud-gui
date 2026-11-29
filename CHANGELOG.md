@@ -6,6 +6,28 @@ release.
 
 ## Unreleased
 
+**Popups: decide, confirm and get values are ui-kit's**
+
+- `POPUP_TO_DECIDE`, `POPUP_TO_DECIDE_LIST`, `POPUP_TO_CONFIRM` and
+  `POPUP_GET_VALUES` of a report (`popup_to_decide( )`,
+  `popup_to_confirm( )`, `popup_get_values( )`, `_popup( )`, the variant and
+  SU3 / SPRO dialogs) open ui-kit's popup apps `z2ui5_cl_gui_pop_decide`,
+  `_confirm` and `_values`; the F1 help of a field opens
+  `z2ui5_cl_gui_pop_inform` - Escape closes it now, the dialog stayed open.
+  The answers, the texts and the user commands are the same.
+- **Breaking:** `z2ui5_cl_cgui_popup` is no popup app any more. It keeps its
+  types and constants (`ty_t_field`, `ty_t_listbox` - now ui-kit's -,
+  `ty_s_spopli`, `cs_kind`, `cs_answer`) and creates the popups of ui-kit:
+  `decide( )`, `get_values( )` and `confirm( )` return
+  `z2ui5_cl_gui_pop_decide`, `_values` and `_confirm`, whose `result( )`
+  has `check_confirmed` instead of `confirmed` (`answer( )` gives the answer
+  of `popup_answer( )`, `field_keys( )` the keys of a multi listbox).
+  `result_keys( )` and the `mt_field` of the popup are ui-kit's.
+- ui-kit is a dependency for `src/pop` too: the abaplint configs read the
+  four popups and `z2ui5_if_gui_pop_result` of it, the transpiled builds and
+  the playground's `runtime.json` take them from `scripts/ui-kit.mjs`
+  (`UI_KIT_POPUPS`).
+
 **ALV: the Excel export writes typed cells (`z2ui5_cl_cgui_xlsx`)**
 
 - The Excel export of the ALV wrote every value that is no number as text,
