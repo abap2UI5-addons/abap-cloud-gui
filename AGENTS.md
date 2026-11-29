@@ -59,9 +59,7 @@ elements that are released on ABAP Cloud and exist on 7.02 (`MANDT`,
   playground's `runtime.json` - take ui-kit's `src/util` and the popups of
   `UI_KIT_POPUPS` from `scripts/ui-kit.mjs` (a checkout at the pin under
   `.deps/ui-kit`, or `UI_KIT_HOME`); a further popup of ui-kit goes into
-  that list and into the three globs together. The playground takes no
-  local class include, so it goes without ui-kit's ajson copy and
-  `json_parse( )` / `json_stringify( )` raise there.
+  that list and into the three globs together.
 Nothing else. The value help (`z2ui5_cl_cgui_select`), the multiple
 selection (`_range`), the file upload (`_file`) and the transport request
 (`_transport`) are still classes of this addon: ui-kit's `pop_select`,
