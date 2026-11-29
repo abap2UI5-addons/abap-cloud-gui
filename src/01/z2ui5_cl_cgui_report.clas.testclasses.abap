@@ -2795,7 +2795,7 @@ CLASS ltcl_test IMPLEMENTATION.
     mo_cut->popup_to_confirm( question = `Sure?`
                               ucomm    = `DO_IT` ).
     TRY.
-        cl_abap_unit_assert=>assert_bound( CAST z2ui5_if_gui_pop_result( mo_client->mo_called ) ).
+        cl_abap_unit_assert=>assert_bound( CAST z2ui5_cl_gui_pop_confirm( mo_client->mo_called ) ).
       CATCH cx_sy_move_cast_error.
         cl_abap_unit_assert=>fail( `not a popup of ui-kit` ).
     ENDTRY.
@@ -2905,7 +2905,7 @@ CLASS ltcl_test IMPLEMENTATION.
                                options  = VALUE #( ( `First` ) ( `Second` ) )
                                ucomm    = `PICK` ).
     TRY.
-        cl_abap_unit_assert=>assert_bound( CAST z2ui5_if_gui_pop_result( mo_client->mo_called ) ).
+        cl_abap_unit_assert=>assert_bound( CAST z2ui5_cl_gui_pop_decide( mo_client->mo_called ) ).
       CATCH cx_sy_move_cast_error.
         cl_abap_unit_assert=>fail( `not a popup of ui-kit` ).
     ENDTRY.

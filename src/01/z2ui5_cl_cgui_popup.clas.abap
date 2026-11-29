@@ -333,7 +333,7 @@ CLASS z2ui5_cl_cgui_popup IMPLEMENTATION.
       CATCH cx_sy_move_cast_error.
         RETURN.
     ENDTRY.
-    result = VALUE #( confirmed = CAST z2ui5_if_gui_pop_result( lo_popup )->check_confirmed( )
+    result = VALUE #( confirmed = lo_popup->check_confirmed( )
                       local     = lo_popup->ms_transport-locl
                       transport = condense( CONV string( lo_popup->ms_transport-transport ) )
                       task      = condense( CONV string( lo_popup->ms_transport-task ) ) ).
@@ -342,22 +342,40 @@ CLASS z2ui5_cl_cgui_popup IMPLEMENTATION.
 
   METHOD answer.
 
-    DATA lo_result TYPE REF TO z2ui5_if_gui_pop_result.
+    DATA lo_decide  TYPE REF TO z2ui5_cl_gui_pop_decide.
+    DATA lo_confirm TYPE REF TO z2ui5_cl_gui_pop_confirm.
+    DATA lo_values  TYPE REF TO z2ui5_cl_gui_pop_values.
 
+    " decide( ) answers the number of its button, confirm( ) and
+    " get_values( ) OK or Cancel
     result = cs_answer-cancel.
-    TRY.
-        lo_result ?= popup.
-      CATCH cx_sy_move_cast_error.
-        RETURN.
-    ENDTRY.
-    IF lo_result->check_confirmed( ) = abap_false.
+    IF popup IS NOT BOUND.
       RETURN.
     ENDIF.
-    " decide( ) answers the number of its button, the others none
-    result = lo_result->value_string( ).
-    IF result IS INITIAL OR result CN `0123456789`.
-      result = cs_answer-ok.
-    ENDIF.
+    TRY.
+        lo_decide ?= popup.
+        result = lo_decide->result( ).
+        RETURN.
+      CATCH cx_sy_move_cast_error ##NO_HANDLER.
+        " another popup
+    ENDTRY.
+    TRY.
+        lo_confirm ?= popup.
+        IF lo_confirm->check_confirmed( ) = abap_true.
+          result = cs_answer-ok.
+        ENDIF.
+        RETURN.
+      CATCH cx_sy_move_cast_error ##NO_HANDLER.
+        " another popup
+    ENDTRY.
+    TRY.
+        lo_values ?= popup.
+        IF lo_values->check_confirmed( ) = abap_true.
+          result = cs_answer-ok.
+        ENDIF.
+      CATCH cx_sy_move_cast_error ##NO_HANDLER.
+        " no popup of this class
+    ENDTRY.
 
   ENDMETHOD.
 

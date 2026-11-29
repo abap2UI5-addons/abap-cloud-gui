@@ -58,7 +58,7 @@ export function uiKitUtil() {
 
 /**
  * The objects of ui-kit beside src/util the report runtime uses - the popups
- * z2ui5_cl_cgui_popup creates with their result interface, the stores of the
+ * z2ui5_cl_cgui_popup creates, the stores of the
  * selection variants and of the ALV layouts with their tables. Only these of
  * src/pop, src/var and src/layo go
  * into the transpiled builds and the playground: the others call what the
@@ -66,7 +66,6 @@ export function uiKitUtil() {
  * glob of ui-kit.
  */
 export const UI_KIT_OBJECTS = [
-  "pop/z2ui5_if_gui_pop_result.intf",
   "pop/z2ui5_cl_gui_pop_confirm.clas",
   "pop/z2ui5_cl_gui_pop_decide.clas",
   "pop/z2ui5_cl_gui_pop_inform.clas",

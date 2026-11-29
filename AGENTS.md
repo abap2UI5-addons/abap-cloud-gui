@@ -43,8 +43,7 @@ and downportable to 7.02. Report and class generation runs in Node only
   `z2ui5_cl_gui_util_context` (ZIP, the XML reader, type kinds, time
   zones, conversion exits, the UI5 binding helpers, ...), `z2ui5_cl_gui_util_xlsx`
   (the Excel workbooks of the ALV export) and `z2ui5_cx_gui_util_error`;
-  the popups of its `src/pop` with their result interface
-  `z2ui5_if_gui_pop_result` - `z2ui5_cl_gui_pop_decide`, `_confirm`,
+  the popups of its `src/pop` - `z2ui5_cl_gui_pop_decide`, `_confirm`,
   `_values`, `_inform` (the F1 help), `_select` (the value help, the variant
   catalog), `_range` (the multiple selection), `_file_ul` (the upload) and
   `_show_tr` (the transport request), every one created by
