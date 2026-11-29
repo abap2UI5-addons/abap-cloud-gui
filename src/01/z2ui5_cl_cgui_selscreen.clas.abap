@@ -1283,7 +1283,7 @@ CLASS z2ui5_cl_cgui_selscreen IMPLEMENTATION.
       RETURN.
     ENDIF.
 
-    CASE z2ui5_cl_cgui_context=>rtti_get_type_kind( val ).
+    CASE z2ui5_cl_gui_util_context=>rtti_get_type_kind( val ).
       WHEN cl_abap_typedescr=>typekind_date.
         result = cs_control-date.
       WHEN cl_abap_typedescr=>typekind_time.

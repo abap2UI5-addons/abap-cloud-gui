@@ -1103,7 +1103,7 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
     " decfloats) - spelled out here as xsdbool( a OR b OR ... ) it came out
     " of the 7.02 downport as one line of 371 characters, which a 7.02
     " system cuts on import
-    DATA(lv_numeric) = z2ui5_cl_cgui_context=>rtti_check_typekind_number( lv_kind ).
+    DATA(lv_numeric) = z2ui5_cl_gui_util_context=>rtti_check_typekind_number( lv_kind ).
 
     IF no_zero = abap_true AND val IS INITIAL.
       RETURN.

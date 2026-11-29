@@ -4422,7 +4422,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
         IF <opt> = `BT`.
           ls_so-high = |{ <high> }|.
         ENDIF.
-        IF z2ui5_cl_cgui_context=>rtti_get_type_kind( <low> ) = cl_abap_typedescr=>typekind_date AND <low> IS INITIAL.
+        IF z2ui5_cl_gui_util_context=>rtti_get_type_kind( <low> ) = cl_abap_typedescr=>typekind_date AND <low> IS INITIAL.
           CLEAR ls_so-low.
         ENDIF.
       ENDIF.
@@ -5877,7 +5877,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     IF sy-subrc <> 0.
       RETURN.
     ENDIF.
-    CASE z2ui5_cl_cgui_context=>rtti_get_type_kind( <low> ).
+    CASE z2ui5_cl_gui_util_context=>rtti_get_type_kind( <low> ).
       WHEN cl_abap_typedescr=>typekind_date.
         result-control = z2ui5_cl_cgui_range=>cs_control-date.
       WHEN cl_abap_typedescr=>typekind_time.

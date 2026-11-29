@@ -24,6 +24,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, 
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { pathToFileURL, fileURLToPath } from "node:url";
 import { parseJsonc, REPO } from "../../lib/gate.mjs";
+import { uiKitUtil } from "../../../../scripts/ui-kit.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -122,7 +123,7 @@ export async function runtimeSources({ onLine = () => {} } = {}) {
 /**
  * Transpile `files` (generated classes, { name: text }) together with the
  * packages `sources` (default src/01 - every class, interface, table and
- * data element) and the DDIC stubs into a directory inside the
+ * data element), src/util of ui-kit (scripts/ui-kit.mjs) and the DDIC stubs into a directory inside the
  * runtime's install (the modules resolve the package through its
  * node_modules). `withTests` takes the test includes along and keeps the
  * transpiler's unit-test runner (index.mjs) beside init.mjs - what
@@ -150,7 +151,9 @@ export async function buildBackend({ files = {}, ddic, seed = [], sources = ["sr
   mkdirSync(input);
   mkdirSync(staging);
   mkdirSync(apps);
-  for (const source of sources) copyObjects(join(REPO, source), input, withTests);
+  for (const source of sources) copyObjects(resolve(REPO, source), input, withTests);
+  // the utilities of ui-kit the classes of src/01 call - never their tests
+  copyObjects(uiKitUtil(), input, false);
   for (const [name, text] of Object.entries(files)) writeFileSync(join(input, name), text);
   if (ddic) copyObjects(ddic, input);
 

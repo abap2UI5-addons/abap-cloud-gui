@@ -13,7 +13,7 @@ list, ALV grid, messages. Language of code, comments, commits and docs:
 
 | Path | Content |
 |---|---|
-| `src/01` | the framework: `z2ui5_cl_cgui_report` (report runtime), `_selscreen`, `_list`, `_alv`, `_tree`, `_layout` (the layout dialog of the ALV), `_popup`, `_range`, `_select`, `_variant` (selection variants), `_context` (RTTI and conversion helpers), `_xlsx` (Excel workbooks written and read - a renamed copy of abap-util's `zabaputil_cl_util_xlsx`, see the rules below), `z2ui5_cx_cgui_error`; the two stores: `z2ui5_if_cgui_variants` with `z2ui5_cl_cgui_variant_db` (table `Z2UI5_T_19`, data elements `Z2UI5_CGUI_VAR_*`) and `z2ui5_if_cgui_layouts` with `z2ui5_cl_cgui_layout_db` (table `Z2UI5_T_18`) |
+| `src/01` | the framework: `z2ui5_cl_cgui_report` (report runtime), `_selscreen`, `_list`, `_alv`, `_tree`, `_layout` (the layout dialog of the ALV), `_popup`, `_range`, `_select`, `_variant` (selection variants), `_context` (its own RTTI and conversion helpers - the shared ones are ui-kit's, see the rules below), `z2ui5_cx_cgui_error`; the two stores: `z2ui5_if_cgui_variants` with `z2ui5_cl_cgui_variant_db` (table `Z2UI5_T_19`, data elements `Z2UI5_CGUI_VAR_*`) and `z2ui5_if_cgui_layouts` with `z2ui5_cl_cgui_layout_db` (table `Z2UI5_T_18`) |
 | `src/02` | samples `z2ui5_cl_cgui_sample_01` … `_11` |
 | `src/03` | the test set: the corpus reports of report2UI5 as converted (`z2ui5_cl_cgui_r2c_NN`), generated - never edit by hand, `UPDATE_SNAPSHOTS=1 npm run test:report2ui5` writes it. Only the reports of `CLOUD_READY` in `tools/report2ui5/test/corpus.mjs` - those that read no table and call no API ABAP Cloud lacks, so the package activates there too; the gate test's scratch copy leaves it out and lints the conversion of now under `src/r2c` |
 | `tools/report2ui5` | `report2UI5`, a Node CLI (no ABAP object) that converts a classic report into a report class of this addon - THE generator of this repository, see below |
@@ -40,8 +40,20 @@ elements that are released on ABAP Cloud and exist on 7.02 (`MANDT`,
 - abap2UI5 — only its public API: `z2ui5_if_app`, `z2ui5_if_client`,
   `z2ui5_cl_ui5_view_builder`. Never the frozen `z2ui5_cl_xml_view` or
   anything under its `src/99`, never core internals such as
-  `z2ui5_cl_ui5_util_context` (copy a helper into `z2ui5_cl_cgui_context`
-  instead).
+  `z2ui5_cl_ui5_util_context` (take a helper from ui-kit's util context, or
+  write it into `z2ui5_cl_cgui_context`).
+- [ui-kit](https://github.com/abap2UI5-addons/ui-kit) — its `src/util` only:
+  `z2ui5_cl_gui_util_context` (ZIP, the XML reader, type kinds, time
+  zones, conversion exits, the UI5 binding helpers, ...), `z2ui5_cl_gui_util_xlsx`
+  (the Excel workbooks of the ALV export) and `z2ui5_cx_gui_util_error`.
+  Pinned by commit in `.github/deps.json`; the abaplint configs read the same
+  branch (for now ui-kit's work branch, until its prefix `gui` is on
+  `standard`). The transpiled builds - `npm run unit`, the runtime tests of
+  report2UI5, the playground's `runtime.json` - take ui-kit's `src/util` from
+  `scripts/ui-kit.mjs` (a checkout at the pin under `.deps/ui-kit`, or
+  `UI_KIT_HOME`); the playground takes no local class include, so it goes
+  without ui-kit's ajson copy and `json_parse( )` / `json_stringify( )` raise
+  there.
 Nothing else. The popups (value help, ranges, confirmation, decisions,
 values, files, the transport request) are classes of this addon
 (`z2ui5_cl_cgui_popup`, `_select`, `_range`, `_file`, `_transport`), in its
@@ -226,28 +238,17 @@ toolbar and the grid are not frozen.
   screen calls `view_display( )` — unless a popup app was called in the same
   roundtrip (`mv_cgui_nav`).
 
-- **`z2ui5_cl_cgui_xlsx` is a copy - change it in abap-util.** The class
-  and its test include are abap-util's `zabaputil_cl_util_xlsx` with three
-  names replaced (`zabaputil_cl_util_xlsx`, `zabaputil_cl_util_context`,
-  `zabaputil_cx_util_error`), nothing else. A fix goes to abap-util first
-  and is copied from there, so the two do not drift; this repository's
-  stricter lint is the reason abap-util's class is written the way it is.
-  The class names no SAP class: ZIP, the XML reader (sXML, node by node),
-  the type kinds and the conversions it needs are methods of
-  `z2ui5_cl_cgui_context`, copied from abap-util's context class. Its reading
-  tests are slow in the transpiled runtime (the runtime's XML parser searches
-  the document from the start for every node) - keep their workbooks small.
-  `.github/abap-util.json` names the copy and the abap-util commit it was
-  taken from; abap-util's `sync-check` (`node ../abap-util/.github/scripts/sync-check.mjs
-  --consumer .`) has to report 0 findings for it. The context class is not
-  in the manifest: it is this repository's own class (32 methods abap-util
-  does not have, 13 written its own way), into which the methods the XLSX
-  class calls are copied. Where its own form differs from abap-util's, the
-  XLSX class takes both: it reads a fixed value's text by position (the third
-  component - `descr` in abap-util, `text` here), and
-  `rtti_get_t_ddic_fixed_values( rollname )` here answers through this
-  class's `rtti_get_fixed_values( )`. Bring the context under the manifest
-  only together with a sync of those 45 differences into abap-util.
+- **The utilities shared with abap-util are ui-kit's.** The Excel
+  workbooks (`z2ui5_cl_gui_util_xlsx`) and the helpers
+  `z2ui5_cl_cgui_context` had copied from abap-util's context class (ZIP,
+  the XML reader, type kinds, time zones, conversion exits, the UI5 binding
+  helpers - every method that was the same as the master) are called from
+  ui-kit's `z2ui5_cl_gui_util_context`; a fix goes to abap-util and from
+  there into ui-kit, never into a copy here. `z2ui5_cl_cgui_context` keeps
+  only what is this repository's own: the methods abap-util does not have,
+  and the few it writes its own way (`conv_get_xstring_by_string( )`,
+  `c_escape_xml( )`, the base64 and URL conversions, `conv_alpha_in( )`, ...).
+  Before adding a helper here, look in ui-kit's util context.
 
 ## report2UI5
 

@@ -55,9 +55,11 @@ What it is not:
   higher; NetWeaver 7.02 - 7.40 with the branch `702`, downported automatically
   from `main` on every push, or a downported release copy (see
   [Compatibility](#compatibility))
-- [abap2UI5](https://github.com/abap2UI5/abap2UI5) - nothing else: the popups
-  (value help, ranges, confirmation, values, transport request) are classes
-  of this addon
+- [abap2UI5](https://github.com/abap2UI5/abap2UI5)
+- [abap2UI5-addons/ui-kit](https://github.com/abap2UI5-addons/ui-kit) - its
+  utilities (the Excel workbooks, ZIP, XML, conversions); the popups (value
+  help, ranges, confirmation, values, transport request) are classes of this
+  addon
 
 **Renumbered tables (2026-11).** The tables follow the numbering all addons share now: `Z2UI5_CGUI_LAY` is `Z2UI5_T_18`, `Z2UI5_CGUI_VAR` is `Z2UI5_T_19`. The pull creates the new tables empty, and the data stays in the old ones. Copy it once per client before you delete an old table - for each pair, in a scratch report:
 
@@ -74,7 +76,8 @@ COMMIT WORK.
 **Steps** - with [abapGit](https://abapgit.org), in this order:
 
 1. [abap2UI5](https://github.com/abap2UI5/abap2UI5)
-2. this repository - classes, two interfaces and the two tables
+2. [abap2UI5-addons/ui-kit](https://github.com/abap2UI5-addons/ui-kit)
+3. this repository - classes, two interfaces and the two tables
    `Z2UI5_T_19` / `Z2UI5_T_18`; nothing else to set up. A release
    (a tag `vX.Y.Z`, [CHANGELOG.md](CHANGELOG.md)) is what to pin: pull the
    tag, or import the zip of its
@@ -504,7 +507,7 @@ attributes, which the page's content security policy lets in.
 `set_chart( abap_false )` takes the button off the toolbar.
 
 **Export** writes the ALV as CSV or as an Excel file (Office Open XML, written
-by `z2ui5_cl_cgui_xlsx` - no `CL_SALV_TABLE`, no abap2xlsx): a number is a
+by ui-kit's `z2ui5_cl_gui_util_xlsx` - no `CL_SALV_TABLE`, no abap2xlsx): a number is a
 number cell, a date a date, a time a time, a flag a boolean. A report can use
 the class for its own workbooks, to write and to read them. **Print** hands the output to the
 browser as a PDF - ABAP Cloud has no spool. The PDF is written in ABAP

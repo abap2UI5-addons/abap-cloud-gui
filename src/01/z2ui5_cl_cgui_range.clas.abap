@@ -468,7 +468,7 @@ CLASS z2ui5_cl_cgui_range IMPLEMENTATION.
     DATA lv_group   TYPE string.
 
     result = val.
-    DATA(lv_kind) = z2ui5_cl_cgui_context=>rtti_get_type_kind( cell ).
+    DATA(lv_kind) = z2ui5_cl_gui_util_context=>rtti_get_type_kind( cell ).
     IF val IS INITIAL OR NOT ( lv_kind = cl_abap_typedescr=>typekind_packed
                             OR lv_kind = cl_abap_typedescr=>typekind_float
                             OR lv_kind = cl_abap_typedescr=>typekind_decfloat16
@@ -516,7 +516,7 @@ CLASS z2ui5_cl_cgui_range IMPLEMENTATION.
     IF val IS INITIAL.
       RETURN.
     ENDIF.
-    DATA(lv_kind) = z2ui5_cl_cgui_context=>rtti_get_type_kind( cell ).
+    DATA(lv_kind) = z2ui5_cl_gui_util_context=>rtti_get_type_kind( cell ).
     IF lv_kind <> cl_abap_typedescr=>typekind_date AND lv_kind <> cl_abap_typedescr=>typekind_time.
       RETURN.
     ENDIF.
