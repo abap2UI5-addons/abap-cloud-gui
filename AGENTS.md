@@ -55,8 +55,7 @@ and downportable to 7.02. Report and class generation runs in Node only
   `src/03` (var) (the selection variants, table `Z2UI5_UTK3`) and
   `z2ui5_cl_utk_layo_store` of its `src/02` (layo)
   (the ALV layouts, tables `Z2UI5_UTK1` / `Z2UI5_UTK2`). Pinned by commit in
-  `.github/deps.json`; the abaplint configs read the same branch (for now
-  ui-toolkit's work branch, until it is merged to `main`) with a
+  `.github/deps.json`; the abaplint configs read the same branch (`main`) with a
   files glob that names these objects one by one - the other objects of
   `src/01` (pop), `src/03` (var) and `src/02` (layo) call each other and do not lint alone,
   and the namespace rename lints what the glob takes. ui-toolkit's `main` is

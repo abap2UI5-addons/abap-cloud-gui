@@ -20,9 +20,9 @@
       // ui-kit: the utilities abap-cloud-gui shares with the other addons
       // (z2ui5_cl_utk_util_context, _xlsx, z2ui5_cx_utk_util_error) - its
       // src/util - and the popups and stores the report runtime uses
-      // (UI_KIT_OBJECTS of scripts/ui-kit.mjs), only these of src/01, src/02 and src/03 - the work branch until it is merged to main
+      // (UI_KIT_OBJECTS of scripts/ui-kit.mjs), only these of src/01, src/02 and src/03
       "url": "https://github.com/abap2UI5-addons/ui-toolkit",
-      "branch": "claude/awesome-hamilton-ckf1u9",
+      "branch": "main",
       "folder": "/ui-kit",
       "files": "/src/{00/**/*.*,03/z2ui5_{cl_utk_var_store,utk3}.*,02/z2ui5_{cl_utk_layo_store,utk1,utk2}.*,01/z2ui5_{cl_utk_pop_confirm,cl_utk_pop_decide,cl_utk_pop_inform,cl_utk_pop_values,cl_utk_pop_show_tr,cl_utk_pop_file_ul,cl_utk_pop_select,cl_utk_pop_range}.*}"
     }
