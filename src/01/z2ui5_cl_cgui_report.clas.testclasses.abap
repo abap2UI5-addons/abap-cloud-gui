@@ -5,7 +5,7 @@ CLASS z2ui5_cl_cgui_report DEFINITION LOCAL FRIENDS ltcl_test.
 " set_variant_store( ); it travels in the draft with the report
 CLASS ltcl_variant_store DEFINITION FINAL.
   PUBLIC SECTION.
-    INTERFACES z2ui5_if_cgui_variants.
+    INTERFACES z2ui5_if_gui_var_store.
     DATA mt_variant TYPE z2ui5_cl_cgui_variant=>ty_t_variant.
 ENDCLASS.
 
@@ -43,20 +43,20 @@ CLASS ltcl_layout_store IMPLEMENTATION.
 ENDCLASS.
 
 CLASS ltcl_variant_store IMPLEMENTATION.
-  METHOD z2ui5_if_cgui_variants~load.
+  METHOD z2ui5_if_gui_var_store~load.
     result = mt_variant.
   ENDMETHOD.
 
-  METHOD z2ui5_if_cgui_variants~save.
+  METHOD z2ui5_if_gui_var_store~save.
     DELETE mt_variant WHERE name = variant-name.
     INSERT variant INTO TABLE mt_variant.
   ENDMETHOD.
 
-  METHOD z2ui5_if_cgui_variants~delete.
+  METHOD z2ui5_if_gui_var_store~delete.
     DELETE mt_variant WHERE name = name.
   ENDMETHOD.
 
-  METHOD z2ui5_if_cgui_variants~check_sharing.
+  METHOD z2ui5_if_gui_var_store~check_sharing.
     result = abap_false.
   ENDMETHOD.
 ENDCLASS.
@@ -402,8 +402,8 @@ CLASS ltcl_report IMPLEMENTATION.
                           no_display = abap_true
         )->parameter( val                = p_var
                       text               = `Report of a variant`
-                      value_help_entity  = `Z2UI5_T_19`
-                      value_help_element = `REPORT` ).
+                      value_help_entity  = `Z2UI5_T_UK3`
+                      value_help_element = `HANDLE01` ).
 
   ENDMETHOD.
 

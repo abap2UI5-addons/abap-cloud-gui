@@ -57,7 +57,7 @@ elements that are released on ABAP Cloud and exist on 7.02 (`MANDT`,
   not lint alone, and the namespace rename lints what the glob takes. The
   transpiled builds - `npm run unit`, the runtime tests of report2UI5, the
   playground's `runtime.json` - take ui-kit's `src/util` and the popups of
-  `UI_KIT_POPUPS` from `scripts/ui-kit.mjs` (a checkout at the pin under
+  `UI_KIT_OBJECTS` from `scripts/ui-kit.mjs` (a checkout at the pin under
   `.deps/ui-kit`, or `UI_KIT_HOME`); a further popup of ui-kit goes into
   that list and into the three globs together.
 Nothing else. The value help (`z2ui5_cl_cgui_select`), the multiple

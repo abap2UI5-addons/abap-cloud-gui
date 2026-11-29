@@ -1,7 +1,7 @@
 // The ui-kit checkout the transpiled builds take the shared utilities from
 // (z2ui5_cl_gui_util_context, _xlsx, z2ui5_cx_gui_util_error and what they
-// call) and the popups the report runtime opens (UI_KIT_POPUPS): its src/util
-// and those files of src/pop, at the commit .github/deps.json pins - the one CI
+// call) and the popups and stores the report runtime uses (UI_KIT_OBJECTS):
+// its src/util and those files of src/pop and src/var, at the commit .github/deps.json pins - the one CI
 // lints against. abaplint clones it by itself; the unit tests
 // (scripts/unit.mjs), the runtime tests of report2UI5
 // (tools/report2ui5/test/runtime/backend.mjs) and the playground's
@@ -57,31 +57,36 @@ export function uiKitUtil() {
 }
 
 /**
- * The popups of ui-kit the report runtime opens - z2ui5_cl_cgui_popup creates
- * them - and the result interface they implement. Only these of src/pop go
+ * The objects of ui-kit beside src/util the report runtime uses - the popups
+ * z2ui5_cl_cgui_popup creates with their result interface, the store of the
+ * selection variants with its table. Only these of src/pop and src/var go
  * into the transpiled builds and the playground: the others call what the
- * runtime does not need.
+ * runtime does not need. The abaplint configs name the same in their files
+ * glob of ui-kit.
  */
-export const UI_KIT_POPUPS = [
-  "z2ui5_if_gui_pop_result.intf",
-  "z2ui5_cl_gui_pop_confirm.clas",
-  "z2ui5_cl_gui_pop_decide.clas",
-  "z2ui5_cl_gui_pop_inform.clas",
-  "z2ui5_cl_gui_pop_values.clas",
-  "z2ui5_cl_gui_pop_range.clas",
-  "z2ui5_cl_gui_pop_select.clas",
-  "z2ui5_cl_gui_pop_file_ul.clas",
-  "z2ui5_cl_gui_pop_show_tr.clas",
+export const UI_KIT_OBJECTS = [
+  "pop/z2ui5_if_gui_pop_result.intf",
+  "pop/z2ui5_cl_gui_pop_confirm.clas",
+  "pop/z2ui5_cl_gui_pop_decide.clas",
+  "pop/z2ui5_cl_gui_pop_inform.clas",
+  "pop/z2ui5_cl_gui_pop_values.clas",
+  "pop/z2ui5_cl_gui_pop_show_tr.clas",
+  "pop/z2ui5_cl_gui_pop_file_ul.clas",
+  "pop/z2ui5_cl_gui_pop_select.clas",
+  "pop/z2ui5_cl_gui_pop_range.clas",
+  "var/z2ui5_if_gui_var_store.intf",
+  "var/z2ui5_cl_gui_var_store.clas",
+  "var/z2ui5_t_uk3.tabl",
 ];
 
-/** The files of UI_KIT_POPUPS in ui-kit's src/pop - sources and XML, never tests. */
-export function uiKitPopups() {
-  const dir = join(uiKitDir(), "src", "pop");
+/** The files of UI_KIT_OBJECTS in ui-kit's src - sources and XML, never tests. */
+export function uiKitObjects() {
+  const dir = join(uiKitDir(), "src");
   const files = [];
-  for (const name of UI_KIT_POPUPS) {
-    for (const ext of [".abap", ".xml"]) {
+  for (const name of UI_KIT_OBJECTS) {
+    for (const ext of name.endsWith(".tabl") ? [".xml"] : [".abap", ".xml"]) {
       const file = join(dir, name + ext);
-      if (!existsSync(file)) throw new Error(`ui-kit: ${name}${ext} is not in src/pop of the pinned commit`);
+      if (!existsSync(file)) throw new Error(`ui-kit: src/${name}${ext} is not in the pinned commit`);
       files.push(file);
     }
   }

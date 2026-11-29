@@ -24,7 +24,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, 
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { pathToFileURL, fileURLToPath } from "node:url";
 import { parseJsonc, REPO } from "../../lib/gate.mjs";
-import { uiKitPopups, uiKitUtil } from "../../../../scripts/ui-kit.mjs";
+import { uiKitObjects, uiKitUtil } from "../../../../scripts/ui-kit.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -156,8 +156,8 @@ export async function buildBackend({ files = {}, ddic, seed = [], sources = ["sr
   for (const source of sources) copyObjects(resolve(REPO, source), input, withTests);
   // the utilities of ui-kit the classes of src/01 call - never their tests
   copyObjects(uiKitUtil(), input, false);
-  // and the popups of ui-kit the report runtime opens
-  for (const file of uiKitPopups()) copyObjects(file, input, false);
+  // and the popups and stores of ui-kit the report runtime uses
+  for (const file of uiKitObjects()) copyObjects(file, input, false);
   for (const [name, text] of Object.entries(files)) writeFileSync(join(input, name), text);
   if (ddic) copyObjects(ddic, input);
 

@@ -61,6 +61,18 @@
      <ENTRY>Last day of the year</ENTRY>
      <LENGTH>40</LENGTH>
     </item>
+    <item>
+     <ID>I</ID>
+     <KEY>009</KEY>
+     <ENTRY>Variant &amp;1 is a private variant of user &amp;2</ENTRY>
+     <LENGTH>80</LENGTH>
+    </item>
+    <item>
+     <ID>I</ID>
+     <KEY>010</KEY>
+     <ENTRY>Variant &amp;1 is protected by user &amp;2</ENTRY>
+     <LENGTH>70</LENGTH>
+    </item>
    </TPOOL>
   </asx:values>
  </asx:abap>

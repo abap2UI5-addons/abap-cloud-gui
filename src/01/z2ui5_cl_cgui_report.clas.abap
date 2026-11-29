@@ -29,7 +29,7 @@
 "!                         authorization, no report
 "! The runtime shows the selection screen, runs the blocks on Execute (F8),
 "! shows the output and goes back on Back (F3). The values of the selection
-"! screen can be saved as variants, kept in table Z2UI5_T_19 per report,
+"! screen can be saved as variants, kept in table Z2UI5_T_UK3 of ui-kit per report,
 "! in a store of your own or in the browser's local storage
 "! (set_variant_store( )) - start with one by
 "! set_variant( ) in initialization( ) or with the URL parameter
@@ -1138,12 +1138,12 @@ CLASS z2ui5_cl_cgui_report DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
       IMPORTING
         name TYPE clike.
 
-    "! keep the selection variants in store instead of table Z2UI5_T_19
-    "! (z2ui5_cl_cgui_variant_db, the default) - set it in initialization( ).
+    "! keep the selection variants in store instead of table Z2UI5_T_UK3 (ui-kit)
+    "! (ui-kit's z2ui5_cl_gui_var_store, the default) - set it in initialization( ).
     "! Without a store the variants are kept in the browser's local storage
     METHODS set_variant_store
       IMPORTING
-        store TYPE REF TO z2ui5_if_cgui_variants OPTIONAL.
+        store TYPE REF TO z2ui5_if_gui_var_store OPTIONAL.
 
     "! keep the ALV layouts in store instead of table Z2UI5_T_18
     "! (z2ui5_cl_cgui_layout_db, the default) - set it in initialization( ).
@@ -1260,10 +1260,10 @@ CLASS z2ui5_cl_cgui_report DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
     DATA mv_cgui_variant       TYPE string.
     DATA mv_cgui_variant_start TYPE string.
     DATA mv_cgui_variant_url   TYPE abap_bool.
-    " the store of the selection variants - z2ui5_cl_cgui_variant_db unless
+    " the store of the selection variants - z2ui5_cl_gui_var_store unless
     " set_variant_store( ) named another one or none (mv_cgui_store_none:
     " the browser's local storage)
-    DATA mo_cgui_store         TYPE REF TO z2ui5_if_cgui_variants.
+    DATA mo_cgui_store         TYPE REF TO z2ui5_if_gui_var_store.
     DATA mv_cgui_store_none    TYPE abap_bool.
     " the store of the ALV layouts - z2ui5_cl_cgui_layout_db unless
     " set_layout_store( ) named another one or none (mv_cgui_lay_none)
@@ -2766,7 +2766,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     " the default store is the table, unless initialization( ) chose another
     " one or the browser's local storage
     IF mo_cgui_store IS NOT BOUND AND mv_cgui_store_none = abap_false.
-      mo_cgui_store = z2ui5_cl_cgui_variant_db=>factory( ).
+      mo_cgui_store = z2ui5_cl_cgui_variant=>store( ).
     ENDIF.
 
     " a server store reads the variants now, the browser once it rendered

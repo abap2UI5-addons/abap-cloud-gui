@@ -12,7 +12,7 @@
 // playground could not take fails here, by name, rather than on the page.
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { uiKitPopups, uiKitUtil } from "./ui-kit.mjs";
+import { uiKitObjects, uiKitUtil } from "./ui-kit.mjs";
 
 const read = (file) => readFileSync(file, "utf8").replace(/^﻿/, "");
 // SNODETEXT is a structure: the node of a tree list (zr2c_46_treelist)
@@ -71,10 +71,10 @@ export function runtimeFiles(root) {
     if (!/^[a-z0-9_]+\.(clas|intf)\.abap$/.test(f) && !/^[a-z0-9_]+\.clas\.locals_(imp|def)\.abap$/.test(f) && !/^[a-z0-9_]+\.tabl\.xml$/.test(f)) continue;
     sources.push({ name: f, source: read(file) });
   }
-  // the popups of ui-kit the report runtime opens, as they are
-  for (const file of uiKitPopups()) {
+  // the popups and stores of ui-kit the report runtime uses, as they are
+  for (const file of uiKitObjects()) {
     const f = file.split(/[\\/]/).pop();
-    if (/\.(clas|intf)\.abap$/.test(f)) sources.push({ name: f, source: read(file) });
+    if (/\.(clas|intf)\.abap$/.test(f) || /\.tabl\.xml$/.test(f)) sources.push({ name: f, source: read(file) });
   }
   const demo = DEMO_TABLES.map((t) => ({ name: `${t}.tabl.xml`, source: read(join(root, "tools", "report2ui5", "test", "ddic", `${t}.tabl.xml`)) }));
   return [...sources, ...files, ...demo];
