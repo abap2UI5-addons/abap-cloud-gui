@@ -51,9 +51,7 @@ elements that are released on ABAP Cloud and exist on 7.02 (`MANDT`,
   `standard`). The transpiled builds - `npm run unit`, the runtime tests of
   report2UI5, the playground's `runtime.json` - take ui-kit's `src/util` from
   `scripts/ui-kit.mjs` (a checkout at the pin under `.deps/ui-kit`, or
-  `UI_KIT_HOME`); the playground takes no local class include, so it goes
-  without ui-kit's ajson copy and `json_parse( )` / `json_stringify( )` raise
-  there.
+  `UI_KIT_HOME`).
 Nothing else. The popups (value help, ranges, confirmation, decisions,
 values, files, the transport request) are classes of this addon
 (`z2ui5_cl_cgui_popup`, `_select`, `_range`, `_file`, `_transport`), in its
