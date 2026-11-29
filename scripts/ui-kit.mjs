@@ -1,6 +1,7 @@
 // The ui-kit checkout the transpiled builds take the shared utilities from
 // (z2ui5_cl_gui_util_context, _xlsx, z2ui5_cx_gui_util_error and what they
-// call): its src/util, at the commit .github/deps.json pins - the one CI
+// call) and the popups the report runtime opens (UI_KIT_POPUPS): its src/util
+// and those files of src/pop, at the commit .github/deps.json pins - the one CI
 // lints against. abaplint clones it by itself; the unit tests
 // (scripts/unit.mjs), the runtime tests of report2UI5
 // (tools/report2ui5/test/runtime/backend.mjs) and the playground's
@@ -53,4 +54,32 @@ export function uiKitDir() {
 /** src/util of ui-kit - the package the builds copy beside src/01. */
 export function uiKitUtil() {
   return join(uiKitDir(), "src", "util");
+}
+
+/**
+ * The popups of ui-kit the report runtime opens - z2ui5_cl_cgui_popup creates
+ * them - and the result interface they implement. Only these of src/pop go
+ * into the transpiled builds and the playground: the others call what the
+ * runtime does not need.
+ */
+export const UI_KIT_POPUPS = [
+  "z2ui5_if_gui_pop_result.intf",
+  "z2ui5_cl_gui_pop_confirm.clas",
+  "z2ui5_cl_gui_pop_decide.clas",
+  "z2ui5_cl_gui_pop_inform.clas",
+  "z2ui5_cl_gui_pop_values.clas",
+];
+
+/** The files of UI_KIT_POPUPS in ui-kit's src/pop - sources and XML, never tests. */
+export function uiKitPopups() {
+  const dir = join(uiKitDir(), "src", "pop");
+  const files = [];
+  for (const name of UI_KIT_POPUPS) {
+    for (const ext of [".abap", ".xml"]) {
+      const file = join(dir, name + ext);
+      if (!existsSync(file)) throw new Error(`ui-kit: ${name}${ext} is not in src/pop of the pinned commit`);
+      files.push(file);
+    }
+  }
+  return files;
 }

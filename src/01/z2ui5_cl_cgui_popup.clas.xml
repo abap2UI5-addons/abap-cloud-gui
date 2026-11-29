@@ -5,7 +5,7 @@
    <VSEOCLASS>
     <CLSNAME>Z2UI5_CL_CGUI_POPUP</CLSNAME>
     <LANGU>E</LANGU>
-    <DESCRIPT>cloud gui - popups (decide, get values)</DESCRIPT>
+    <DESCRIPT>cloud gui - popups of ui-kit, their types</DESCRIPT>
     <STATE>1</STATE>
     <CLSCCINCL>X</CLSCCINCL>
     <FIXPT>X</FIXPT>

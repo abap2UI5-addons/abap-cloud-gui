@@ -20,11 +20,11 @@
 // Where the runtime goes:    A2UI5_MCP_WORKSPACE (the MCP server's own
 //                            variable), default ~/.abap2ui5-mcp
 import { spawn } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { pathToFileURL, fileURLToPath } from "node:url";
 import { parseJsonc, REPO } from "../../lib/gate.mjs";
-import { uiKitUtil } from "../../../../scripts/ui-kit.mjs";
+import { uiKitPopups, uiKitUtil } from "../../../../scripts/ui-kit.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -52,6 +52,8 @@ const OBJECT = /^([a-z0-9_]+)\.(clas|intf|tabl|dtel|ttyp|prog)(\.[a-z_]+)?\.(aba
 function copyObjects(from, to, withTests = false) {
   if (!existsSync(from)) return;
   if (!from.endsWith(".abap") && !from.endsWith(".xml")) {
+    // a folder - a file of another kind (ui-kit's src/util/abaplint.json) is none
+    if (!statSync(from).isDirectory()) return;
     for (const f of readdirSync(from)) copyObjects(join(from, f), to, withTests);
     return;
   }
@@ -154,6 +156,8 @@ export async function buildBackend({ files = {}, ddic, seed = [], sources = ["sr
   for (const source of sources) copyObjects(resolve(REPO, source), input, withTests);
   // the utilities of ui-kit the classes of src/01 call - never their tests
   copyObjects(uiKitUtil(), input, false);
+  // and the popups of ui-kit the report runtime opens
+  for (const file of uiKitPopups()) copyObjects(file, input, false);
   for (const [name, text] of Object.entries(files)) writeFileSync(join(input, name), text);
   if (ddic) copyObjects(ddic, input);
 

@@ -1662,7 +1662,7 @@ CLASS z2ui5_cl_cgui_report DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
 
     METHODS variant_save
       IMPORTING
-        popup TYPE REF TO z2ui5_cl_cgui_popup.
+        popup TYPE REF TO z2ui5_cl_gui_pop_values.
 
     METHODS variant_delete
       IMPORTING
@@ -2836,11 +2836,10 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
       RETURN.
     ENDIF.
     mv_cgui_nav = abap_true.
-    client->nav_app_call( z2ui5_cl_cgui_popup=>decide(
-        question = concat_lines_of( table = lt_text sep = |\n\n| )
-        options  = VALUE #( ( CONV #( 'OK'(041) ) ) )
-        title    = COND #( WHEN ls_field-text IS NOT INITIAL THEN ls_field-text ELSE 'Help'(042) )
-        cancel   = abap_false ) ).
+    client->nav_app_call( z2ui5_cl_gui_pop_inform=>factory(
+        i_text        = concat_lines_of( table = lt_text sep = |\n\n| )
+        i_title       = COND #( WHEN ls_field-text IS NOT INITIAL THEN ls_field-text ELSE 'Help'(042) )
+        i_button_text = CONV #( 'OK'(041) ) ) ).
 
   ENDMETHOD.
 
@@ -4218,11 +4217,11 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
       WHEN cs_pending-variant_save.
         TRY.
-            DATA(lo_popup) = CAST z2ui5_cl_cgui_popup( client->get_app_prev( ) ).
+            DATA(lo_popup) = CAST z2ui5_cl_gui_pop_values( client->get_app_prev( ) ).
           CATCH cx_root.
             RETURN.
         ENDTRY.
-        IF lo_popup->result( )-confirmed = abap_true.
+        IF lo_popup->result( )-check_confirmed = abap_true.
           variant_save( lo_popup ).
         ENDIF.
 
@@ -4244,13 +4243,20 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
   METHOD popup_answer_take.
 
+    DATA lo_values TYPE REF TO z2ui5_cl_gui_pop_values.
+
     TRY.
-        DATA(lo_popup) = CAST z2ui5_cl_cgui_popup( client->get_app_prev( ) ).
+        DATA(lo_popup) = client->get_app_prev( ).
       CATCH cx_root.
         RETURN.
     ENDTRY.
-    mv_cgui_answer = lo_popup->result( )-answer.
-    mt_cgui_popup_values = lo_popup->result( )-fields.
+    mv_cgui_answer = z2ui5_cl_cgui_popup=>answer( lo_popup ).
+    TRY.
+        lo_values ?= lo_popup.
+        mt_cgui_popup_values = lo_values->result( )-fields.
+      CATCH cx_sy_move_cast_error.
+        CLEAR mt_cgui_popup_values.
+    ENDTRY.
     " POPUP_TO_DECIDE_LIST answers the line of its table
     IF mt_cgui_decide_line IS NOT INITIAL AND mv_cgui_answer CO `0123456789` AND mv_cgui_answer IS NOT INITIAL.
       READ TABLE mt_cgui_decide_line INTO DATA(lv_line) INDEX CONV i( mv_cgui_answer ).
@@ -4501,7 +4507,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
   METHOD su3_result.
 
-    DATA lo_popup TYPE REF TO z2ui5_cl_cgui_popup.
+    DATA lo_popup TYPE REF TO z2ui5_cl_gui_pop_values.
 
     TRY.
         lo_popup ?= client->get_app_prev( ).
@@ -4587,7 +4593,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
   METHOD spro_result.
 
-    DATA lo_popup TYPE REF TO z2ui5_cl_cgui_popup.
+    DATA lo_popup TYPE REF TO z2ui5_cl_gui_pop_values.
 
     TRY.
         lo_popup ?= client->get_app_prev( ).

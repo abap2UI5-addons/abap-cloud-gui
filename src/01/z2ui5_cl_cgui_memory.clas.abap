@@ -99,7 +99,7 @@ CLASS z2ui5_cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
     CLASS-METHODS variant_save
       IMPORTING
         ctx           TYPE ty_s_ctx
-        popup         TYPE REF TO z2ui5_cl_cgui_popup
+        popup         TYPE REF TO z2ui5_cl_gui_pop_values
       RETURNING
         VALUE(result) TYPE string
       RAISING
@@ -167,7 +167,7 @@ CLASS z2ui5_cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
     CLASS-METHODS su3_result
       IMPORTING
         ctx           TYPE ty_s_ctx
-        popup         TYPE REF TO z2ui5_cl_cgui_popup
+        popup         TYPE REF TO z2ui5_cl_gui_pop_values
       RETURNING
         VALUE(result) TYPE abap_bool
       RAISING
@@ -178,7 +178,7 @@ CLASS z2ui5_cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
     CLASS-METHODS spro_result
       IMPORTING
         ctx           TYPE ty_s_ctx
-        popup         TYPE REF TO z2ui5_cl_cgui_popup
+        popup         TYPE REF TO z2ui5_cl_gui_pop_values
       RETURNING
         VALUE(result) TYPE abap_bool
       RAISING
@@ -267,7 +267,7 @@ CLASS z2ui5_cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
     "! the dynamic dates of the popup into the values of a variant
     CLASS-METHODS variant_dynamic_dates
       IMPORTING
-        popup  TYPE REF TO z2ui5_cl_cgui_popup
+        popup  TYPE REF TO z2ui5_cl_gui_pop_values
       CHANGING
         values TYPE z2ui5_cl_cgui_variant=>ty_t_value.
 
@@ -275,7 +275,7 @@ CLASS z2ui5_cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
     "! value, the new ID and its value added
     CLASS-METHODS popup_values
       IMPORTING
-        popup         TYPE REF TO z2ui5_cl_cgui_popup
+        popup         TYPE REF TO z2ui5_cl_gui_pop_values
       RETURNING
         VALUE(result) TYPE z2ui5_if_client=>ty_t_name_value.
 
@@ -476,8 +476,10 @@ CLASS z2ui5_cl_cgui_memory IMPLEMENTATION.
                                     values    = lt_value
                                     shared    = xsdbool( popup->result_value( `SHARED` ) IS NOT INITIAL )
                                     protected = xsdbool( popup->result_value( `PROTECTED` ) IS NOT INITIAL )
-                                    protect   = popup->result_keys( `PROTECT` )
-                                    hide      = popup->result_keys( `HIDE` ) ) ).
+                                    protect   = z2ui5_cl_cgui_popup=>field_keys( fields = popup->result( )-fields
+                                                                                 name   = `PROTECT` )
+                                    hide      = z2ui5_cl_cgui_popup=>field_keys( fields = popup->result( )-fields
+                                                                                 name   = `HIDE` ) ) ).
     ctx-variant->* = lv_name.
     result = lv_name.
 
@@ -662,7 +664,7 @@ CLASS z2ui5_cl_cgui_memory IMPLEMENTATION.
 
   METHOD su3_result.
 
-    IF popup->result( )-confirmed = abap_false.
+    IF popup->result( )-check_confirmed = abap_false.
       RETURN.
     ENDIF.
     spa_set( ctx    = ctx
@@ -675,7 +677,7 @@ CLASS z2ui5_cl_cgui_memory IMPLEMENTATION.
 
     DATA lt_value TYPE z2ui5_cl_cgui_variant=>ty_t_value.
 
-    IF popup->result( )-confirmed = abap_false OR ctx-store IS NOT BOUND.
+    IF popup->result( )-check_confirmed = abap_false OR ctx-store IS NOT BOUND.
       RETURN.
     ENDIF.
     LOOP AT popup_values( popup ) INTO DATA(ls_value).

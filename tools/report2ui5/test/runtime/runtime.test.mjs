@@ -801,11 +801,11 @@ test("zr2c_38_confirm: POPUP_TO_CONFIRM in START-OF-SELECTION - the run goes on 
   let s = await d.start("z2ui5_cl_cgui_r2c_38");
   s = await d.act(s.session, { event: "CGUI_EXECUTE" });
   assert.equal(s.layer, "popup");
-  s = await d.act(s.session, { event: actionsOf(s, "CGUI_POP_OPTION_1")[0].id });
+  s = await d.act(s.session, { event: actionsOf(s, "OPTION_1")[0].id });
   assert.deepEqual(d.lines(), ["The tasks that are done were deleted.", "---", "[ ] Test it"]);
   s = await d.act(s.session, { event: "CGUI_BACK" });
   s = await d.act(s.session, { event: "CGUI_EXECUTE" });
-  s = await d.act(s.session, { event: actionsOf(s, "CGUI_POP_OPTION_2")[0].id });
+  s = await d.act(s.session, { event: actionsOf(s, "OPTION_2")[0].id });
   assert.deepEqual(d.lines(), ["Nothing was deleted.", "---", "[x] Write the report", "[ ] Test it", "[x] Ship it"]);
 });
 
