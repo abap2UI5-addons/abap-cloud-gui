@@ -116,6 +116,19 @@ CLASS z2ui5_cl_cgui_popup DEFINITION PUBLIC FINAL CREATE PRIVATE.
       RETURNING
         VALUE(result) TYPE REF TO z2ui5_cl_gui_pop_file_ul.
 
+    "! value selection - a hit list to pick one row or several from: ui-kit's
+    "! z2ui5_cl_gui_pop_select; event / event_cancel - what it leaves with
+    "! after a pick and after Cancel (none when empty)
+    CLASS-METHODS select
+      IMPORTING
+        tab           TYPE STANDARD TABLE
+        title         TYPE clike     OPTIONAL
+        multiselect   TYPE abap_bool DEFAULT abap_false
+        event         TYPE clike     OPTIONAL
+        event_cancel  TYPE clike     OPTIONAL
+      RETURNING
+        VALUE(result) TYPE REF TO z2ui5_cl_gui_pop_select.
+
     "! the answer of transport( )
     CLASS-METHODS transport_result
       IMPORTING
@@ -235,6 +248,20 @@ CLASS z2ui5_cl_cgui_popup IMPLEMENTATION.
                                                 i_filter              = CONV #( filter )
                                                 i_event_confirm       = CONV #( event )
                                                 i_event_cancel        = CONV #( event ) ).
+
+  ENDMETHOD.
+
+  METHOD select.
+
+    DATA(lv_title) = CONV string( title ).
+    IF lv_title IS INITIAL.
+      lv_title = COND #( WHEN multiselect = abap_true THEN 'Select Values'(017) ELSE 'Select a Value'(018) ).
+    ENDIF.
+    result = z2ui5_cl_gui_pop_select=>factory( i_tab             = tab
+                                               i_title           = lv_title
+                                               i_multiselect     = multiselect
+                                               i_event_confirmed = CONV #( event )
+                                               i_event_canceled  = CONV #( event_cancel ) ).
 
   ENDMETHOD.
 

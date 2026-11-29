@@ -178,8 +178,8 @@ CLASS ltcl_test IMPLEMENTATION.
 
   METHOD pick.
 
-    DATA(lo_select) = CAST z2ui5_cl_cgui_select( mo_client->mo_called ).
-    mo_client->mv_event = z2ui5_cl_cgui_select=>cs_event-confirm.
+    DATA(lo_select) = CAST z2ui5_cl_gui_pop_select( mo_client->mo_called ).
+    mo_client->mv_event = z2ui5_cl_gui_pop_select=>cs_event-confirm.
     mo_client->mt_arg = VALUE #( ( |/XX/MR_VIEW/{ index - 1 }| ) ).
     lo_select->z2ui5_if_app~main( mo_client ).
     CLEAR: mo_client->mo_called, mo_client->mv_event, mo_client->mt_arg.
@@ -204,9 +204,9 @@ CLASS ltcl_test IMPLEMENTATION.
     event( name = z2ui5_cl_cgui_selscreen=>cs_event-value_request
            args = VALUE #( ( `S_CARRID` ) ( `HIGH` ) ) ).
     TRY.
-        cl_abap_unit_assert=>assert_bound( CAST z2ui5_cl_cgui_select( mo_client->mo_called ) ).
+        cl_abap_unit_assert=>assert_bound( CAST z2ui5_cl_gui_pop_select( mo_client->mo_called ) ).
       CATCH cx_sy_move_cast_error.
-        cl_abap_unit_assert=>fail( `not a z2ui5_cl_cgui_select` ).
+        cl_abap_unit_assert=>fail( `not a z2ui5_cl_gui_pop_select` ).
     ENDTRY.
     pick( 3 ).
     cl_abap_unit_assert=>assert_equals( act = lines( mo_app->s_carrid )
@@ -278,9 +278,9 @@ CLASS ltcl_test IMPLEMENTATION.
     event( name = z2ui5_cl_cgui_alv=>cs_event-f4
            args = VALUE #( ( `/XX/MT_PLAN/0` ) ( `CARRID` ) ) ).
     TRY.
-        cl_abap_unit_assert=>assert_bound( CAST z2ui5_cl_cgui_select( mo_client->mo_called ) ).
+        cl_abap_unit_assert=>assert_bound( CAST z2ui5_cl_gui_pop_select( mo_client->mo_called ) ).
       CATCH cx_sy_move_cast_error.
-        cl_abap_unit_assert=>fail( `not a z2ui5_cl_cgui_select` ).
+        cl_abap_unit_assert=>fail( `not a z2ui5_cl_gui_pop_select` ).
     ENDTRY.
     pick( 5 ).
     cl_abap_unit_assert=>assert_equals( act = mo_app->mt_plan[ 1 ]-carrid

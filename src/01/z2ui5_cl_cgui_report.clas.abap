@@ -1758,7 +1758,7 @@ CLASS z2ui5_cl_cgui_report DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
     "! the values picked in the value help into mt_cgui_range_row
     METHODS range_f4_values
       IMPORTING
-        popup TYPE REF TO z2ui5_cl_cgui_select
+        popup TYPE REF TO z2ui5_cl_gui_pop_select
         col   TYPE string.
 
     METHODS on_f4_result
@@ -3231,7 +3231,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     FIELD-SYMBOLS <row>   TYPE any.
     FIELD-SYMBOLS <value> TYPE any.
     FIELD-SYMBOLS <cell>  TYPE any.
-    DATA lo_popup TYPE REF TO z2ui5_cl_cgui_select.
+    DATA lo_popup TYPE REF TO z2ui5_cl_gui_pop_select.
 
     DATA(lv_row) = mv_cgui_alv_f4_row.
     DATA(lv_col) = mv_cgui_alv_f4_col.
@@ -3240,7 +3240,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
       CATCH cx_root.
         CLEAR lo_popup.
     ENDTRY.
-    IF lo_popup IS BOUND AND lo_popup->result( )-confirmed = abap_true AND lo_popup->result( )-row IS BOUND.
+    IF lo_popup IS BOUND AND lo_popup->result( )-check_confirmed = abap_true AND lo_popup->result( )-row IS BOUND.
       DATA(lr_cell) = value_help_target( lv_col ).
       DATA(lr_row) = lo_popup->result( )-row.
       ASSIGN lr_row->* TO <row>.
@@ -4819,7 +4819,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     DATA(lt_row) = z2ui5_cl_cgui_command=>palette_rows( command_ctx( ) ).
     mv_cgui_pending_kind = cs_pending-palette.
     mv_cgui_nav = abap_true.
-    client->nav_app_call( z2ui5_cl_cgui_select=>factory( tab   = lt_row
+    client->nav_app_call( z2ui5_cl_cgui_popup=>select( tab   = lt_row
                                                          title = 'Commands'(053) ) ).
 
   ENDMETHOD.
@@ -4827,14 +4827,14 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
   METHOD palette_result.
 
     FIELD-SYMBOLS <row> TYPE z2ui5_cl_cgui_command=>ty_s_palette.
-    DATA lo_popup TYPE REF TO z2ui5_cl_cgui_select.
+    DATA lo_popup TYPE REF TO z2ui5_cl_gui_pop_select.
 
     TRY.
         lo_popup ?= client->get_app_prev( ).
       CATCH cx_root.
         RETURN.
     ENDTRY.
-    IF lo_popup->result( )-confirmed = abap_false OR lo_popup->result( )-row IS NOT BOUND.
+    IF lo_popup->result( )-check_confirmed = abap_false OR lo_popup->result( )-row IS NOT BOUND.
       RETURN.
     ENDIF.
     DATA(lr_row) = lo_popup->result( )-row.
@@ -4921,7 +4921,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
                       text = ls_message-text ) INTO TABLE lt_row.
     ENDLOOP.
     mv_cgui_nav = abap_true.
-    client->nav_app_call( z2ui5_cl_cgui_select=>factory(
+    client->nav_app_call( z2ui5_cl_cgui_popup=>select(
         tab   = lt_row
         title = COND string( WHEN title IS INITIAL THEN 'Application Log'(060) ELSE title ) ) ).
 
@@ -5178,7 +5178,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
     mv_cgui_pending_kind = kind.
     mv_cgui_nav = abap_true.
-    client->nav_app_call( z2ui5_cl_cgui_select=>factory(
+    client->nav_app_call( z2ui5_cl_cgui_popup=>select(
         tab   = lt_row
         title = COND string( WHEN kind = cs_pending-variant_delete THEN 'Delete Variant'(007) ELSE 'Get Variant'(016) ) ) ).
 
@@ -5282,7 +5282,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
   METHOD variant_selected.
 
     FIELD-SYMBOLS <row> TYPE ty_s_variant_row.
-    DATA lo_popup TYPE REF TO z2ui5_cl_cgui_select.
+    DATA lo_popup TYPE REF TO z2ui5_cl_gui_pop_select.
 
     TRY.
         lo_popup ?= client->get_app_prev( ).
@@ -5291,7 +5291,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     ENDTRY.
 
     DATA(ls_result) = lo_popup->result( ).
-    IF ls_result-confirmed = abap_false OR ls_result-row IS NOT BOUND.
+    IF ls_result-check_confirmed = abap_false OR ls_result-row IS NOT BOUND.
       RETURN.
     ENDIF.
     ASSIGN ls_result-row->* TO <row>.
@@ -6052,7 +6052,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
   METHOD on_f4_result.
 
-    DATA lo_popup TYPE REF TO z2ui5_cl_cgui_select.
+    DATA lo_popup TYPE REF TO z2ui5_cl_gui_pop_select.
 
     TRY.
         lo_popup ?= client->get_app_prev( ).
@@ -6063,7 +6063,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     " F4 of the multiple selection - back into the popup, picked or not
     IF mv_cgui_range_f4 = abap_true.
       mv_cgui_range_f4 = abap_false.
-      IF lo_popup IS BOUND AND lo_popup->result( )-confirmed = abap_true.
+      IF lo_popup IS BOUND AND lo_popup->result( )-check_confirmed = abap_true.
         range_f4_values( popup = lo_popup
                          col   = col ).
       ENDIF.
@@ -6075,7 +6075,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
       RETURN.
     ENDIF.
     DATA(ls_result) = lo_popup->result( ).
-    IF ls_result-confirmed = abap_false.
+    IF ls_result-check_confirmed = abap_false.
       RETURN.
     ENDIF.
 
@@ -6969,7 +6969,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
       ASSIGN tab TO <tab>.
     ENDIF.
 
-    client->nav_app_call( z2ui5_cl_cgui_select=>factory( tab         = <tab>
+    client->nav_app_call( z2ui5_cl_cgui_popup=>select( tab         = <tab>
                                                          title       = title
                                                          multiselect = lv_multi ) ).
 
@@ -7523,7 +7523,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
     mv_cgui_pending_kind = cs_pending-filter_col.
     mv_cgui_nav = abap_true.
-    client->nav_app_call( z2ui5_cl_cgui_select=>factory( tab   = lt_col
+    client->nav_app_call( z2ui5_cl_cgui_popup=>select( tab   = lt_col
                                                          title = 'Filter'(043) ) ).
 
   ENDMETHOD.
@@ -7531,7 +7531,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
   METHOD alv_filter_column_result.
 
     FIELD-SYMBOLS <col> TYPE z2ui5_cl_cgui_alv=>ty_s_filter_col.
-    DATA lo_popup TYPE REF TO z2ui5_cl_cgui_select.
+    DATA lo_popup TYPE REF TO z2ui5_cl_gui_pop_select.
 
     TRY.
         lo_popup ?= client->get_app_prev( ).
@@ -7539,7 +7539,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
         RETURN.
     ENDTRY.
     DATA(ls_result) = lo_popup->result( ).
-    IF ls_result-confirmed = abap_false OR ls_result-row IS NOT BOUND OR mo_cgui_alv IS NOT BOUND.
+    IF ls_result-check_confirmed = abap_false OR ls_result-row IS NOT BOUND OR mo_cgui_alv IS NOT BOUND.
       RETURN.
     ENDIF.
     ASSIGN ls_result-row->* TO <col>.
