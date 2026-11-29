@@ -61,7 +61,9 @@ and downportable to 7.02. Report and class generation runs in Node only
   and the namespace rename lints what the glob takes. ui-toolkit's `main` is
   v750 code; the 7.02 gate (`.github/scripts/check-702.sh`) clones the pinned
   commit into `build/702/ui-toolkit`, downports it with ui-toolkit's own
-  `abap_702.jsonc` and reads it as a local dependency (no `url`). The transpiled builds
+  `abap_702.jsonc` and reads it as a local dependency (no `url`). The published branch `702` has no such copy: `npm run auto_downport`
+  rewrites its `abaplint.jsonc` with `.github/scripts/config-702.mjs` to read
+  ui-toolkit's own branch `702`. The transpiled builds
   - `npm run unit`, the runtime tests of report2UI5, the playground's
   `runtime.json` - take ui-kit's `src/00` (util) and the objects of
   `UI_KIT_OBJECTS` from `scripts/ui-kit.mjs` (a checkout at the pin under
