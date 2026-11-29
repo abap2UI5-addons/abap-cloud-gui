@@ -49,9 +49,9 @@ and downportable to 7.02. Report and class generation runs in Node only
   catalog), `_range` (the multiple selection), `_file_ul` (the upload) and
   `_show_tr` (the transport request), every one created by
   `z2ui5_cl_cgui_popup` with this addon's texts and the report's event; and
-  the two stores: `z2ui5_if_gui_var_store` / `z2ui5_cl_gui_var_store` of its
+  the two stores: `z2ui5_cl_gui_var_store` of its
   `src/var` (the selection variants, table `Z2UI5_T_UK3`) and
-  `z2ui5_if_gui_layo_store` / `z2ui5_cl_gui_layo_store` of its `src/layo`
+  `z2ui5_cl_gui_layo_store` of its `src/layo`
   (the ALV layouts, tables `Z2UI5_T_UK1` / `_UK2`). Pinned by commit in
   `.github/deps.json`; the abaplint configs read the same branch (for now
   ui-kit's work branch, until its prefix `gui` is on `standard`) with a
@@ -172,7 +172,7 @@ toolbar and the grid are not frozen.
   shared and protected variants, one owner each, HANDLE01 the report,
   HANDLE04 `SELSCREEN`; set after `initialization( )` unless it chose
   otherwise); `set_variant_store( store )` plugs in another
-  `z2ui5_if_gui_var_store`, `set_variant_store( )` without one keeps them in
+  `z2ui5_cl_gui_var_store` (a subclass), `set_variant_store( )` without one keeps them in
   the browser's local
   storage. For the browser's storage, the invisible `z2ui5:Storage` control reads the catalog
   into the PUBLIC `mv_cgui_variants` and fires `finished` while the first
@@ -198,7 +198,7 @@ toolbar and the grid are not frozen.
   attribute `alv( )` shows - a row per column): shared and protected like
   the variants, and the default layout is personal - the store keeps one per
   user and counts the flag for its owner only. `set_layout_store( store )`
-  plugs in another `z2ui5_if_gui_layo_store`; `set_layout_store( )` without
+  plugs in another `z2ui5_cl_gui_layo_store` (a subclass); `set_layout_store( )` without
   one keeps the layouts with the selection variants (`#L#` names). The
   report tests plug in an in-memory store, so only the store's own DANGEROUS
   test (in ui-kit) writes the tables.

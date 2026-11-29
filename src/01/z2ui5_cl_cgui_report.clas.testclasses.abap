@@ -3,27 +3,33 @@ CLASS z2ui5_cl_cgui_report DEFINITION LOCAL FRIENDS ltcl_test.
 
 " a variant store of a customer - in memory, plugged in with
 " set_variant_store( ); it travels in the draft with the report
-CLASS ltcl_variant_store DEFINITION FINAL.
+CLASS ltcl_variant_store DEFINITION FINAL INHERITING FROM z2ui5_cl_gui_var_store.
   PUBLIC SECTION.
-    INTERFACES z2ui5_if_gui_var_store.
+    METHODS load REDEFINITION.
+    METHODS save REDEFINITION.
+    METHODS delete REDEFINITION.
+    METHODS check_sharing REDEFINITION.
     DATA mt_variant TYPE z2ui5_cl_cgui_variant=>ty_t_variant.
 ENDCLASS.
 
 " a layout store of a customer - in memory, plugged in with
 " set_layout_store( ); the tests keep the default store, the table
 " Z2UI5_T_UK1 and _UK2 of ui-kit, out of the way with it
-CLASS ltcl_layout_store DEFINITION FINAL.
+CLASS ltcl_layout_store DEFINITION FINAL INHERITING FROM z2ui5_cl_gui_layo_store.
   PUBLIC SECTION.
-    INTERFACES z2ui5_if_gui_layo_store.
+    METHODS load REDEFINITION.
+    METHODS save REDEFINITION.
+    METHODS delete REDEFINITION.
+    METHODS check_sharing REDEFINITION.
     DATA mt_layout TYPE z2ui5_cl_cgui_layout=>ty_t_saved.
 ENDCLASS.
 
 CLASS ltcl_layout_store IMPLEMENTATION.
-  METHOD z2ui5_if_gui_layo_store~load.
+  METHOD load.
     result = mt_layout.
   ENDMETHOD.
 
-  METHOD z2ui5_if_gui_layo_store~save.
+  METHOD save.
     IF layout-is_default = abap_true.
       LOOP AT mt_layout REFERENCE INTO DATA(lr_layout).
         lr_layout->is_default = abap_false.
@@ -33,30 +39,30 @@ CLASS ltcl_layout_store IMPLEMENTATION.
     INSERT layout INTO TABLE mt_layout.
   ENDMETHOD.
 
-  METHOD z2ui5_if_gui_layo_store~delete.
+  METHOD delete.
     DELETE mt_layout WHERE name = name.
   ENDMETHOD.
 
-  METHOD z2ui5_if_gui_layo_store~check_sharing.
+  METHOD check_sharing.
     result = abap_true.
   ENDMETHOD.
 ENDCLASS.
 
 CLASS ltcl_variant_store IMPLEMENTATION.
-  METHOD z2ui5_if_gui_var_store~load.
+  METHOD load.
     result = mt_variant.
   ENDMETHOD.
 
-  METHOD z2ui5_if_gui_var_store~save.
+  METHOD save.
     DELETE mt_variant WHERE name = variant-name.
     INSERT variant INTO TABLE mt_variant.
   ENDMETHOD.
 
-  METHOD z2ui5_if_gui_var_store~delete.
+  METHOD delete.
     DELETE mt_variant WHERE name = name.
   ENDMETHOD.
 
-  METHOD z2ui5_if_gui_var_store~check_sharing.
+  METHOD check_sharing.
     result = abap_false.
   ENDMETHOD.
 ENDCLASS.

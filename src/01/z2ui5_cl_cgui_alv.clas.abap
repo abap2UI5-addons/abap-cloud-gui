@@ -203,7 +203,7 @@ CLASS z2ui5_cl_cgui_alv DEFINITION PUBLIC FINAL CREATE PUBLIC.
     " a column of the layout - ui-kit's: position from 1, sort cs_sort and
     " sort_seq its rank among the sorted columns, numeric whether it can be
     " summed
-    TYPES ty_t_layout TYPE z2ui5_if_gui_layo_store=>ty_t_column.
+    TYPES ty_t_layout TYPE z2ui5_cl_gui_layo_store=>ty_t_column.
 
     " the subtotal of column for the rows whose subtotal columns hold group
     " - and, where the column has a currency or unit, that one (unit)

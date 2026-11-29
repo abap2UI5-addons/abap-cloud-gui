@@ -64,15 +64,9 @@ What it is not:
 
 **Variants and layouts moved to ui-kit (2026-11).** The selection variants
 and the ALV layouts are kept in ui-kit's tables now; this repository has no
-table any more. Before you pull this version, copy the rows of `Z2UI5_T_19`
-and `Z2UI5_T_18` once per client with ui-kit's migration app,
-`?app_start=z2ui5_cl_gui_app_migrate` (Copy - it can run any number of
-times, a variant or layout already there stays). abapGit then offers to
-delete the two old tables and their data elements `Z2UI5_CGUI_VAR_*`.
-
-**Renumbered tables (2026-11).** An installation from before still has
-`Z2UI5_CGUI_LAY` / `Z2UI5_CGUI_VAR`: copy them into `Z2UI5_T_18` /
-`Z2UI5_T_19` with a release of 2026-11 first, then run the migration above.
+table any more. Variants and layouts saved before are not taken over -
+abapGit offers to delete the old tables `Z2UI5_T_19` / `Z2UI5_T_18` and the
+data elements `Z2UI5_CGUI_VAR_*`.
 
 **Steps** - with [abapGit](https://abapgit.org), in this order:
 
@@ -435,8 +429,8 @@ The variants are kept in ui-kit's table `Z2UI5_T_UK3`
 (`z2ui5_cl_gui_var_store`), one namespace per report class — nothing to
 set up, on ABAP Cloud as on premise: shared with all users, protected against
 changes of others, one owner each. A store of your own - another table, a
-RAP business object - implements ui-kit's `z2ui5_if_gui_var_store` (load, save,
-delete, check_sharing) and is set with `set_variant_store( store )` in
+RAP business object - inherits from ui-kit's `z2ui5_cl_gui_var_store`,
+redefines load( ), save( ), delete( ) and check_sharing( ) and is set with `set_variant_store( store )` in
 `initialization( )`. `set_variant_store( )` without a store keeps the
 variants in the browser's local storage instead - per browser and device,
 another device starts without them:
@@ -493,9 +487,8 @@ columns shown and their order, sort, totals and subtotals. A layout is saved
 under a name, shared with all users or protected when wanted, and one of
 them is the user's default - the report starts with it. They are kept in
 ui-kit's tables `Z2UI5_T_UK1` and `_UK2` (`z2ui5_cl_gui_layo_store`), one
-namespace per report class and ALV. A store of your own implements
-ui-kit's `z2ui5_if_gui_layo_store`
-and is set with `set_layout_store( store )` in `initialization( )`;
+namespace per report class and ALV. A store of your own inherits from
+ui-kit's `z2ui5_cl_gui_layo_store`, redefines its four methods and is set with `set_layout_store( store )` in `initialization( )`;
 `set_layout_store( )` without a store keeps the layouts with the selection
 variants.
 

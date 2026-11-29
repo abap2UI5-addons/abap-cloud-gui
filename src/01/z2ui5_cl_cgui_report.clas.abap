@@ -1143,14 +1143,14 @@ CLASS z2ui5_cl_cgui_report DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
     "! Without a store the variants are kept in the browser's local storage
     METHODS set_variant_store
       IMPORTING
-        store TYPE REF TO z2ui5_if_gui_var_store OPTIONAL.
+        store TYPE REF TO z2ui5_cl_gui_var_store OPTIONAL.
 
     "! keep the ALV layouts in store instead of tables Z2UI5_T_UK1 / _UK2
     "! (ui-kit's z2ui5_cl_gui_layo_store, the default) - set it in initialization( ).
     "! Without a store the layouts are kept with the selection variants
     METHODS set_layout_store
       IMPORTING
-        store TYPE REF TO z2ui5_if_gui_layo_store OPTIONAL.
+        store TYPE REF TO z2ui5_cl_gui_layo_store OPTIONAL.
 
     "! the URL that starts the report with the values of the selection screen
     "! - run straight away with skip_screen
@@ -1263,11 +1263,11 @@ CLASS z2ui5_cl_cgui_report DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
     " the store of the selection variants - z2ui5_cl_gui_var_store unless
     " set_variant_store( ) named another one or none (mv_cgui_store_none:
     " the browser's local storage)
-    DATA mo_cgui_store         TYPE REF TO z2ui5_if_gui_var_store.
+    DATA mo_cgui_store         TYPE REF TO z2ui5_cl_gui_var_store.
     DATA mv_cgui_store_none    TYPE abap_bool.
     " the store of the ALV layouts - z2ui5_cl_gui_layo_store unless
     " set_layout_store( ) named another one or none (mv_cgui_lay_none)
-    DATA mo_cgui_lay_store     TYPE REF TO z2ui5_if_gui_layo_store.
+    DATA mo_cgui_lay_store     TYPE REF TO z2ui5_cl_gui_layo_store.
     DATA mv_cgui_lay_none      TYPE abap_bool.
     DATA mt_cgui_vrm           TYPE ty_t_cgui_vrm.
     DATA mt_cgui_url           TYPE z2ui5_cl_cgui_variant=>ty_t_value.
@@ -1872,7 +1872,7 @@ CLASS z2ui5_cl_cgui_report DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
     "! selection variants
     METHODS layout_store
       RETURNING
-        VALUE(result) TYPE REF TO z2ui5_if_gui_layo_store.
+        VALUE(result) TYPE REF TO z2ui5_cl_gui_layo_store.
 
     "! the ALV the layouts belong to - the attribute alv( ) shows
     METHODS layout_handle

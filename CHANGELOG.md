@@ -32,17 +32,14 @@ release.
   layouts in `z2ui5_cl_gui_layo_store` (tables `Z2UI5_T_UK1` / `_UK2`) -
   shared, protected, one owner each and a personal default layout as
   before, names of 40 characters. `set_variant_store( )` takes a
-  `z2ui5_if_gui_var_store`, `set_layout_store( )` a
-  `z2ui5_if_gui_layo_store`; `z2ui5_cl_cgui_variant_db`,
+  `z2ui5_cl_gui_var_store`, `set_layout_store( )` a
+  `z2ui5_cl_gui_layo_store` (a store of your own inherits from them); `z2ui5_cl_cgui_variant_db`,
   `z2ui5_cl_cgui_layout_db`, `z2ui5_if_cgui_variants` and
   `z2ui5_if_cgui_layouts` are gone, and the types of
   `z2ui5_cl_cgui_variant` and `z2ui5_cl_cgui_layout` are ui-kit's.
-- **Migration:** the tables `Z2UI5_T_19` and `Z2UI5_T_18` and the data
-  elements `Z2UI5_CGUI_VAR_*` are gone from this repository. Before pulling
-  this version, run ui-kit's `z2ui5_cl_gui_app_migrate`
-  (`?app_start=z2ui5_cl_gui_app_migrate`, Copy) once per client: it copies
-  the variants and the layouts into ui-kit's tables, a variant or layout
-  already there stays; then let abapGit delete the old objects.
+- The tables `Z2UI5_T_19` and `Z2UI5_T_18` and the data elements
+  `Z2UI5_CGUI_VAR_*` are gone; the variants and layouts saved in them are
+  not taken over.
 - ui-kit is a dependency for `src/pop`, `src/var` and `src/layo` too: the
   abaplint configs read these objects of it, the transpiled builds and the
   playground's `runtime.json` take them from `scripts/ui-kit.mjs`

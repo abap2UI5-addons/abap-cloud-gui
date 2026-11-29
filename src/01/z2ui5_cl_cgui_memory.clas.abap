@@ -25,7 +25,7 @@ CLASS z2ui5_cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
       BEGIN OF ty_s_ctx,
         app           TYPE REF TO object,
         client        TYPE REF TO z2ui5_if_client,
-        store         TYPE REF TO z2ui5_if_gui_var_store,
+        store         TYPE REF TO z2ui5_cl_gui_var_store,
         key           TYPE string,
         batch         TYPE abap_bool,
         fields        TYPE REF TO z2ui5_cl_cgui_selscreen=>ty_t_field,
@@ -252,16 +252,16 @@ CLASS z2ui5_cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
     "! save into the store - its refusal as z2ui5_cx_cgui_error
     CLASS-METHODS store_save
       IMPORTING
-        store   TYPE REF TO z2ui5_if_gui_var_store
+        store   TYPE REF TO z2ui5_cl_gui_var_store
         app     TYPE clike
-        variant TYPE z2ui5_if_gui_var_store=>ty_s_variant
+        variant TYPE z2ui5_cl_gui_var_store=>ty_s_variant
       RAISING
         z2ui5_cx_cgui_error.
 
     "! delete in the store - its refusal as z2ui5_cx_cgui_error
     CLASS-METHODS store_delete
       IMPORTING
-        store TYPE REF TO z2ui5_if_gui_var_store
+        store TYPE REF TO z2ui5_cl_gui_var_store
         app   TYPE clike
         name  TYPE clike
       RAISING
