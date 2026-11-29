@@ -46,7 +46,9 @@
   },
   "rules": {
     "wrong_abapdoc_position": true,
-    "downport": true,
+    "downport": {
+      "tableExpressionNotFound": "ASSERT 1 = 0."
+    },
     // read after the downport: it writes a long expression - an
     // xsdbool( a OR b OR ... ), the operands of a `&&` inside an INSERT or a
     // VALUE - on one line, and a 7.02 system cuts a line of more than 255

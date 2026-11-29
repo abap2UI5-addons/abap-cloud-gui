@@ -22,9 +22,8 @@
     "site": "node scripts/build-site.mjs",
     "site:dev": "node scripts/build-site.mjs --dev",
     "test:report2ui5:browser": "node --test tools/report2ui5/test/browser/*.test.mjs",
-    "syfixes": "find src -type f -name '*.abap' -exec sed -i -e 's/ RAISE EXCEPTION TYPE cx_sy_itab_line_not_found/ ASSERT 1 = 0/g' {} +",
     "strip_trailing_ws": "find src -type f -name '*.abap' -exec sed -i 's/[[:space:]]\\+$//' {} +",
-    "auto_downport": "npm run check:702 && rm -rf src && cp -r build/702/src src && npm run syfixes && npm run strip_trailing_ws && cp -f .github/abaplint/abap_702.jsonc abaplint.jsonc && node .github/scripts/config-702.mjs abaplint.jsonc && abaplint abaplint.jsonc",
+    "auto_downport": "npm run check:702 && rm -rf src && cp -r build/702/src src && npm run strip_trailing_ws && cp -f .github/abaplint/abap_702.jsonc abaplint.jsonc && node .github/scripts/config-702.mjs abaplint.jsonc && abaplint abaplint.jsonc",
     "rename": "node .github/scripts/rename.mjs"
   },
   "repository": {
@@ -35,7 +34,7 @@
   "devDependencies": {
     "@abap2ui5/linter": "^0.13.0",
     "@abap2ui5/linter-render": "^0.13.0",
-    "@abaplint/cli": "^2.120.120",
+    "@abaplint/cli": "^2.120.125",
     "@abaplint/core": "^2.120.92",
     "@openui5/sap.f": "1.154.0",
     "@openui5/sap.m": "1.154.0",
