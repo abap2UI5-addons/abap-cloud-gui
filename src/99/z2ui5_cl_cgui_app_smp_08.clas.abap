@@ -79,8 +79,7 @@ CLASS z2ui5_cl_cgui_app_smp_08 IMPLEMENTATION.
   METHOD initialization.
 
     set_title( `abap-cloud-gui - Flight Cockpit` ).
-    vrm_set_values(
- name   = `P_CLASS`
+    vrm_set_values( name   = `P_CLASS`
                     values = VALUE #( ( key = `Y` text = `Economy` )
                                       ( key = `C` text = `Business` )
                                       ( key = `F` text = `First` ) ) ).
