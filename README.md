@@ -488,7 +488,7 @@ under a name, shared with all users or protected when wanted, and one of
 them is the user's default - the report starts with it. They are kept in
 ui-kit's table `Z2UI5_UTK1` (`z2ui5_cl_utk_layo_store`), one
 namespace per report class and ALV. A store of your own inherits from
-ui-kit's `z2ui5_cl_utk_layo_store`, redefines its four methods and is set with `set_layout_store( store )` in `initialization( )`;
+ui-kit's `z2ui5_cl_utk_layo_store`, redefines load( ), save( ), delete( ) and check_sharing( ) and is set with `set_layout_store( store )` in `initialization( )`;
 `set_layout_store( )` without a store keeps the layouts with the selection
 variants.
 
