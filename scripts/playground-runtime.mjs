@@ -1,11 +1,11 @@
 // The files the abap2UI5 playground needs beside a converted class to run it:
-// the report runtime of src/00 and src/01, the utilities, popups and stores of ui-kit it
+// the report runtime of src/01, the utilities, popups and stores of ui-kit it
 // calls (src/00, UI_KIT_OBJECTS - scripts/ui-kit.mjs), the demo tables SCARR, SPFLI and SFLIGHT and
 // the structure SNODETEXT (tools/report2ui5/test/ddic; their rows come from the page, see
 // site/playground.mjs). scripts/build-site.mjs writes them to runtime.json.
 //
 // The playground takes classes, interfaces and database tables - not data
-// elements. src/00 and src/01 have neither (its stores are ui-kit's, their tables use
+// elements. src/01 has neither (its stores are ui-kit's, their tables use
 // built-in types); a data element or a table there fails here, by name,
 // rather than on the page.
 import { readFileSync, readdirSync, statSync } from "node:fs";
@@ -17,11 +17,11 @@ const read = (file) => readFileSync(file, "utf8").replace(/^﻿/, "");
 const DEMO_TABLES = ["scarr", "spfli", "sflight", "snodetext"];
 
 /** the packages of the report runtime - utilities and framework */
-export const RUNTIME_PACKAGES = ["00", "01"];
+export const RUNTIME_PACKAGES = ["01"];
 
 export function runtimeFiles(root) {
   const sources = [];
-  // the runtime: its utilities (src/00) and the framework (src/01)
+  // the runtime (src/01) - its utilities are ui-kit's
   for (const pkg of RUNTIME_PACKAGES) {
     const dir = join(root, "src", pkg);
     for (const f of readdirSync(dir).sort()) {
