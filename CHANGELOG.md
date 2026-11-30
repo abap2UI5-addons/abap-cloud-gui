@@ -6,6 +6,22 @@ release.
 
 ## Unreleased
 
+**Every utility is ui-kit's** (breaking)
+
+- `z2ui5_cl_cgui_context` and `z2ui5_cx_cgui_error` are gone: every helper is
+  `z2ui5_cl_utk_util_context` of ui-kit, the exception `z2ui5_cx_utk_util_error`.
+  The helpers that were this addon's own (field catalog, select-options as text
+  and as a check, value helps, F1 texts, URL and base64 conversions) went into
+  abap-util and from there into ui-kit; `conv_alpha_in( )` is
+  `conv_alpha_in_by_type( )` there. A report that called
+  `z2ui5_cl_cgui_context` or caught `z2ui5_cx_cgui_error` calls and catches
+  ui-kit's classes. `conv_get_string_by_xstring( )` raises for bytes that are no
+  UTF-8 (it returned an empty text).
+- ui-kit's tables: the selection variants and the ALV layouts are rows of its one
+  table `Z2UI5_UTK1` (ui-kit dropped `Z2UI5_UTK2` and `Z2UI5_UTK3` on
+  2026-11-29); the abaplint globs and the objects of `scripts/ui-kit.mjs` name
+  what its stores need now (`z2ui5_cl_utk_layo_db`, `z2ui5_cl_utk_var_sel`, ...).
+
 **Popups, selection variants and ALV layouts are ui-kit's** (breaking)
 
 - Every popup of a report is a popup app of ui-kit, created by

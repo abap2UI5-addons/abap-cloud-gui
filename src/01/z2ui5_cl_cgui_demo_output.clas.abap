@@ -456,7 +456,7 @@ CLASS z2ui5_cl_cgui_demo_output IMPLEMENTATION.
     " the report of the roundtrip - the one the SAP GUI stand-ins know
     DATA(lo_report) = z2ui5_cl_cgui_gui=>get_report( ).
     IF lo_report IS NOT BOUND.
-      RAISE EXCEPTION TYPE z2ui5_cx_cgui_error
+      RAISE EXCEPTION TYPE z2ui5_cx_utk_util_error
         EXPORTING
           val = `cl_demo_output outside of a report`.
     ENDIF.

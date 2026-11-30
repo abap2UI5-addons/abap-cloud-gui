@@ -110,7 +110,7 @@ CLASS z2ui5_cl_cgui_pdf IMPLEMENTATION.
     ENDLOOP.
     lv_pdf = |{ lv_pdf }{ lv_xref }trailer\n<< /Size { lines( lt_obj ) + 1 } /Root 1 0 R /Info 4 0 R >>\n| &&
              |startxref\n{ strlen( lv_pdf ) }\n%%EOF\n|.
-    result = z2ui5_cl_cgui_context=>conv_get_xstring_by_string( lv_pdf ).
+    result = z2ui5_cl_utk_util_context=>conv_get_xstring_by_string( lv_pdf ).
 
   ENDMETHOD.
 
@@ -148,7 +148,7 @@ CLASS z2ui5_cl_cgui_pdf IMPLEMENTATION.
     DATA lv_b1 TYPE x LENGTH 1.
     DATA lv_b2 TYPE x LENGTH 1.
 
-    DATA(lv_utf8) = z2ui5_cl_cgui_context=>conv_get_xstring_by_string( val ).
+    DATA(lv_utf8) = z2ui5_cl_utk_util_context=>conv_get_xstring_by_string( val ).
     IF xstrlen( lv_utf8 ) = 3 AND lv_utf8 = 'E282AC'.
       " the euro sign
       result = 128.

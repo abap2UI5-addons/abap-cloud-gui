@@ -84,7 +84,7 @@ CLASS z2ui5_cl_cgui_chart DEFINITION PUBLIC FINAL CREATE PUBLIC.
         VALUE(result) TYPE string.
 
     "! val escaped for the text or an attribute of XML - &, <, > and ", the
-    "! control characters XML forbids dropped (z2ui5_cl_cgui_context=>
+    "! control characters XML forbids dropped (z2ui5_cl_utk_util_context=>
     "! c_escape_xml( ))
     CLASS-METHODS xml_escape
       IMPORTING
@@ -509,7 +509,7 @@ CLASS z2ui5_cl_cgui_chart IMPLEMENTATION.
 
   METHOD xml_escape.
 
-    result = z2ui5_cl_cgui_context=>c_escape_xml( val ).
+    result = z2ui5_cl_utk_util_context=>c_escape_xml( val ).
 
   ENDMETHOD.
 

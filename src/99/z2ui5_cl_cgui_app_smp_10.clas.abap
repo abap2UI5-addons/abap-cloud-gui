@@ -133,7 +133,7 @@ CLASS z2ui5_cl_cgui_app_smp_10 IMPLEMENTATION.
     DATA(lt_all) = mt_flight.
     CLEAR mt_flight.
     LOOP AT lt_all INTO DATA(ls_all).
-      IF z2ui5_cl_cgui_context=>range_check( val   = ls_all-carrid
+      IF z2ui5_cl_utk_util_context=>range_check( val   = ls_all-carrid
                                              range = s_carrid ) = abap_true.
         INSERT ls_all INTO TABLE mt_flight.
       ENDIF.

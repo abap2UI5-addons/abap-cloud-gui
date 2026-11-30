@@ -681,7 +681,7 @@ CLASS z2ui5_cl_cgui_frontend IMPLEMENTATION.
     IF xstrlen( lv_content ) >= 3 AND lv_content(3) = lc_bom.
       lv_content = lv_content+3.
     ENDIF.
-    DATA(lv_text) = z2ui5_cl_cgui_context=>conv_get_string_by_xstring( lv_content ).
+    DATA(lv_text) = z2ui5_cl_utk_util_context=>conv_get_string_by_xstring( lv_content ).
     text_to_table( EXPORTING text      = lv_text
                              separator = xsdbool( has_field_separator = abap_true OR to_upper( filetype ) = `DAT` )
                    CHANGING  data_tab  = data_tab ).
@@ -714,7 +714,7 @@ CLASS z2ui5_cl_cgui_frontend IMPLEMENTATION.
       DATA(lv_text) = table_to_text( data_tab      = data_tab
                                      separator     = xsdbool( write_field_separator = abap_true OR to_upper( filetype ) = `DAT` )
                                      last_line_end = write_lf_after_last_line ).
-      lv_content = z2ui5_cl_cgui_context=>conv_get_xstring_by_string( lv_text ).
+      lv_content = z2ui5_cl_utk_util_context=>conv_get_xstring_by_string( lv_text ).
       IF write_bom = abap_true.
         CONCATENATE lc_bom lv_content INTO lv_content IN BYTE MODE.
       ENDIF.
@@ -905,7 +905,7 @@ CLASS z2ui5_cl_cgui_frontend IMPLEMENTATION.
   METHOD cell_from_text.
 
     " table_to_text( ) writes a date and a time in the user's format
-    " (z2ui5_cl_cgui_context=>conv_to_text( )) - a move takes their first
+    " (z2ui5_cl_utk_util_context=>conv_to_text( )) - a move takes their first
     " characters (05.01.20 of 05.01.2026) and keeps an invalid date
     CASE cl_abap_typedescr=>describe_by_data( cell )->type_kind.
       WHEN cl_abap_typedescr=>typekind_date.
@@ -1045,7 +1045,7 @@ CLASS z2ui5_cl_cgui_frontend IMPLEMENTATION.
     LOOP AT data_tab ASSIGNING FIELD-SYMBOL(<row>).
       DATA(lo_type) = cl_abap_typedescr=>describe_by_data( <row> ).
       IF lo_type->kind <> cl_abap_typedescr=>kind_struct.
-        INSERT z2ui5_cl_cgui_context=>conv_to_text( <row> ) INTO TABLE lt_line.
+        INSERT z2ui5_cl_utk_util_context=>conv_to_text( <row> ) INTO TABLE lt_line.
         CONTINUE.
       ENDIF.
       CLEAR lt_cell.
@@ -1054,7 +1054,7 @@ CLASS z2ui5_cl_cgui_frontend IMPLEMENTATION.
         IF sy-subrc <> 0.
           EXIT.
         ENDIF.
-        INSERT z2ui5_cl_cgui_context=>conv_to_text( <cell> ) INTO TABLE lt_cell.
+        INSERT z2ui5_cl_utk_util_context=>conv_to_text( <cell> ) INTO TABLE lt_cell.
       ENDDO.
       INSERT concat_lines_of( table = lt_cell
                               sep   = COND #( WHEN separator = abap_true THEN |\t| ELSE `` ) ) INTO TABLE lt_line.
@@ -1079,7 +1079,7 @@ CLASS z2ui5_cl_cgui_frontend IMPLEMENTATION.
       lv_type = |{ lv_type }/{ to_lower( condense( CONV string( subtype ) ) ) }|.
     ENDIF.
     IF lv_type CP `text/*`.
-      lv_content = z2ui5_cl_cgui_context=>conv_get_xstring_by_string( table_to_text( data_tab = data ) ).
+      lv_content = z2ui5_cl_utk_util_context=>conv_get_xstring_by_string( table_to_text( data_tab = data ) ).
       IF size > 0 AND size < xstrlen( lv_content ).
         lv_content = lv_content(size).
       ENDIF.
@@ -1089,7 +1089,7 @@ CLASS z2ui5_cl_cgui_frontend IMPLEMENTATION.
     ENDIF.
     DATA(lv_url) = |z2ui5-cgui-url:{ lines( gt_url ) + 1 }|.
     INSERT VALUE #( url     = lv_url
-                    content = |data:{ lv_type };base64,{ z2ui5_cl_cgui_context=>conv_encode_x_base64( lv_content ) }| )
+                    content = |data:{ lv_type };base64,{ z2ui5_cl_utk_util_context=>conv_encode_x_base64( lv_content ) }| )
            INTO TABLE gt_url.
     url = lv_url.
 
@@ -1154,7 +1154,7 @@ CLASS z2ui5_cl_cgui_frontend IMPLEMENTATION.
 
   METHOD scms_string_to_xstring.
 
-    buffer = z2ui5_cl_cgui_context=>conv_get_xstring_by_string( text ).
+    buffer = z2ui5_cl_utk_util_context=>conv_get_xstring_by_string( text ).
 
   ENDMETHOD.
 
@@ -1164,7 +1164,7 @@ CLASS z2ui5_cl_cgui_frontend IMPLEMENTATION.
     IF binleng > 0 AND binleng < xstrlen( lv_bytes ).
       lv_bytes = lv_bytes(binleng).
     ENDIF.
-    b64data = z2ui5_cl_cgui_context=>conv_encode_x_base64( lv_bytes ).
+    b64data = z2ui5_cl_utk_util_context=>conv_encode_x_base64( lv_bytes ).
 
   ENDMETHOD.
 
@@ -1174,7 +1174,7 @@ CLASS z2ui5_cl_cgui_frontend IMPLEMENTATION.
     IF b64leng > 0 AND b64leng < strlen( lv_text ).
       lv_text = lv_text(b64leng).
     ENDIF.
-    bindata = z2ui5_cl_cgui_context=>conv_decode_x_base64( lv_text ).
+    bindata = z2ui5_cl_utk_util_context=>conv_decode_x_base64( lv_text ).
 
   ENDMETHOD.
 
@@ -1214,7 +1214,7 @@ CLASS z2ui5_cl_cgui_frontend IMPLEMENTATION.
   METHOD mime_type.
 
     " the catalog of abap-util; ABAP source is text as well
-    IF to_lower( z2ui5_cl_cgui_context=>c_trim( name ) ) CP `*.abap`.
+    IF to_lower( z2ui5_cl_utk_util_context=>c_trim( name ) ) CP `*.abap`.
       result = `text/plain`.
       RETURN.
     ENDIF.

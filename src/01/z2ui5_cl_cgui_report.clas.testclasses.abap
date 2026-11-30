@@ -14,7 +14,7 @@ ENDCLASS.
 
 " a layout store of a customer - in memory, plugged in with
 " set_layout_store( ); the tests keep the default store, the table
-" Z2UI5_UTK1 and Z2UI5_UTK2 of ui-kit, out of the way with it
+" Z2UI5_UTK1 of ui-kit, out of the way with it
 CLASS ltcl_layout_store DEFINITION FINAL INHERITING FROM z2ui5_cl_utk_layo_store.
   PUBLIC SECTION.
     METHODS load REDEFINITION.
@@ -412,7 +412,7 @@ CLASS ltcl_report IMPLEMENTATION.
                           no_display = abap_true
         )->parameter( val                = p_var
                       text               = `Report of a variant`
-                      value_help_entity  = `Z2UI5_UTK3`
+                      value_help_entity  = `Z2UI5_UTK1`
                       value_help_element = `HANDLE01` ).
 
   ENDMETHOD.
@@ -865,7 +865,7 @@ CLASS ltcl_client IMPLEMENTATION.
     FIELD-SYMBOLS <ref>   TYPE REF TO data.
     FIELD-SYMBOLS <attri> TYPE any.
 
-    result = z2ui5_cl_cgui_context=>attri_name_by_ref( app = mo_app
+    result = z2ui5_cl_utk_util_context=>attri_name_by_ref( app = mo_app
                                                        val = val ).
     IF result IS NOT INITIAL.
       RETURN.
@@ -1302,8 +1302,8 @@ CLASS ltcl_test IMPLEMENTATION.
     mo_client->mv_init = abap_false.
     cl_abap_unit_assert=>assert_true( xsdbool( mo_client->mv_popup CS `FileUploader` ) ).
     cl_abap_unit_assert=>assert_true( xsdbool( mo_client->mv_popup CS `fileType="txt"` ) ).
-    lo_file->mv_value = `data:text/plain;base64,` && z2ui5_cl_cgui_context=>conv_encode_x_base64(
-        z2ui5_cl_cgui_context=>conv_get_xstring_by_string( |LH\tLufthansa\r\nAA\tAmerican\r\n| ) ).
+    lo_file->mv_value = `data:text/plain;base64,` && z2ui5_cl_utk_util_context=>conv_encode_x_base64(
+        z2ui5_cl_utk_util_context=>conv_get_xstring_by_string( |LH\tLufthansa\r\nAA\tAmerican\r\n| ) ).
     lo_file->mv_path = `C:\fakepath\airlines.txt`.
     mo_client->mv_event = `UPLOAD`.
     lo_file->z2ui5_if_app~main( mo_client ).
@@ -1361,8 +1361,8 @@ CLASS ltcl_test IMPLEMENTATION.
     cl_abap_unit_assert=>assert_subrc( exp = 0 ).
     cl_abap_unit_assert=>assert_equals( act = mo_client->mt_action[ 1 ]
                                         exp = |{ mo_client->z2ui5_if_client~cs_event-download_b64_file }:data:text/csv;base64,| &&
-                                              |{ z2ui5_cl_cgui_context=>conv_encode_x_base64(
-                                                     z2ui5_cl_cgui_context=>conv_get_xstring_by_string( |LH\tLufthansa\r\n| ) ) }\|list.csv| ).
+                                              |{ z2ui5_cl_utk_util_context=>conv_encode_x_base64(
+                                                     z2ui5_cl_utk_util_context=>conv_get_xstring_by_string( |LH\tLufthansa\r\n| ) ) }\|list.csv| ).
 
   ENDMETHOD.
 
@@ -2568,7 +2568,7 @@ CLASS ltcl_test IMPLEMENTATION.
     DATA(lo_run) = NEW ltcl_report( ).
     lo_run->cgui_run_in_background( EXPORTING values = lo_job->mt_values
                                     IMPORTING pdf    = DATA(lv_pdf) ).
-    cl_abap_unit_assert=>assert_char_cp( act = z2ui5_cl_cgui_context=>conv_get_string_by_xstring( lv_pdf )
+    cl_abap_unit_assert=>assert_char_cp( act = z2ui5_cl_utk_util_context=>conv_get_string_by_xstring( lv_pdf )
                                          exp = `%PDF-*(HEADER) Tj*` ).
 
   ENDMETHOD.

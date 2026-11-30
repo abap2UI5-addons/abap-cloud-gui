@@ -25,7 +25,7 @@
 | 18 | `PARAMETERS p_title TYPE c LENGTH 30 DEFAULT 'Numbers'` | attribute `p_title`, `screen->parameter( )` |
 | 20 | `START-OF-SELECTION` | `start_of_selection( )` |
 | 21 | `SET PF-STATUS 'LIST'` | dropped - SET PF-STATUS |
-| 23 | `IF sy-index IN s_range` | `z2ui5_cl_cgui_context=>range_check( val range )` - IN outside ABAP SQL |
+| 23 | `IF sy-index IN s_range` | `z2ui5_cl_utk_util_context=>range_check( val range )` - IN outside ABAP SQL |
 | 28 | `WRITE p_title TO gv_text` | string template |
 | 29 | `WRITE / gv_text COLOR COL_HEADING` | `write( )`, color |
 | 32 | `WRITE / <gv_number>` | `write( )` |

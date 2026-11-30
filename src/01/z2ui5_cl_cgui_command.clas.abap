@@ -290,12 +290,12 @@ CLASS z2ui5_cl_cgui_command IMPLEMENTATION.
           CONTINUE.
         ENDIF.
       ENDIF.
-      lv_char = z2ui5_cl_cgui_context=>conv_get_xstring_by_string( substring( val = lv_in off = lv_pos len = 1 ) ).
+      lv_char = z2ui5_cl_utk_util_context=>conv_get_xstring_by_string( substring( val = lv_in off = lv_pos len = 1 ) ).
       CONCATENATE lv_xstr lv_char INTO lv_xstr IN BYTE MODE.
       lv_pos = lv_pos + 1.
     ENDWHILE.
 
-    DATA(lv_text) = z2ui5_cl_cgui_context=>conv_get_string_by_xstring( lv_xstr ).
+    DATA(lv_text) = z2ui5_cl_utk_util_context=>conv_get_string_by_xstring( lv_xstr ).
     IF lv_text IS NOT INITIAL.
       result = lv_text.
     ENDIF.
@@ -485,7 +485,7 @@ CLASS z2ui5_cl_cgui_command IMPLEMENTATION.
       IF lv_value IS INITIAL.
         CONTINUE.
       ENDIF.
-      INSERT |{ to_lower( lr_field->name ) }={ z2ui5_cl_cgui_context=>url_escape( lv_value ) }| INTO TABLE lt_keep.
+      INSERT |{ to_lower( lr_field->name ) }={ z2ui5_cl_utk_util_context=>url_escape( lv_value ) }| INTO TABLE lt_keep.
     ENDLOOP.
     IF skip_screen = abap_true.
       INSERT |{ to_lower( z2ui5_cl_cgui_report=>cv_cgui_url_skip ) }=X| INTO TABLE lt_keep.
@@ -617,7 +617,7 @@ CLASS z2ui5_cl_cgui_command IMPLEMENTATION.
     ENDLOOP.
     INSERT |app_start={ to_lower( report ) }| INTO TABLE lt_keep.
     IF variant IS NOT INITIAL.
-      INSERT |variant={ z2ui5_cl_cgui_context=>url_escape( variant ) }| INTO TABLE lt_keep.
+      INSERT |variant={ z2ui5_cl_utk_util_context=>url_escape( variant ) }| INTO TABLE lt_keep.
     ENDIF.
     result = |{ client->get( )-s_config-origin }{ client->get( )-s_config-pathname }?| &&
              concat_lines_of( table = lt_keep sep = `&` ).

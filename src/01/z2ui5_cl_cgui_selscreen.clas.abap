@@ -930,7 +930,7 @@ CLASS z2ui5_cl_cgui_selscreen IMPLEMENTATION.
     IF <field_val> IS NOT ASSIGNED.
       RETURN.
     ENDIF.
-    LOOP AT z2ui5_cl_cgui_context=>rtti_get_fixed_values( cl_abap_typedescr=>describe_by_data( <field_val> ) ) REFERENCE INTO DATA(lr_fix).
+    LOOP AT z2ui5_cl_utk_util_context=>rtti_get_fixed_values( cl_abap_typedescr=>describe_by_data( <field_val> ) ) REFERENCE INTO DATA(lr_fix).
       INSERT VALUE #( key  = lr_fix->low
                       text = lr_fix->text ) INTO TABLE result.
     ENDLOOP.
@@ -1011,7 +1011,7 @@ CLASS z2ui5_cl_cgui_selscreen IMPLEMENTATION.
     ls_item-entity       = to_upper( value_help_entity ).
     ls_item-entity_elem  = to_upper( value_help_element ).
     ls_item-lines        = lines( val ).
-    ls_item-value        = z2ui5_cl_cgui_context=>range_to_text( val ).
+    ls_item-value        = z2ui5_cl_utk_util_context=>range_to_text( val ).
     ls_item-value_help   = xsdbool( value_help = abap_true OR ls_item-matchcode IS NOT INITIAL
                                     OR ls_item-entity IS NOT INITIAL ).
     IF ls_item-value_help = abap_false.
@@ -1035,7 +1035,7 @@ CLASS z2ui5_cl_cgui_selscreen IMPLEMENTATION.
     ENDTRY.
 
     IF ls_item-name IS INITIAL AND mv_preview = abap_false.
-      RAISE EXCEPTION TYPE z2ui5_cx_cgui_error
+      RAISE EXCEPTION TYPE z2ui5_cx_utk_util_error
         EXPORTING
           val = `SELECT_OPTION_NOT_AN_ATTRIBUTE - pass a PUBLIC attribute of the app`.
     ENDIF.
@@ -1049,7 +1049,7 @@ CLASS z2ui5_cl_cgui_selscreen IMPLEMENTATION.
       TRY.
           DATA(lo_table) = CAST cl_abap_tabledescr( cl_abap_typedescr=>describe_by_data( val ) ).
           DATA(lo_line) = CAST cl_abap_structdescr( lo_table->get_table_line_type( ) ).
-          ls_item-text = z2ui5_cl_cgui_context=>rtti_get_label_by_descr( lo_line->get_component_type( `LOW` ) ).
+          ls_item-text = z2ui5_cl_utk_util_context=>rtti_get_label_by_descr( lo_line->get_component_type( `LOW` ) ).
         CATCH cx_root ##NO_HANDLER.
       ENDTRY.
     ENDIF.
@@ -1241,14 +1241,14 @@ CLASS z2ui5_cl_cgui_selscreen IMPLEMENTATION.
       " the binding of the attribute - none without a client
       DATA(bind) = COND string( WHEN client IS BOUND THEN client->_bind( val ) ).
       result-bind = bind.
-    ELSEIF z2ui5_cl_cgui_context=>rtti_check_boolean( val ) = abap_true.
+    ELSEIF z2ui5_cl_utk_util_context=>rtti_check_boolean( val ) = abap_true.
       " a preview shows a flag as it is - every other field empty
       result-bind = COND #( WHEN val = abap_true THEN `true` ELSE `false` ).
     ENDIF.
 
     result-text = text.
     IF result-text IS INITIAL.
-      result-text = z2ui5_cl_cgui_context=>rtti_get_label( val ).
+      result-text = z2ui5_cl_utk_util_context=>rtti_get_label( val ).
     ENDIF.
     IF result-text IS INITIAL.
       result-text = result-name.
@@ -1262,7 +1262,7 @@ CLASS z2ui5_cl_cgui_selscreen IMPLEMENTATION.
       RETURN.
     ENDIF.
 
-    result = z2ui5_cl_cgui_context=>rtti_check_value_help( z2ui5_cl_cgui_context=>rtti_get_value_descr( val ) ).
+    result = z2ui5_cl_utk_util_context=>rtti_check_value_help( z2ui5_cl_utk_util_context=>rtti_get_value_descr( val ) ).
 
   ENDMETHOD.
 
@@ -1271,14 +1271,14 @@ CLASS z2ui5_cl_cgui_selscreen IMPLEMENTATION.
     IF mo_app IS NOT BOUND.
       RETURN.
     ENDIF.
-    result = z2ui5_cl_cgui_context=>attri_name_by_ref( app = mo_app
+    result = z2ui5_cl_utk_util_context=>attri_name_by_ref( app = mo_app
                                                        val = val ).
 
   ENDMETHOD.
 
   METHOD control_by_type.
 
-    IF z2ui5_cl_cgui_context=>rtti_check_boolean( val ) = abap_true.
+    IF z2ui5_cl_utk_util_context=>rtti_check_boolean( val ) = abap_true.
       result = cs_control-checkbox.
       RETURN.
     ENDIF.
@@ -1490,8 +1490,8 @@ CLASS z2ui5_cl_cgui_selscreen IMPLEMENTATION.
     IF help = abap_false OR mv_preview = abap_true OR client IS NOT BOUND.
       RETURN.
     ENDIF.
-    item-dtel = z2ui5_cl_cgui_context=>rtti_get_dtel_name( val ).
-    item-help = xsdbool( own = abap_true OR z2ui5_cl_cgui_context=>dtel_docu_check( item-dtel ) = abap_true ).
+    item-dtel = z2ui5_cl_utk_util_context=>rtti_get_dtel_name( val ).
+    item-help = xsdbool( own = abap_true OR z2ui5_cl_utk_util_context=>dtel_docu_check( item-dtel ) = abap_true ).
 
   ENDMETHOD.
 

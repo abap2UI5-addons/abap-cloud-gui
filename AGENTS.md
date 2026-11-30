@@ -13,7 +13,6 @@ list, ALV grid, messages. Language of code, comments, commits and docs:
 
 | Path | Content |
 |---|---|
-| `src/00` | the utilities: `z2ui5_cl_cgui_context` (its own RTTI and conversion helpers - the shared ones are ui-kit's, see the rules below) and `z2ui5_cx_cgui_error` |
 | `src/01` | the framework: `z2ui5_cl_cgui_report` (report runtime), `_selscreen`, `_list`, `_alv`, `_tree`, `_layout` (the layout dialog of the ALV), `_popup` (the types of the popups and the factory of ui-kit's popups with this addon's texts), `_variant` (selection variants on the selection screen; their store is ui-kit's). No table and no data element: the stores are ui-kit's |
 | `src/99` | samples `z2ui5_cl_cgui_app_smp_01` … `_11` |
 | `src/03` | the test set: the corpus reports of report2UI5 as converted (`z2ui5_cl_cgui_r2c_NN`), generated - never edit by hand, `UPDATE_SNAPSHOTS=1 npm run test:report2ui5` writes it. Only the reports of `CLOUD_READY` in `tools/report2ui5/test/corpus.mjs` - those that read no table and call no API ABAP Cloud lacks, so the package activates there too; the gate test's scratch copy leaves it out and lints the conversion of now under `src/r2c` |
@@ -24,7 +23,7 @@ list, ALV grid, messages. Language of code, comments, commits and docs:
 | `scripts/playground-runtime.mjs` | `runtime.json` of the site: what the abap2UI5 playground (https://abap2ui5.github.io/browser-playground/) needs beside a converted class - the classes and interfaces of `src/01` (it has no data element - the playground knows none), the objects of ui-kit the runtime calls, the demo tables SCARR, SPFLI, SFLIGHT and the structure SNODETEXT of `tools/report2ui5/test/ddic` (their rows: `test/runtime/seed.mjs`, filled in by the page). The page frames the playground's app-only view (`?embed=1&view=app`) with these files in the URL's fragment and follows its `postMessage`s: `status`, and `problems` (the abaplint errors that stopped a Run). The playground carries nothing of reports - keep it that way. Messages of the report's own message class show as their key there (its T100 is a table of open-abap and cannot be seeded). `node --test scripts/playground-runtime.test.mjs` |
 | `.github/abaplint` | the Cloud and 7.02 gate configs; `abaplint.jsonc` at the root is the v750 inner loop |
 
-Packages: utilities in `src/00`, samples in `src/99`.
+Packages: the runtime in `src/01`, samples in `src/99` - no utilities of its own (they are ui-kit's).
 
 Naming: every class is `Z2UI5_CL_CGUI_*` / `Z2UI5_CX_CGUI_*`, every interface
 `Z2UI5_IF_CGUI_*` (abaplint `object_naming`), at most 25 characters (namespace
@@ -41,7 +40,7 @@ and downportable to 7.02. Report and class generation runs in Node only
   `z2ui5_cl_ui5_view_builder`. Never the frozen `z2ui5_cl_xml_view` or
   anything under its `src/99`, never core internals such as
   `z2ui5_cl_ui5_util_context` (take a helper from ui-kit's util context, or
-  write it into `z2ui5_cl_cgui_context`).
+  ask for it in ui-kit's util context - see the rules below).
 - [ui-kit](https://github.com/abap2UI5-addons/ui-toolkit) — its `src/00` (util):
   `z2ui5_cl_utk_util_context` (ZIP, the XML reader, type kinds, time
   zones, conversion exits, the UI5 binding helpers, ...), `z2ui5_cl_utk_util_xlsx`
@@ -52,9 +51,11 @@ and downportable to 7.02. Report and class generation runs in Node only
   `_show_tr` (the transport request), every one created by
   `z2ui5_cl_cgui_popup` with this addon's texts and the report's event; and
   the two stores: `z2ui5_cl_utk_var_store` of its
-  `src/03` (var) (the selection variants, table `Z2UI5_UTK3`) and
-  `z2ui5_cl_utk_layo_store` of its `src/02` (layo)
-  (the ALV layouts, tables `Z2UI5_UTK1` / `Z2UI5_UTK2`). Pinned by commit in
+  `src/03` (var) (the selection variants, with `_var_sel`, `_var_pop_edit`,
+  `z2ui5_if_utk_var_source`, `z2ui5_utk_s_var_head`) and
+  `z2ui5_cl_utk_layo_store` of its `src/02` (layo) (the ALV layouts, with
+  `z2ui5_cl_utk_layo_db`, `z2ui5_utk_s_layo_pos`) - both in its one table
+  `Z2UI5_UTK1` (ui-kit's `Z2UI5_UTK2` / `Z2UI5_UTK3` are gone since 2026-11-29). Pinned by commit in
   `.github/deps.json`; the abaplint configs read the same branch (`main`) with a
   files glob that names these objects one by one - the other objects of
   `src/01` (pop), `src/03` (var) and `src/02` (layo) call each other and do not lint alone,
@@ -142,7 +143,7 @@ toolbar and the grid are not frozen.
   collide with the attributes of the report that inherits.
 - **Bound data is found by reference.** A field method of the selection
   screen gets the attribute itself (pass by reference) and hands it to
-  `client->_bind( )`; `z2ui5_cl_cgui_context=>attri_name_by_ref( )` finds its
+  `client->_bind( )`; `z2ui5_cl_utk_util_context=>attri_name_by_ref( )` finds its
   name the same way. A copy (a `VALUE( )` parameter, a local variable) binds
   nothing.
 - **Prefer an attribute name over a data reference** for state that
@@ -156,7 +157,7 @@ toolbar and the grid are not frozen.
   initial one as empty. DatePicker and TimePicker use `valueFormat`
   `yyyy-MM-dd` and `HH:mm:ss`.
 - **`IN` in the transpiled runtime** only knows `I EQ`, `E EQ`, `I CP`; the
-  samples use `z2ui5_cl_cgui_context=>range_check( )`.
+  samples use `z2ui5_cl_utk_util_context=>range_check( )`.
 - **A radio button's `select` fires at the button it deselects too** — before
   that button's `false` reaches the model, so a roundtrip from there carries
   two selected buttons. The user command of a group is wired only to the
@@ -215,13 +216,13 @@ toolbar and the grid are not frozen.
   output to the browser as a text file; SET / GET PARAMETER ID live in the
   browser's local storage; `cgui_run_in_background( )` runs a report without
   a browser, from an application job of the customer's. UTF-8, base64 and
-  URL escaping are `z2ui5_cl_cgui_context=>conv_*( )` / `url_escape( )` -
+  URL escaping are `z2ui5_cl_utk_util_context=>conv_*( )` / `url_escape( )` -
   the codepage classes named as strings, as abap2UI5 does it.
 - **The transpiled runtime differs - write what runs on both.** `CREATE DATA
   r LIKE tab` copies the rows along (`CLEAR` the new table); `SORT ... BY
   (otab)` and `SORT ... BY (name)` sort nothing (the ALV sorts with a merge
   sort of its own); `WIDTH`/`ALIGN`/`PAD` and `CURRENCY` of a string template
-  are ignored or not implemented (`z2ui5_cl_cgui_context=>text_align( )`, a
+  are ignored or not implemented (`z2ui5_cl_utk_util_context=>text_align( )`, a
   NUMC); `cl_abap_structdescr=>get( )` and `cl_abap_tabledescr=>get( )` are
   stubs (`create( )`); a parameter named like a reserved JavaScript word
   (`protected`) breaks the module; `round( )` takes `dec = 0` only. A data
@@ -255,17 +256,18 @@ toolbar and the grid are not frozen.
   screen calls `view_display( )` — unless a popup app was called in the same
   roundtrip (`mv_cgui_nav`).
 
-- **The utilities shared with abap-util are ui-kit's.** The Excel
-  workbooks (`z2ui5_cl_utk_util_xlsx`) and the helpers
-  `z2ui5_cl_cgui_context` had copied from abap-util's context class (ZIP,
-  the XML reader, type kinds, time zones, conversion exits, the UI5 binding
-  helpers - every method that was the same as the master) are called from
-  ui-kit's `z2ui5_cl_utk_util_context`; a fix goes to abap-util and from
-  there into ui-kit, never into a copy here. `z2ui5_cl_cgui_context` keeps
-  only what is this repository's own: the methods abap-util does not have,
-  and the few it writes its own way (`conv_get_xstring_by_string( )`,
-  `c_escape_xml( )`, the base64 and URL conversions, `conv_alpha_in( )`, ...).
-  Before adding a helper here, look in ui-kit's util context.
+- **Every utility is ui-kit's.** This repository keeps no utility class
+  of its own (until 2026-11 `z2ui5_cl_cgui_context` and `z2ui5_cx_cgui_error`):
+  the Excel workbooks (`z2ui5_cl_utk_util_xlsx`), every helper - ZIP, the XML
+  reader, type kinds, conversion exits, the field catalog of a table
+  (`rtti_get_t_comp`), select-options as text and as a check (`range_to_text`,
+  `range_check`), the value helps (`rtti_get_fixed_values`, `entity_select`,
+  `value_table_select`, `search_help_select`), the F1 texts - and the exception
+  (`z2ui5_cx_utk_util_error`) are ui-kit's copies of abap-util. A helper this
+  repository needs and ui-kit has not goes into abap-util (with its tests),
+  then into ui-kit, then it is called here - never a copy here (abap-util's
+  AGENTS.md, the rule both ways). `conv_alpha_in_by_type( )` is the ALPHA exit
+  of a field's data element (abap-util's `conv_alpha_in` pads to a length).
 
 ## report2UI5
 

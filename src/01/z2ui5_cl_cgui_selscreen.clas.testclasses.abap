@@ -87,7 +87,7 @@ CLASS ltcl_client IMPLEMENTATION.
 
   METHOD z2ui5_if_client~_bind.
 
-    result = |\{/{ z2ui5_cl_cgui_context=>attri_name_by_ref( app = mo_app
+    result = |\{/{ z2ui5_cl_utk_util_context=>attri_name_by_ref( app = mo_app
                                                              val = val ) }\}|.
 
   ENDMETHOD.

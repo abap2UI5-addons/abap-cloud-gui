@@ -48,7 +48,7 @@ Layout, formatting and behaviour of the classic report that the list, the ALV or
 | 48 | `END-OF-PAGE` | `end_of_page( )` - the footer the runtime writes at the end of every page |
 | 49 | `WRITE / 'continued'` | `write( )` |
 | 51 | `START-OF-SELECTION` | `start_of_selection( )` |
-| 54 | `IF s_skip IS NOT INITIAL AND gv_num IN s_skip` | `z2ui5_cl_cgui_context=>range_check( val range )` - IN outside ABAP SQL |
+| 54 | `IF s_skip IS NOT INITIAL AND gv_num IN s_skip` | `z2ui5_cl_utk_util_context=>range_check( val range )` - IN outside ABAP SQL |
 | 57 | `WRITE / gv_num HOTSPOT` | `write( )`, hotspot |
 | 58 | `HIDE gv_num` | `list( )->hide( )` - the value of the current line, its texts hotspots; restored in `at_line_selection( )` |
 | 62 | `NEW-PAGE NO-HEADING` | `list( )->new_page( )` |

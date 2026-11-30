@@ -1056,7 +1056,7 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
         IF lr_item->kind = cs_kind-checkbox.
           lr_item->flag = xsdbool( value IS NOT INITIAL ).
         ELSE.
-          lr_item->text = z2ui5_cl_cgui_context=>conv_to_text( value ).
+          lr_item->text = z2ui5_cl_utk_util_context=>conv_to_text( value ).
         ENDIF.
       ENDIF.
       IF color IS SUPPLIED.
@@ -1080,7 +1080,7 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
       IF lr_item->kind = cs_kind-checkbox.
         lr_item->flag = xsdbool( value IS NOT INITIAL ).
       ELSE.
-        lr_item->text = z2ui5_cl_cgui_context=>conv_to_text( value ).
+        lr_item->text = z2ui5_cl_utk_util_context=>conv_to_text( value ).
       ENDIF.
       IF color IS SUPPLIED.
         lr_item->color = color.
@@ -1189,10 +1189,10 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
           lv_number = val.
           result = |{ lv_number NUMBER = USER }|.
         ELSE.
-          result = z2ui5_cl_cgui_context=>conv_to_text( val ).
+          result = z2ui5_cl_utk_util_context=>conv_to_text( val ).
         ENDIF.
       CATCH cx_root.
-        result = z2ui5_cl_cgui_context=>conv_to_text( val ).
+        result = z2ui5_cl_utk_util_context=>conv_to_text( val ).
     ENDTRY.
 
     " NO-GROUPING: without the thousands separator
@@ -1459,12 +1459,12 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
           IF lr_item->kind = cs_kind-checkbox.
             lv_text = lv_text && COND string( WHEN lr_item->flag = abap_true THEN `[X]` ELSE `[ ]` ).
           ELSEIF lr_item->len > 0 AND lr_item->justify = cs_justify-right.
-            lv_text = lv_text && substring( val = z2ui5_cl_cgui_context=>text_align( val   = lr_item->text
+            lv_text = lv_text && substring( val = z2ui5_cl_utk_util_context=>text_align( val   = lr_item->text
                                                                                      width = lr_item->len
                                                                                      align = `RIGHT` )
                                             len = lr_item->len ).
           ELSEIF lr_item->len > 0 AND lr_item->justify = cs_justify-center.
-            lv_text = lv_text && substring( val = z2ui5_cl_cgui_context=>text_align( val   = lr_item->text
+            lv_text = lv_text && substring( val = z2ui5_cl_utk_util_context=>text_align( val   = lr_item->text
                                                                                      width = lr_item->len
                                                                                      align = `CENTER` )
                                             len = lr_item->len ).

@@ -137,10 +137,10 @@ CLASS z2ui5_cl_cgui_r2c_03 IMPLEMENTATION.
     lr_big = VALUE #( ( sign = 'I' option = 'GE' low = 10 ) ).
     cv_net = 0.
     LOOP AT it_items INTO ls_item.
-      IF z2ui5_cl_cgui_context=>range_check( val = ls_item-pos range = lr_pos ) = abap_false.
+      IF z2ui5_cl_utk_util_context=>range_check( val = ls_item-pos range = lr_pos ) = abap_false.
         CONTINUE.
       ENDIF.
-      IF z2ui5_cl_cgui_context=>range_check( val = ls_item-quantity range = lr_big ) = abap_true.
+      IF z2ui5_cl_utk_util_context=>range_check( val = ls_item-quantity range = lr_big ) = abap_true.
         cv_net = cv_net + ls_item-quantity * ls_item-price * ( 1 - iv_discount ).
       ELSE.
         cv_net = cv_net + ls_item-quantity * ls_item-price.

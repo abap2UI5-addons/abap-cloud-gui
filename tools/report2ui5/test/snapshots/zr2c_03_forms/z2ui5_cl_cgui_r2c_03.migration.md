@@ -33,7 +33,7 @@
 | 62 | `FORM total TABLES it_items STRUCTURE gs_template USING iv_discount ...` | private method `total( )` |
 | 67 | `RANGES lr_big FOR ls_item-quantity` | `DATA ... RANGE OF` |
 | 72 | `LOOP AT it_items INTO ls_item WHERE pos IN lr_pos` | `LOOP AT ...` and the WHERE as `IF ... CONTINUE. ENDIF.` at the top of the loop - `range_check( )` for the IN |
-| 73 | `IF ls_item-quantity IN lr_big` | `z2ui5_cl_cgui_context=>range_check( val range )` - IN outside ABAP SQL |
+| 73 | `IF ls_item-quantity IN lr_big` | `z2ui5_cl_utk_util_context=>range_check( val range )` - IN outside ABAP SQL |
 | 84 | `FORM output` | private method `output( )` |
 | 87 | `PERFORM write_item USING ls_item` | `write_item( )` |
 | 89 | `ULINE` | `list( )->uline( )` |

@@ -305,7 +305,7 @@ CLASS z2ui5_cl_cgui_alv DEFINITION PUBLIC FINAL CREATE PUBLIC.
       IMPORTING
         tab           TYPE STANDARD TABLE
       RETURNING
-        VALUE(result) TYPE z2ui5_cl_cgui_context=>ty_t_comp.
+        VALUE(result) TYPE z2ui5_cl_utk_util_context=>ty_t_comp.
 
     METHODS set_column_hidden
       IMPORTING
@@ -734,7 +734,7 @@ CLASS z2ui5_cl_cgui_alv DEFINITION PUBLIC FINAL CREATE PUBLIC.
     METHODS chart_value_select
       IMPORTING
         node    TYPE REF TO z2ui5_cl_ui5_view_builder
-        comps   TYPE z2ui5_cl_cgui_context=>ty_t_comp
+        comps   TYPE z2ui5_cl_utk_util_context=>ty_t_comp
         which   TYPE string
         current TYPE string
         client  TYPE REF TO z2ui5_if_client.
@@ -1105,7 +1105,7 @@ CLASS z2ui5_cl_cgui_alv DEFINITION PUBLIC FINAL CREATE PUBLIC.
       BEGIN OF ty_s_ordered,
         position TYPE i,
         seq      TYPE i,
-        comp     TYPE z2ui5_cl_cgui_context=>ty_s_comp,
+        comp     TYPE z2ui5_cl_utk_util_context=>ty_s_comp,
       END OF ty_s_ordered.
     TYPES ty_t_ordered TYPE STANDARD TABLE OF ty_s_ordered WITH EMPTY KEY.
 
@@ -1247,7 +1247,7 @@ CLASS z2ui5_cl_cgui_alv DEFINITION PUBLIC FINAL CREATE PUBLIC.
       IMPORTING
         node   TYPE REF TO z2ui5_cl_ui5_view_builder
         client TYPE REF TO z2ui5_if_client
-        comp   TYPE z2ui5_cl_cgui_context=>ty_s_comp
+        comp   TYPE z2ui5_cl_utk_util_context=>ty_s_comp
         column TYPE ty_s_column.
 
     METHODS render_subtotals
@@ -1271,7 +1271,7 @@ CLASS z2ui5_cl_cgui_alv DEFINITION PUBLIC FINAL CREATE PUBLIC.
       IMPORTING
         tab           TYPE STANDARD TABLE
       RETURNING
-        VALUE(result) TYPE z2ui5_cl_cgui_context=>ty_t_comp.
+        VALUE(result) TYPE z2ui5_cl_utk_util_context=>ty_t_comp.
 
     METHODS column_setting
       IMPORTING
@@ -1307,7 +1307,7 @@ CLASS z2ui5_cl_cgui_alv DEFINITION PUBLIC FINAL CREATE PUBLIC.
       IMPORTING
         node   TYPE REF TO z2ui5_cl_ui5_view_builder
         client TYPE REF TO z2ui5_if_client
-        comp   TYPE z2ui5_cl_cgui_context=>ty_s_comp
+        comp   TYPE z2ui5_cl_utk_util_context=>ty_s_comp
         column TYPE ty_s_column.
 
     METHODS render_sums
@@ -1318,7 +1318,7 @@ CLASS z2ui5_cl_cgui_alv DEFINITION PUBLIC FINAL CREATE PUBLIC.
     "! the binding of a cell in the user's format
     METHODS cell_binding
       IMPORTING
-        comp          TYPE z2ui5_cl_cgui_context=>ty_s_comp
+        comp          TYPE z2ui5_cl_utk_util_context=>ty_s_comp
         column        TYPE ty_s_column
       RETURNING
         VALUE(result) TYPE string.
@@ -1326,7 +1326,7 @@ CLASS z2ui5_cl_cgui_alv DEFINITION PUBLIC FINAL CREATE PUBLIC.
     "! a width for the column that fits its label and content
     METHODS column_width
       IMPORTING
-        comp          TYPE z2ui5_cl_cgui_context=>ty_s_comp
+        comp          TYPE z2ui5_cl_utk_util_context=>ty_s_comp
         tab           TYPE STANDARD TABLE
       RETURNING
         VALUE(result) TYPE string.
@@ -1341,7 +1341,7 @@ CLASS z2ui5_cl_cgui_alv DEFINITION PUBLIC FINAL CREATE PUBLIC.
     METHODS cell_to_text
       IMPORTING
         val           TYPE any
-        comp          TYPE z2ui5_cl_cgui_context=>ty_s_comp
+        comp          TYPE z2ui5_cl_utk_util_context=>ty_s_comp
       RETURNING
         VALUE(result) TYPE string.
 
@@ -2384,7 +2384,7 @@ CLASS z2ui5_cl_cgui_alv IMPLEMENTATION.
     IF result IS INITIAL.
       RETURN.
     ENDIF.
-    DATA(lt_comp) = z2ui5_cl_cgui_context=>rtti_get_t_comp( tab ).
+    DATA(lt_comp) = z2ui5_cl_utk_util_context=>rtti_get_t_comp( tab ).
     IF NOT line_exists( lt_comp[ name = result ] ).
       CLEAR result.
     ENDIF.
@@ -2413,7 +2413,7 @@ CLASS z2ui5_cl_cgui_alv IMPLEMENTATION.
     DATA(lo_box) = lo_dialog->ele( `content`
         )->ele( `VBox`
         )->a( n = `class` v = `sapUiSmallMargin` ).
-    LOOP AT z2ui5_cl_cgui_context=>rtti_get_t_comp( tab ) INTO DATA(ls_comp).
+    LOOP AT z2ui5_cl_utk_util_context=>rtti_get_t_comp( tab ) INTO DATA(ls_comp).
       IF column_skipped( ls_comp-name ) = abap_true.
         CONTINUE.
       ENDIF.
@@ -2743,7 +2743,7 @@ CLASS z2ui5_cl_cgui_alv IMPLEMENTATION.
     IF <range> IS INITIAL.
       RETURN.
     ENDIF.
-    result = z2ui5_cl_cgui_context=>range_check( val   = val
+    result = z2ui5_cl_utk_util_context=>range_check( val   = val
                                                  range = <range> ).
 
   ENDMETHOD.
@@ -2837,7 +2837,7 @@ CLASS z2ui5_cl_cgui_alv IMPLEMENTATION.
 
     DATA lv_seq TYPE i.
 
-    LOOP AT z2ui5_cl_cgui_context=>rtti_get_t_comp( tab ) INTO DATA(ls_comp).
+    LOOP AT z2ui5_cl_utk_util_context=>rtti_get_t_comp( tab ) INTO DATA(ls_comp).
       IF column_skipped( ls_comp-name ) = abap_true.
         CONTINUE.
       ENDIF.
@@ -3026,7 +3026,7 @@ CLASS z2ui5_cl_cgui_alv IMPLEMENTATION.
 
   METHOD sort_order.
 
-    DATA(lt_comp) = z2ui5_cl_cgui_context=>rtti_get_t_comp( tab ).
+    DATA(lt_comp) = z2ui5_cl_utk_util_context=>rtti_get_t_comp( tab ).
     LOOP AT sort_layout( ) INTO DATA(ls_order).
       IF line_exists( lt_comp[ name = ls_order-name ] ).
         INSERT ls_order INTO TABLE result.
@@ -3100,7 +3100,7 @@ CLASS z2ui5_cl_cgui_alv IMPLEMENTATION.
     DATA lt_group TYPE STANDARD TABLE OF ty_s_group WITH EMPTY KEY.
     DATA ls_row   TYPE z2ui5_cl_utk_pop_range=>ty_s_row.
 
-    DATA(lt_comp) = z2ui5_cl_cgui_context=>rtti_get_t_comp( tab ).
+    DATA(lt_comp) = z2ui5_cl_utk_util_context=>rtti_get_t_comp( tab ).
     LOOP AT mt_window_filter INTO DATA(ls_cond).
       READ TABLE lt_group ASSIGNING FIELD-SYMBOL(<group>) WITH KEY group = ls_cond-group.
       IF sy-subrc <> 0.
@@ -3203,7 +3203,7 @@ CLASS z2ui5_cl_cgui_alv IMPLEMENTATION.
     DATA lv_number   TYPE i.
     DATA lv_unit     TYPE string.
 
-    DATA(lt_comp) = z2ui5_cl_cgui_context=>rtti_get_t_comp( tab ).
+    DATA(lt_comp) = z2ui5_cl_utk_util_context=>rtti_get_t_comp( tab ).
     DATA(lt_group) = mt_column.
     DELETE lt_group WHERE subtotal = abap_false OR sort IS INITIAL.
     SORT lt_group BY sort_seq name.
@@ -3397,7 +3397,7 @@ CLASS z2ui5_cl_cgui_alv IMPLEMENTATION.
           lv_text = substring( val = lv_text len = ls_width-width ).
         ENDIF.
         IF ls_width-right = abap_true.
-          lv_line = |{ lv_line }{ z2ui5_cl_cgui_context=>text_align( val   = lv_text
+          lv_line = |{ lv_line }{ z2ui5_cl_utk_util_context=>text_align( val   = lv_text
                                                                        width = ls_width-width
                                                                        align = `RIGHT` ) } |.
         ELSE.
@@ -3523,7 +3523,7 @@ CLASS z2ui5_cl_cgui_alv IMPLEMENTATION.
 
   METHOD has_box_field.
 
-    DATA(lt_comp) = z2ui5_cl_cgui_context=>rtti_get_t_comp( tab ).
+    DATA(lt_comp) = z2ui5_cl_utk_util_context=>rtti_get_t_comp( tab ).
     DATA(lv_box) = get_box_field( ).
     result = xsdbool( line_exists( lt_comp[ name = lv_box ] ) ).
 
@@ -3624,7 +3624,7 @@ CLASS z2ui5_cl_cgui_alv IMPLEMENTATION.
     DATA lv_seq     TYPE i.
 
     " in the order of the components - a position set comes first
-    LOOP AT z2ui5_cl_cgui_context=>rtti_get_t_comp( tab ) INTO DATA(ls_comp).
+    LOOP AT z2ui5_cl_utk_util_context=>rtti_get_t_comp( tab ) INTO DATA(ls_comp).
       IF column_skipped( ls_comp-name ) = abap_true.
         CONTINUE.
       ENDIF.
@@ -3719,7 +3719,7 @@ CLASS z2ui5_cl_cgui_alv IMPLEMENTATION.
       lo_table->a( n = `fixedColumnCount` v = |{ lv_fixed }| ).
     ENDIF.
 
-    DATA(lt_comp) = z2ui5_cl_cgui_context=>rtti_get_t_comp( tab ).
+    DATA(lt_comp) = z2ui5_cl_utk_util_context=>rtti_get_t_comp( tab ).
     IF mv_color_field IS NOT INITIAL AND line_exists( lt_comp[ name = mv_color_field ] ).
       lo_table->ele( n = `rowSettingsTemplate` ns = `table`
           )->tag( n = `RowSettings` ns = `table`
@@ -4378,19 +4378,19 @@ CLASS z2ui5_cl_cgui_alv IMPLEMENTATION.
       IF lv_xlsx IS NOT INITIAL.
         client->follow_up_action( val   = client->cs_event-download_b64_file
                                   t_arg = VALUE #( ( |data:{ z2ui5_cl_utk_util_xlsx=>mime_type };base64,|
-                                                  && z2ui5_cl_cgui_context=>conv_encode_x_base64( lv_xlsx ) )
+                                                  && z2ui5_cl_utk_util_context=>conv_encode_x_base64( lv_xlsx ) )
                                                    ( |{ lv_name }.xlsx| ) ) ).
         RETURN.
       ENDIF.
     ENDIF.
 
     " UTF-8 with a byte order mark - Excel reads the umlauts right then
-    DATA(lv_csv) = z2ui5_cl_cgui_context=>conv_get_xstring_by_string( to_csv( tab ) ).
+    DATA(lv_csv) = z2ui5_cl_utk_util_context=>conv_get_xstring_by_string( to_csv( tab ) ).
     DATA(lv_bom) = CONV xstring( `EFBBBF` ).
     CONCATENATE lv_bom lv_csv INTO lv_csv IN BYTE MODE.
 
     client->follow_up_action( val   = client->cs_event-download_b64_file
-                              t_arg = VALUE #( ( |data:text/csv;charset=utf-8;base64,{ z2ui5_cl_cgui_context=>conv_encode_x_base64( lv_csv ) }| )
+                              t_arg = VALUE #( ( |data:text/csv;charset=utf-8;base64,{ z2ui5_cl_utk_util_context=>conv_encode_x_base64( lv_csv ) }| )
                                                ( |{ lv_name }.csv| ) ) ).
 
   ENDMETHOD.
@@ -4604,7 +4604,7 @@ CLASS z2ui5_cl_cgui_alv IMPLEMENTATION.
     DATA(lt_layout) = get_layout( tab ).
     READ TABLE lt_layout INTO DATA(ls_layout) WITH KEY name = name.
     result-title = COND #( WHEN ls_layout-text IS NOT INITIAL THEN ls_layout-text ELSE name ).
-    DATA(lt_comp) = z2ui5_cl_cgui_context=>rtti_get_t_comp( tab ).
+    DATA(lt_comp) = z2ui5_cl_utk_util_context=>rtti_get_t_comp( tab ).
     READ TABLE lt_comp INTO DATA(ls_comp) WITH KEY name = name.
     CASE ls_comp-type_kind.
       WHEN cl_abap_typedescr=>typekind_date.

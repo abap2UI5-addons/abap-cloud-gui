@@ -8,7 +8,7 @@
 "!   popups            POPUP_TO_DECIDE, POPUP_GET_VALUES and a selection
 "!                     screen as popup (CALL SELECTION-SCREEN)
 "!   SUBMIT            the flight report sample 05, with the airline
-"!   variants          on the server (table Z2UI5_UTK3 of ui-kit): shared,
+"!   variants          on the server (table Z2UI5_UTK1 of ui-kit): shared,
 "!                     protected, dynamic dates
 "! Start it with ?app_start=z2ui5_cl_cgui_app_smp_08 - or with values and
 "! without selection screen: &p_carrid=LH&skip_screen=X
@@ -167,9 +167,9 @@ CLASS z2ui5_cl_cgui_app_smp_08 IMPLEMENTATION.
 
     CLEAR mt_result.
     LOOP AT mt_flight INTO DATA(ls_flight).
-      IF z2ui5_cl_cgui_context=>range_check( val   = ls_flight-fldate
+      IF z2ui5_cl_utk_util_context=>range_check( val   = ls_flight-fldate
                                              range = s_fldate ) = abap_false
-          OR z2ui5_cl_cgui_context=>range_check( val   = ls_flight-connid
+          OR z2ui5_cl_utk_util_context=>range_check( val   = ls_flight-connid
                                                  range = s_connid ) = abap_false
           OR ( p_carrid IS NOT INITIAL AND ls_flight-carrid <> p_carrid )
           OR ( p_full = abap_true AND ls_flight-seatsocc < ls_flight-seatsmax ).

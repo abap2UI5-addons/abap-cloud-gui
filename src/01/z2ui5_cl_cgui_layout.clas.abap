@@ -58,7 +58,7 @@ CLASS z2ui5_cl_cgui_layout DEFINITION PUBLIC FINAL CREATE PRIVATE.
     TYPES ty_t_saved TYPE z2ui5_cl_utk_layo_store=>ty_t_saved.
 
     "! the server store of the layouts - ui-kit's z2ui5_cl_utk_layo_store
-    "! (tables Z2UI5_UTK1 and Z2UI5_UTK2) with the texts of this addon
+    "! (table Z2UI5_UTK1) with the texts of this addon
     CLASS-METHODS store
       RETURNING
         VALUE(result) TYPE REF TO z2ui5_cl_utk_layo_store.

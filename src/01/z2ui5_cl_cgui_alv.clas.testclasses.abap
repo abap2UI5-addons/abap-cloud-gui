@@ -118,14 +118,14 @@ CLASS ltcl_client IMPLEMENTATION.
 
   METHOD z2ui5_if_client~_bind.
 
-    result = |\{/{ z2ui5_cl_cgui_context=>attri_name_by_ref( app = mo_app
+    result = |\{/{ z2ui5_cl_utk_util_context=>attri_name_by_ref( app = mo_app
                                                              val = val ) }\}|.
 
   ENDMETHOD.
 
   METHOD z2ui5_if_client~_bind_path.
 
-    result = |/{ z2ui5_cl_cgui_context=>attri_name_by_ref( app = mo_app
+    result = |/{ z2ui5_cl_utk_util_context=>attri_name_by_ref( app = mo_app
                                                           val = val ) }|.
 
   ENDMETHOD.
@@ -135,7 +135,7 @@ CLASS ltcl_client IMPLEMENTATION.
     mv_window       = window.
     mv_window_total = total.
     mv_window_event = event.
-    result = |\{/{ z2ui5_cl_cgui_context=>attri_name_by_ref( app = mo_app
+    result = |\{/{ z2ui5_cl_utk_util_context=>attri_name_by_ref( app = mo_app
                                                              val = val ) }\}|.
 
   ENDMETHOD.

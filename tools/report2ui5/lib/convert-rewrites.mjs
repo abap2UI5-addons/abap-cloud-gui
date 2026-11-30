@@ -287,7 +287,7 @@ export const rewritesMethods = {
       const toks = cmp.getTokens();
       ov.set(key(toks[0]), text);
       for (const t of toks.slice(1)) ov.set(key(t), null);
-      this.mapOnce(s, cmp, "`z2ui5_cl_cgui_context=>range_check( val range )` - IN outside ABAP SQL");
+      this.mapOnce(s, cmp, "`z2ui5_cl_utk_util_context=>range_check( val range )` - IN outside ABAP SQL");
     }
     this.strictSql(s, ov);
     this.gridRewrites(toks, ov, ctx);
@@ -298,7 +298,7 @@ export const rewritesMethods = {
   /**
    * `x [NOT] IN range` (a Compare, or the ComponentCompare of a LOOP ...
    * WHERE with `prefix` as the work area the component is read from) as a
-   * call of z2ui5_cl_cgui_context=>range_check( ) - the samples' rule
+   * call of z2ui5_cl_utk_util_context=>range_check( ) - the samples' rule
    * (AGENTS.md): IN of the transpiled runtime knows I EQ, E EQ and I CP only,
    * and a select-option holds BT, GE, NE, ... On a system both are the same.
    * ABAP SQL keeps its IN (an SQLCompare). undefined when cmp is no IN on a
@@ -315,7 +315,7 @@ export const rewritesMethods = {
     const negate = ch.slice(0, at).filter((c) => isToken(c) && uc(c.get().getStr()) === "NOT").length % 2 === 1;
     let val = nodeText(left, ov);
     if (prefix !== undefined) val = lc(val) === "table_line" ? prefix.replace(/(->|-)$/, "") : `${prefix}${val}`;
-    return `z2ui5_cl_cgui_context=>range_check( val = ${val} range = ${nodeText(right, ov)} ) = ${negate ? "abap_false" : "abap_true"}`;
+    return `z2ui5_cl_utk_util_context=>range_check( val = ${val} range = ${nodeText(right, ov)} ) = ${negate ? "abap_false" : "abap_true"}`;
   },
 
 
