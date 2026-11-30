@@ -24,7 +24,7 @@ import { migrationReport } from "./lib/report.mjs";
 
 const USAGE = `usage: node tools/report2ui5/cli.mjs <report.prog.abap> [options]
 
-  --class <name>   name of the generated class (default: zcl_ + the report name)
+  --class <name>   name of the generated class (default: zflights → zcl_flights - cl_ after a Z or Y, else zcl_ before the name)
   --out <dir>      output folder (default: the current folder)
   --texts <file>   the report's .prog.xml with its text pool (default: beside the source)
   --includes <dir> where the report's INCLUDEs are, as abapGit writes them: <include>.prog.abap
