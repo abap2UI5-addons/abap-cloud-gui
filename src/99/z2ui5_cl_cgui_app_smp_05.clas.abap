@@ -109,7 +109,7 @@ CLASS z2ui5_cl_cgui_app_smp_05 IMPLEMENTATION.
     " on an SAP system: SELECT ... WHERE fldate IN @s_fldate - range_check( )
     " is the same test for an internal table, and runs everywhere
     LOOP AT mt_flight INTO DATA(ls_flight).
-      IF z2ui5_cl_cgui_context=>range_check( val   = ls_flight-fldate
+      IF z2ui5_cl_utk_util_context=>range_check( val   = ls_flight-fldate
                                              range = s_fldate ) = abap_false.
         CONTINUE.
       ENDIF.

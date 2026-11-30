@@ -690,7 +690,7 @@ CLASS z2ui5_cl_cgui_tree IMPLEMENTATION.
       CATCH cx_sy_move_cast_error.
         " a single value - one column
         INSERT VALUE #( name = `VALUE`
-                        text = z2ui5_cl_cgui_context=>rtti_get_label( data ) ) INTO TABLE mt_column.
+                        text = z2ui5_cl_utk_util_context=>rtti_get_label( data ) ) INTO TABLE mt_column.
         RETURN.
     ENDTRY.
 
@@ -702,7 +702,7 @@ CLASS z2ui5_cl_cgui_tree IMPLEMENTATION.
       IF ls_comp-type->kind <> cl_abap_typedescr=>kind_elem.
         CONTINUE.
       ENDIF.
-      DATA(lv_text) = z2ui5_cl_cgui_context=>rtti_get_label_by_descr( ls_comp-type ).
+      DATA(lv_text) = z2ui5_cl_utk_util_context=>rtti_get_label_by_descr( ls_comp-type ).
       INSERT VALUE #( name  = ls_comp-name
                       text  = COND #( WHEN lv_text IS NOT INITIAL THEN lv_text ELSE ls_comp-name )
                       align = COND #( WHEN z2ui5_cl_cgui_alv=>is_numeric( ls_comp-type->type_kind ) = abap_true
@@ -729,7 +729,7 @@ CLASS z2ui5_cl_cgui_tree IMPLEMENTATION.
       " an initial value stays empty - the sums of a parent leave the fields
       " of the leaves blank instead of 0000 and 0.00
       INSERT COND string( WHEN <value> IS ASSIGNED AND <value> IS NOT INITIAL
-                          THEN z2ui5_cl_cgui_context=>conv_to_text( <value> ) )
+                          THEN z2ui5_cl_utk_util_context=>conv_to_text( <value> ) )
              INTO TABLE result.
     ENDLOOP.
 

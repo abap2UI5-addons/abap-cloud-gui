@@ -347,7 +347,7 @@ CLASS z2ui5_cl_cgui_salv_table IMPLEMENTATION.
     mr_table = REF #( t_table ).
     CLEAR mv_table.
     IF go_report IS BOUND.
-      mv_table = z2ui5_cl_cgui_context=>attri_name_by_ref( app = go_report
+      mv_table = z2ui5_cl_utk_util_context=>attri_name_by_ref( app = go_report
                                                            val = t_table ).
     ENDIF.
 

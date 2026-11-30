@@ -29,7 +29,7 @@
 "!                         authorization, no report
 "! The runtime shows the selection screen, runs the blocks on Execute (F8),
 "! shows the output and goes back on Back (F3). The values of the selection
-"! screen can be saved as variants, kept in table Z2UI5_UTK3 of ui-kit per report,
+"! screen can be saved as variants, kept in table Z2UI5_UTK1 of ui-kit per report,
 "! in a store of your own or in the browser's local storage
 "! (set_variant_store( )) - start with one by
 "! set_variant( ) in initialization( ) or with the URL parameter
@@ -1138,14 +1138,14 @@ CLASS z2ui5_cl_cgui_report DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
       IMPORTING
         name TYPE clike.
 
-    "! keep the selection variants in store instead of table Z2UI5_UTK3 (ui-kit)
+    "! keep the selection variants in store instead of table Z2UI5_UTK1 (ui-kit)
     "! (ui-kit's z2ui5_cl_utk_var_store, the default) - set it in initialization( ).
     "! Without a store the variants are kept in the browser's local storage
     METHODS set_variant_store
       IMPORTING
         store TYPE REF TO z2ui5_cl_utk_var_store OPTIONAL.
 
-    "! keep the ALV layouts in store instead of tables Z2UI5_UTK1 / Z2UI5_UTK2
+    "! keep the ALV layouts in store instead of table Z2UI5_UTK1
     "! (ui-kit's z2ui5_cl_utk_layo_store, the default) - set it in initialization( ).
     "! Without a store the layouts are kept with the selection variants
     METHODS set_layout_store
@@ -2830,7 +2830,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     IF sy-subrc <> 0.
       RETURN.
     ENDIF.
-    DATA(lt_text) = z2ui5_cl_cgui_context=>dtel_docu_read( ls_field-dtel ).
+    DATA(lt_text) = z2ui5_cl_utk_util_context=>dtel_docu_read( ls_field-dtel ).
     IF lt_text IS INITIAL.
       message( 'No documentation is available'(040) ).
       RETURN.
@@ -3207,7 +3207,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
   METHOD z2ui5_if_cgui_files~download.
 
     client->follow_up_action( val   = client->cs_event-download_b64_file
-                              t_arg = VALUE #( ( |data:{ mime };base64,{ z2ui5_cl_cgui_context=>conv_encode_x_base64( content ) }| )
+                              t_arg = VALUE #( ( |data:{ mime };base64,{ z2ui5_cl_utk_util_context=>conv_encode_x_base64( content ) }| )
                                                ( name ) ) ).
 
   ENDMETHOD.
@@ -3277,7 +3277,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
       RETURN.
     ENDIF.
     ASSIGN lr_val->* TO <field_val>.
-    DATA(lo_descr) = z2ui5_cl_cgui_context=>rtti_get_value_descr( <field_val> ).
+    DATA(lo_descr) = z2ui5_cl_utk_util_context=>rtti_get_value_descr( <field_val> ).
     " what the user typed with a * or + restricts the hit list, as in SAP GUI
     DATA(lv_pattern) = ``.
     IF cl_abap_typedescr=>describe_by_data( <field_val> )->kind = cl_abap_typedescr=>kind_elem.
@@ -3315,7 +3315,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     IF sy-subrc <> 0 OR lr_mc->entity IS INITIAL.
       RETURN.
     ENDIF.
-    DATA(lr_entity) = z2ui5_cl_cgui_context=>entity_select( entity  = lr_mc->entity
+    DATA(lr_entity) = z2ui5_cl_utk_util_context=>entity_select( entity  = lr_mc->entity
                                                             column  = lr_mc->entity_elem
                                                             pattern = pattern ).
     IF lr_entity IS NOT BOUND.
@@ -3349,10 +3349,10 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     DATA(lv_key) = to_upper( field ).
     READ TABLE mt_cgui_field REFERENCE INTO DATA(lr_mc) WITH KEY name = lv_key.
     IF sy-subrc = 0 AND lr_mc->matchcode IS NOT INITIAL.
-      DATA(ls_mc) = VALUE z2ui5_cl_cgui_context=>ty_s_search_help( name  = lr_mc->matchcode
+      DATA(ls_mc) = VALUE z2ui5_cl_utk_util_context=>ty_s_search_help( name  = lr_mc->matchcode
                                                                   field = matchcode_field( lr_mc->matchcode ) ).
       IF ls_mc-field IS NOT INITIAL.
-        DATA(lr_mc_hits) = z2ui5_cl_cgui_context=>search_help_select( ls_mc ).
+        DATA(lr_mc_hits) = z2ui5_cl_utk_util_context=>search_help_select( ls_mc ).
         IF lr_mc_hits IS BOUND.
           ASSIGN lr_mc_hits->* TO <tab>.
           IF <tab> IS NOT INITIAL.
@@ -3374,7 +3374,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     DATA lt_value TYPE ty_t_cgui_value.
     FIELD-SYMBOLS <tab> TYPE STANDARD TABLE.
 
-    DATA(lt_fix) = z2ui5_cl_cgui_context=>rtti_get_fixed_values( descr ).
+    DATA(lt_fix) = z2ui5_cl_utk_util_context=>rtti_get_fixed_values( descr ).
     IF lt_fix IS NOT INITIAL.
       LOOP AT lt_fix REFERENCE INTO DATA(lr_fix).
         INSERT VALUE #( value = lr_fix->low
@@ -3388,9 +3388,9 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     ENDIF.
 
     " the search help of the data element - its hit list without a dialog
-    DATA(ls_help) = z2ui5_cl_cgui_context=>rtti_get_search_help( descr ).
+    DATA(ls_help) = z2ui5_cl_utk_util_context=>rtti_get_search_help( descr ).
     IF ls_help-name IS NOT INITIAL.
-      DATA(lr_hits) = z2ui5_cl_cgui_context=>search_help_select( ls_help ).
+      DATA(lr_hits) = z2ui5_cl_utk_util_context=>search_help_select( ls_help ).
       IF lr_hits IS BOUND.
         ASSIGN lr_hits->* TO <tab>.
         IF <tab> IS NOT INITIAL.
@@ -3404,9 +3404,9 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     ENDIF.
 
     " the value table with the texts of its text table
-    DATA(ls_table) = z2ui5_cl_cgui_context=>rtti_get_value_table( descr ).
+    DATA(ls_table) = z2ui5_cl_utk_util_context=>rtti_get_value_table( descr ).
     IF ls_table-table IS NOT INITIAL.
-      DATA(lr_rows) = z2ui5_cl_cgui_context=>value_table_select( table   = ls_table
+      DATA(lr_rows) = z2ui5_cl_utk_util_context=>value_table_select( table   = ls_table
                                                                  pattern = pattern ).
       IF lr_rows IS BOUND.
         ASSIGN lr_rows->* TO <tab>.
@@ -4382,7 +4382,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
         CONTINUE.
       ENDIF.
       ASSIGN lr_val->* TO <alpha_val>.
-      z2ui5_cl_cgui_context=>conv_alpha_in( CHANGING val = <alpha_val> ).
+      z2ui5_cl_utk_util_context=>conv_alpha_in_by_type( CHANGING val = <alpha_val> ).
     ENDLOOP.
 
   ENDMETHOD.
@@ -4478,7 +4478,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
     TRY.
         z2ui5_cl_cgui_memory=>memory_id_store( memory_ctx( ) ).
-      CATCH z2ui5_cx_cgui_error INTO DATA(lx_error).
+      CATCH z2ui5_cx_utk_util_error INTO DATA(lx_error).
         message( text = lx_error->get_text( )
                  type = `W` ).
     ENDTRY.
@@ -4520,7 +4520,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
           message( text = 'User parameters saved'(059)
                    type = `S` ).
         ENDIF.
-      CATCH z2ui5_cx_cgui_error INTO DATA(lx_error).
+      CATCH z2ui5_cx_utk_util_error INTO DATA(lx_error).
         message( text = lx_error->get_text( )
                  type = `W` ).
     ENDTRY.
@@ -4533,7 +4533,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
         z2ui5_cl_cgui_memory=>param_set( ctx   = memory_ctx( )
                                          id    = id
                                          value = value ).
-      CATCH z2ui5_cx_cgui_error INTO DATA(lx_error).
+      CATCH z2ui5_cx_utk_util_error INTO DATA(lx_error).
         message( text = lx_error->get_text( )
                  type = `W` ).
     ENDTRY.
@@ -4609,7 +4609,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
           message( text = 'Customizing parameters saved'(067)
                    type = `S` ).
         ENDIF.
-      CATCH z2ui5_cx_cgui_error INTO DATA(lx_error).
+      CATCH z2ui5_cx_utk_util_error INTO DATA(lx_error).
         message( text = lx_error->get_text( )
                  type = `E` ).
     ENDTRY.
@@ -5045,7 +5045,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
     TRY.
         z2ui5_cl_cgui_memory=>draft_keep( memory_ctx( ) ).
-      CATCH z2ui5_cx_cgui_error INTO DATA(lx_error).
+      CATCH z2ui5_cx_utk_util_error INTO DATA(lx_error).
         message( text = lx_error->get_text( )
                  type = `E` ).
     ENDTRY.
@@ -5065,7 +5065,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
     TRY.
         z2ui5_cl_cgui_memory=>draft_drop( memory_ctx( ) ).
-      CATCH z2ui5_cx_cgui_error INTO DATA(lx_error).
+      CATCH z2ui5_cx_utk_util_error INTO DATA(lx_error).
         message( text = lx_error->get_text( )
                  type = `E` ).
     ENDTRY.
@@ -5247,7 +5247,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
         CONTINUE.
       ENDIF.
       ASSIGN lr_val->* TO <field_val>.
-      DATA(lo_descr) = z2ui5_cl_cgui_context=>rtti_get_value_descr( <field_val> ).
+      DATA(lo_descr) = z2ui5_cl_utk_util_context=>rtti_get_value_descr( <field_val> ).
       IF lo_descr IS NOT BOUND OR lo_descr->type_kind <> cl_abap_typedescr=>typekind_date.
         CONTINUE.
       ENDIF.
@@ -5304,7 +5304,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     TRY.
         DATA(lv_name) = z2ui5_cl_cgui_memory=>variant_save( ctx   = memory_ctx( )
                                                             popup = popup ).
-      CATCH z2ui5_cx_cgui_error INTO DATA(lx_error).
+      CATCH z2ui5_cx_utk_util_error INTO DATA(lx_error).
         message( text = lx_error->get_text( )
                  type = `E` ).
         RETURN.
@@ -5320,7 +5320,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     TRY.
         z2ui5_cl_cgui_memory=>variant_delete( ctx  = memory_ctx( )
                                               name = name ).
-      CATCH z2ui5_cx_cgui_error INTO DATA(lx_error).
+      CATCH z2ui5_cx_utk_util_error INTO DATA(lx_error).
         message( text = lx_error->get_text( )
                  type = `E` ).
         RETURN.
@@ -5730,7 +5730,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
         CONTINUE.
       ENDIF.
       ASSIGN lr_val->* TO <field_val>.
-      IF z2ui5_cl_cgui_context=>value_check( <field_val> ) = abap_false.
+      IF z2ui5_cl_utk_util_context=>value_check( <field_val> ) = abap_false.
         message( text  = replace( val  = 'Enter an allowed value for &1'(035)
                                   sub  = `&1`
                                   with = lr_field->text )
@@ -6455,7 +6455,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
     level_open( ).
     CLEAR: mr_cgui_alv, mr_cgui_alv_box, mr_cgui_alv_page, mt_cgui_alv_index, mt_cgui_alv_order.
-    mv_cgui_alv_name = z2ui5_cl_cgui_context=>attri_name_by_ref( app = me
+    mv_cgui_alv_name = z2ui5_cl_utk_util_context=>attri_name_by_ref( app = me
                                                                  val = tab ).
     IF mv_cgui_alv_name IS INITIAL.
       CREATE DATA mr_cgui_alv LIKE tab.
@@ -7230,7 +7230,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
     client->follow_up_action( val   = client->cs_event-download_b64_file
                               t_arg = VALUE #( ( |data:application/pdf;base64,| &&
-                                                 z2ui5_cl_cgui_context=>conv_encode_x_base64( lv_file ) )
+                                                 z2ui5_cl_utk_util_context=>conv_encode_x_base64( lv_file ) )
                                                ( |{ mv_cgui_title }.pdf| ) ) ).
 
   ENDMETHOD.
@@ -7359,7 +7359,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     TRY.
         z2ui5_cl_cgui_memory=>variant_put( ctx     = memory_ctx( )
                                            variant = variant ).
-      CATCH z2ui5_cx_cgui_error INTO DATA(lx_error).
+      CATCH z2ui5_cx_utk_util_error INTO DATA(lx_error).
         message( text = lx_error->get_text( )
                  type = `E` ).
         RETURN.
@@ -7373,7 +7373,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     TRY.
         z2ui5_cl_cgui_memory=>variant_remove( ctx  = memory_ctx( )
                                               name = name ).
-      CATCH z2ui5_cx_cgui_error INTO DATA(lx_error).
+      CATCH z2ui5_cx_utk_util_error INTO DATA(lx_error).
         message( text = lx_error->get_text( )
                  type = `E` ).
         RETURN.

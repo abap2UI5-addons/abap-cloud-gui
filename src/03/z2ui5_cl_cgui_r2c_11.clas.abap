@@ -49,7 +49,7 @@ CLASS z2ui5_cl_cgui_r2c_11 IMPLEMENTATION.
     FIELD-SYMBOLS <gv_number> TYPE i.
 
     DO 20 TIMES.
-      IF z2ui5_cl_cgui_context=>range_check( val = sy-index range = s_range ) = abap_true.
+      IF z2ui5_cl_utk_util_context=>range_check( val = sy-index range = s_range ) = abap_true.
         APPEND sy-index TO gt_numbers.
       ENDIF.
     ENDDO.

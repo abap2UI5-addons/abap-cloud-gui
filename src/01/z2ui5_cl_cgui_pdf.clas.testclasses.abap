@@ -20,7 +20,7 @@ CLASS ltcl_test IMPLEMENTATION.
 
   METHOD text.
 
-    result = z2ui5_cl_cgui_context=>conv_get_string_by_xstring( val ).
+    result = z2ui5_cl_utk_util_context=>conv_get_string_by_xstring( val ).
 
   ENDMETHOD.
 

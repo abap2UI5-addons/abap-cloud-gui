@@ -118,7 +118,7 @@ CLASS z2ui5_cl_cgui_browser IMPLEMENTATION.
     CLEAR html_errors.
     DATA(lv_html) = html_string.
     IF lv_html IS INITIAL AND html_xstring IS NOT INITIAL.
-      lv_html = z2ui5_cl_cgui_context=>conv_get_string_by_xstring( html_xstring ).
+      lv_html = z2ui5_cl_utk_util_context=>conv_get_string_by_xstring( html_xstring ).
     ENDIF.
     IF lv_html IS INITIAL.
       LOOP AT html INTO DATA(lv_line).
@@ -153,7 +153,7 @@ CLASS z2ui5_cl_cgui_browser IMPLEMENTATION.
 
     DATA(lv_xml) = xml_string.
     IF lv_xml IS INITIAL AND xml_xstring IS NOT INITIAL.
-      lv_xml = z2ui5_cl_cgui_context=>conv_get_string_by_xstring( xml_xstring ).
+      lv_xml = z2ui5_cl_utk_util_context=>conv_get_string_by_xstring( xml_xstring ).
     ENDIF.
     DATA(lv_html) = |<pre>{ escape( val    = lv_xml
                                     format = cl_abap_format=>e_html_text ) }</pre>|.

@@ -60,7 +60,7 @@ What it is not:
   utilities (the Excel workbooks, ZIP, XML, conversions), its popups (decide,
   confirm, inform, values, value help, multiple selection, file upload,
   transport request) and its stores of the selection variants and the ALV
-  layouts (tables `Z2UI5_UTK3`, `Z2UI5_UTK1`, `Z2UI5_UTK2`)
+  layouts (table `Z2UI5_UTK1`)
 
 **Variants and layouts moved to ui-kit (2026-11).** The selection variants
 and the ALV layouts are kept in ui-kit's tables now; this repository has no
@@ -138,10 +138,10 @@ is a complete report.
 | `z2ui5_cl_cgui_alv` | `CL_SALV_TABLE` — columns and headers from RTTI/DDIC, sort, filter, double click |
 | `z2ui5_cl_cgui_tree` | `CL_SALV_TREE` — an ALV tree with lazy nodes and checkboxes |
 | `z2ui5_cl_cgui_variant` | selection variants — get, save, delete, start with a variant |
-| `z2ui5_cl_utk_var_store` (ui-kit) | the server store of the selection variants — table `Z2UI5_UTK3`, shared and protected variants |
-| `z2ui5_cl_cgui_layout`, `z2ui5_cl_utk_layo_store` (ui-kit) | the ALV layout dialog and the store of the layouts — tables `Z2UI5_UTK1` / `Z2UI5_UTK2`, shared, protected and a default per user |
+| `z2ui5_cl_utk_var_store` (ui-kit) | the server store of the selection variants — table `Z2UI5_UTK1`, shared and protected variants |
+| `z2ui5_cl_cgui_layout`, `z2ui5_cl_utk_layo_store` (ui-kit) | the ALV layout dialog and the store of the layouts — table `Z2UI5_UTK1`, shared, protected and a default per user |
 | `z2ui5_cl_cgui_popup` | the popups of ui-kit with the texts of this addon - decide, confirm, values, value help, multiple selection, upload, transport request |
-| `z2ui5_cl_cgui_context` | helpers — among them `range_check( )`, the `IN` of a select-option for internal tables |
+| `z2ui5_cl_utk_util_context` (ui-kit) | every helper — among them `range_check( )`, the `IN` of a select-option for internal tables |
 
 Everything is ABAP Cloud ready, transpilable to Node and downportable to
 7.02: classes, two interfaces, the two tables with their data elements -
@@ -623,7 +623,7 @@ of an abapGit export.
 Known limitations:
 
 - In the transpiled JavaScript runtime, `IN` only knows `I EQ`, `E EQ` and
-  `I CP` — use `z2ui5_cl_cgui_context=>range_check( )` for internal tables if
+  `I CP` — use `z2ui5_cl_utk_util_context=>range_check( )` for internal tables if
   the report must also run there. On an SAP system `IN` and
   `SELECT ... WHERE ... IN` work as usual.
 - `WRITE ... CURRENCY` takes the decimals of the currency from ISO 4217,

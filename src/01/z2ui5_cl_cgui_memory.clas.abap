@@ -12,7 +12,7 @@
 "! app - the fields of the selection screen are its public attributes. What
 "! opens a popup stays in the report (variant_popup( ), su3_open( ),
 "! spro_open( )), and so do the messages: a method here answers what it
-"! did, an error of the store is a z2ui5_cx_cgui_error.
+"! did, an error of the store is a z2ui5_cx_utk_util_error.
 CLASS z2ui5_cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
 
   PUBLIC SECTION.
@@ -74,14 +74,14 @@ CLASS z2ui5_cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
         ctx     TYPE ty_s_ctx
         variant TYPE z2ui5_cl_cgui_variant=>ty_s_variant
       RAISING
-        z2ui5_cx_cgui_error.
+        z2ui5_cx_utk_util_error.
 
     CLASS-METHODS variant_remove
       IMPORTING
         ctx  TYPE ty_s_ctx
         name TYPE string
       RAISING
-        z2ui5_cx_cgui_error.
+        z2ui5_cx_utk_util_error.
 
     "! the values of the variant into the fields of the screen - only
     "! those; abap_false when there is no such variant
@@ -103,14 +103,14 @@ CLASS z2ui5_cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
       RETURNING
         VALUE(result) TYPE string
       RAISING
-        z2ui5_cx_cgui_error.
+        z2ui5_cx_utk_util_error.
 
     CLASS-METHODS variant_delete
       IMPORTING
         ctx  TYPE ty_s_ctx
         name TYPE string
       RAISING
-        z2ui5_cx_cgui_error.
+        z2ui5_cx_utk_util_error.
 
     "! the attributes of the variant loaded: its protected fields read-only,
     "! its hidden fields off the screen
@@ -133,7 +133,7 @@ CLASS z2ui5_cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
         ctx    TYPE ty_s_ctx
         values TYPE z2ui5_if_client=>ty_t_name_value
       RAISING
-        z2ui5_cx_cgui_error.
+        z2ui5_cx_utk_util_error.
 
     "! the user's and the customizing parameters from the server store
     CLASS-METHODS spa_load
@@ -155,7 +155,7 @@ CLASS z2ui5_cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
         id    TYPE clike
         value TYPE simple
       RAISING
-        z2ui5_cx_cgui_error.
+        z2ui5_cx_utk_util_error.
 
     CLASS-METHODS system_set
       IMPORTING
@@ -171,7 +171,7 @@ CLASS z2ui5_cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
       RETURNING
         VALUE(result) TYPE abap_bool
       RAISING
-        z2ui5_cx_cgui_error.
+        z2ui5_cx_utk_util_error.
 
     "! SPRO answered: the customizing parameters of the popup saved, shared
     "! - every user reads them
@@ -182,7 +182,7 @@ CLASS z2ui5_cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
       RETURNING
         VALUE(result) TYPE abap_bool
       RAISING
-        z2ui5_cx_cgui_error.
+        z2ui5_cx_utk_util_error.
 
     "! MEMORY ID: an empty field takes the value of its parameter ID
     CLASS-METHODS memory_id_apply
@@ -194,7 +194,7 @@ CLASS z2ui5_cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
       IMPORTING
         ctx TYPE ty_s_ctx
       RAISING
-        z2ui5_cx_cgui_error.
+        z2ui5_cx_utk_util_error.
 
     " ---- the last entries
     CLASS-METHODS history_get
@@ -224,7 +224,7 @@ CLASS z2ui5_cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
       IMPORTING
         ctx TYPE ty_s_ctx
       RAISING
-        z2ui5_cx_cgui_error.
+        z2ui5_cx_utk_util_error.
 
     "! the draft back into the fields - abap_true when there was one
     CLASS-METHODS draft_restore
@@ -238,7 +238,7 @@ CLASS z2ui5_cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
       IMPORTING
         ctx TYPE ty_s_ctx
       RAISING
-        z2ui5_cx_cgui_error.
+        z2ui5_cx_utk_util_error.
 
     "! the lines of ID=value as name and value
     CLASS-METHODS spa_pairs
@@ -249,23 +249,23 @@ CLASS z2ui5_cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
 
   PRIVATE SECTION.
 
-    "! save into the store - its refusal as z2ui5_cx_cgui_error
+    "! save into the store - its refusal as z2ui5_cx_utk_util_error
     CLASS-METHODS store_save
       IMPORTING
         store   TYPE REF TO z2ui5_cl_utk_var_store
         app     TYPE clike
         variant TYPE z2ui5_cl_utk_var_store=>ty_s_variant
       RAISING
-        z2ui5_cx_cgui_error.
+        z2ui5_cx_utk_util_error.
 
-    "! delete in the store - its refusal as z2ui5_cx_cgui_error
+    "! delete in the store - its refusal as z2ui5_cx_utk_util_error
     CLASS-METHODS store_delete
       IMPORTING
         store TYPE REF TO z2ui5_cl_utk_var_store
         app   TYPE clike
         name  TYPE clike
       RAISING
-        z2ui5_cx_cgui_error.
+        z2ui5_cx_utk_util_error.
 
     "! ID=value lines of the values of a variant
     CLASS-METHODS spa_lines
@@ -477,7 +477,7 @@ CLASS z2ui5_cl_cgui_memory IMPLEMENTATION.
     " ## are the layouts of the ALV, % the drafts - no names of a variant;
     " the stores keep 40 characters of a name
     IF lv_name IS INITIAL OR lv_name CP '##*' OR lv_name CP '%*' OR strlen( lv_name ) > 40.
-      RAISE EXCEPTION TYPE z2ui5_cx_cgui_error
+      RAISE EXCEPTION TYPE z2ui5_cx_utk_util_error
         EXPORTING
           val = 'Enter a name for the variant'(001).
     ENDIF.
@@ -1020,7 +1020,7 @@ CLASS z2ui5_cl_cgui_memory IMPLEMENTATION.
         store->save( app     = app
                      variant = variant ).
       CATCH z2ui5_cx_utk_util_error INTO DATA(lx_error).
-        RAISE EXCEPTION TYPE z2ui5_cx_cgui_error
+        RAISE EXCEPTION TYPE z2ui5_cx_utk_util_error
           EXPORTING
             val = lx_error->get_text( ).
     ENDTRY.
@@ -1033,7 +1033,7 @@ CLASS z2ui5_cl_cgui_memory IMPLEMENTATION.
         store->delete( app  = app
                        name = name ).
       CATCH z2ui5_cx_utk_util_error INTO DATA(lx_error).
-        RAISE EXCEPTION TYPE z2ui5_cx_cgui_error
+        RAISE EXCEPTION TYPE z2ui5_cx_utk_util_error
           EXPORTING
             val = lx_error->get_text( ).
     ENDTRY.

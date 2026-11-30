@@ -85,9 +85,9 @@ CLASS z2ui5_cl_cgui_app_smp_07 IMPLEMENTATION.
     write( |Option: { p_option }| )->new_line( ).
     write( |Sign: { p_sign }| )->new_line( ).
     write( |Currency: { p_waers }| )->new_line( ).
-    write( |Options: { z2ui5_cl_cgui_context=>range_to_text( s_option ) }| )->new_line( ).
+    write( |Options: { z2ui5_cl_utk_util_context=>range_to_text( s_option ) }| )->new_line( ).
     write( |Airline: { p_carrid }| )->new_line( ).
-    write( |Airlines: { z2ui5_cl_cgui_context=>range_to_text( s_carrid ) }| ).
+    write( |Airlines: { z2ui5_cl_utk_util_context=>range_to_text( s_carrid ) }| ).
 
   ENDMETHOD.
 
