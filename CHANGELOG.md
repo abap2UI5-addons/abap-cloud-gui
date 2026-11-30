@@ -84,6 +84,9 @@ release.
 
 **Fixes**
 
+- report2UI5: the refusal of `REUSE_ALV_POPUP_TO_SELECT` pointed at
+  `z2ui5_cl_popup_to_select` of the popups addon, which this addon no longer
+  depends on - it names `z2ui5_cl_cgui_popup=>select( )` now.
 - The branch `702`: abaplint's 7.02 downport evaluated a cast or conversion
   inside a `COND` result before the `IF` - also when that branch was not
   taken. In the downported runtime every SAP GUI control event failed (the
