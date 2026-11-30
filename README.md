@@ -425,7 +425,7 @@ METHOD initialization.
 ENDMETHOD.
 ```
 
-The variants are kept in ui-kit's table `Z2UI5_UTK3`
+The variants are kept in ui-kit's table `Z2UI5_UTK1`
 (`z2ui5_cl_utk_var_store`), one namespace per report class — nothing to
 set up, on ABAP Cloud as on premise: shared with all users, protected against
 changes of others, one owner each. A store of your own - another table, a
@@ -486,7 +486,7 @@ The layout button of every ALV opens the classic "Change Layout": the
 columns shown and their order, sort, totals and subtotals. A layout is saved
 under a name, shared with all users or protected when wanted, and one of
 them is the user's default - the report starts with it. They are kept in
-ui-kit's tables `Z2UI5_UTK1` and `Z2UI5_UTK2` (`z2ui5_cl_utk_layo_store`), one
+ui-kit's table `Z2UI5_UTK1` (`z2ui5_cl_utk_layo_store`), one
 namespace per report class and ALV. A store of your own inherits from
 ui-kit's `z2ui5_cl_utk_layo_store`, redefines its four methods and is set with `set_layout_store( store )` in `initialization( )`;
 `set_layout_store( )` without a store keeps the layouts with the selection
@@ -758,14 +758,14 @@ Selection screen
 - [x] A phone layout of the selection screen: labels above the fields, a
       select-option's from and to and a line of fields wrap instead of
       squeezing (the browser test checks it at 390 px, themed)
-- [x] Selection variants on the server (ui-kit's table `Z2UI5_UTK3`): shared
+- [x] Selection variants on the server (ui-kit's table `Z2UI5_UTK1`): shared
       and protected variants, a pluggable store beside the browser's local
       storage, dynamic date values
 
 Output
 
 - [x] ALV: Excel export (Office Open XML), layouts on the server (ui-kit's
-      tables `Z2UI5_UTK1` / `Z2UI5_UTK2`, shared, protected, a default per user)
+      table `Z2UI5_UTK1`, shared, protected, a default per user)
 - [x] ALV: formatted dates, times and amounts (the locale of the browser),
       totals and subtotals, hotspot per column, toolbar with own functions,
       editable cells

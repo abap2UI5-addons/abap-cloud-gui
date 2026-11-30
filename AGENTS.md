@@ -174,7 +174,7 @@ toolbar and the grid are not frozen.
   to `selected` - so a table that brings a `ZZSELKZ` comes up checked. The
   popup heads a column with the DDIC label of its type, and with `STRING`
   for a string: give value lists character types.
-- **Variants live in ui-kit's table `Z2UI5_UTK3` by default**
+- **Variants live in ui-kit's table `Z2UI5_UTK1` by default**
   (`z2ui5_cl_utk_var_store`, created by `z2ui5_cl_cgui_variant=>store( )`:
   shared and protected variants, one owner each, HANDLE01 the report,
   HANDLE04 `SELSCREEN`; set after `initialization( )` unless it chose
@@ -199,7 +199,7 @@ toolbar and the grid are not frozen.
   core rolls back). The two stores commit after their own `MODIFY` /
   `DELETE` as well, so they stay persistent when used without the report;
   their DANGEROUS tests commit the cleanup in `teardown`.
-- **ALV layouts live in ui-kit's tables `Z2UI5_UTK1` / `Z2UI5_UTK2` by default**
+- **ALV layouts live in ui-kit's table `Z2UI5_UTK1` by default**
   (`z2ui5_cl_utk_layo_store`, created by `z2ui5_cl_cgui_layout=>store( )`:
   CONTROL `ALV`, one namespace per report class and ALV handle - the
   attribute `alv( )` shows - a row per column): shared and protected like
