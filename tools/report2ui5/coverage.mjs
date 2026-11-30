@@ -57,7 +57,7 @@ const todoOf = (message) => message.replace(/'[^']*'/g, "'…'").replace(/`[^`]*
 
 /** the coverage of the reports in `files`; read(name) answers an include,
  *  deps is the dependency index of their repository (lib/deps.mjs),
- *  className(file) names the class (default: zcl_ + the report name),
+ *  className(file) names the class (default: zflights → zcl_flights - cl_ after a Z or Y, else zcl_ before the name),
  *  classFor(program) the class a SUBMIT of a program starts, and
  *  with keep the generated files of every converted report are in its row,
  *  and the files of the dependencies it reads (deps: { name: text }) */

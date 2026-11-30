@@ -121,7 +121,7 @@ onBeforeUnmount(() => {
           are, with rows to list.</p>
         <div class="toolbar">
           <label>Class name
-            <input id="classname" placeholder="zcl_ + the report name" spellcheck="false">
+            <input id="classname" placeholder="cl_ after the report's Z or Y - zflights: zcl_flights" spellcheck="false">
           </label>
           <button id="convert" class="button" type="button">Convert</button>
           <button id="clear" class="link" type="button">Clear</button>

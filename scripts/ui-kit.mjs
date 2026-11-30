@@ -1,7 +1,7 @@
 // The ui-kit checkout the transpiled builds take the shared utilities from
 // (z2ui5_cl_utk_util_context, _xlsx, z2ui5_cx_utk_util_error and what they
 // call) and the popups and stores the report runtime uses (UI_KIT_OBJECTS):
-// its src/00 and those files of src/01 and src/03, at the commit .github/deps.json pins - the one CI
+// its src/00 and those files of src/01, src/02 and src/03, at the commit .github/deps.json pins - the one CI
 // lints against. abaplint clones it by itself; the unit tests
 // (scripts/unit.mjs), the runtime tests of report2UI5
 // (tools/report2ui5/test/runtime/backend.mjs) and the playground's

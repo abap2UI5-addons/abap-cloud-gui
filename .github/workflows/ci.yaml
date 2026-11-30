@@ -12,8 +12,8 @@ name: ci
 #   rename        the namespace rename check (npm run rename)
 #   abap2ui5lint  the app classes and their views (abap2ui5lint.jsonc)
 #
-# The core is pinned to a release tag (abaplint.jsonc, scripts/core-pin.mjs),
-# the only dependency of the addon - there is no .github/deps.json. The
+# The core is pinned to a release tag (abaplint.jsonc, scripts/core-pin.mjs);
+# ui-kit, the other dependency, is pinned by commit in .github/deps.json. The
 # weekly run is the canary against the core's main branch: it catches an
 # upstream rename while no pull request is open.
 

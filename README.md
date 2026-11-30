@@ -425,7 +425,7 @@ METHOD initialization.
 ENDMETHOD.
 ```
 
-The variants are kept in ui-kit's table `Z2UI5_UTK3`
+The variants are kept in ui-kit's table `Z2UI5_UTK1`
 (`z2ui5_cl_utk_var_store`), one namespace per report class — nothing to
 set up, on ABAP Cloud as on premise: shared with all users, protected against
 changes of others, one owner each. A store of your own - another table, a
@@ -486,9 +486,9 @@ The layout button of every ALV opens the classic "Change Layout": the
 columns shown and their order, sort, totals and subtotals. A layout is saved
 under a name, shared with all users or protected when wanted, and one of
 them is the user's default - the report starts with it. They are kept in
-ui-kit's tables `Z2UI5_UTK1` and `Z2UI5_UTK2` (`z2ui5_cl_utk_layo_store`), one
+ui-kit's table `Z2UI5_UTK1` (`z2ui5_cl_utk_layo_store`), one
 namespace per report class and ALV. A store of your own inherits from
-ui-kit's `z2ui5_cl_utk_layo_store`, redefines its four methods and is set with `set_layout_store( store )` in `initialization( )`;
+ui-kit's `z2ui5_cl_utk_layo_store`, redefines load( ), save( ), delete( ) and check_sharing( ) and is set with `set_layout_store( store )` in `initialization( )`;
 `set_layout_store( )` without a store keeps the layouts with the selection
 variants.
 
@@ -537,6 +537,9 @@ lo_report->cgui_run_in_background( EXPORTING values   = values
 | `z2ui5_cl_cgui_app_smp_05` | a complete report — select-option, F4 help, radio buttons for ALV or list, drilldown, reset with a confirmation popup, starts with the variant `DEFAULT` |
 | `z2ui5_cl_cgui_app_smp_06` | a dynamic selection screen — `MODIF ID`, `USER-COMMAND`, `LOOP AT SCREEN`, read-only and password fields, `NO-DISPLAY`, `AT SELECTION-SCREEN ON field` |
 | `z2ui5_cl_cgui_app_smp_07` | value helps — standard F4 from domain fixed values and value table, own F4 for a parameter and a select-option |
+| `z2ui5_cl_cgui_app_smp_08` | a flight cockpit — the features of the roadmap in one report: tabs, listbox, ALV with own toolbar function, secondary list, popups, `SUBMIT`, variants on the server |
+| `z2ui5_cl_cgui_app_smp_09` | the demo report `DEMO_SEL_SCREEN_WITH_TABSTRIP` — a tabbed block of subscreens on the selection screen |
+| `z2ui5_cl_cgui_app_smp_10` | a flight network — F4 on both limits of a select-option, an ALV tree with checkboxes loaded on expand, an editable ALV with a cell F4 and a cell check |
 | `z2ui5_cl_cgui_app_smp_11` | a dynpro — `CALL SCREEN`, PBO with status and `LOOP AT SCREEN`, PAI with a push button, `LEAVE TO SCREEN 0` and the list after the screen |
 
 
@@ -578,6 +581,16 @@ anew.
 | `z2ui5_cl_cgui_r2c_38` | `zr2c_38_confirm` - Cleaning up a to-do list |
 | `z2ui5_cl_cgui_r2c_39` | `zr2c_39_textedit` - A note editor on the screen itself |
 | `z2ui5_cl_cgui_r2c_40` | `zr2c_40_sapevent` - A menu as an HTML page on the screen |
+| `z2ui5_cl_cgui_r2c_41` | `zr2c_41_picture` - A stamp |
+| `z2ui5_cl_cgui_r2c_42` | `zr2c_42_demoget` - A cellar |
+| `z2ui5_cl_cgui_r2c_43` | `zr2c_43_base64` - A Base64 message |
+| `z2ui5_cl_cgui_r2c_44` | `zr2c_44_cursor` - Peaks |
+| `z2ui5_cl_cgui_r2c_45` | `zr2c_45_salvlocal` - A packing list |
+| `z2ui5_cl_cgui_r2c_47` | `zr2c_47_salvtree` - Flights in a SALV tree |
+| `z2ui5_cl_cgui_r2c_51` | `zr2c_51_tabstrip` - A tabstrip on a dynpro |
+| `z2ui5_cl_cgui_r2c_52` | `zr2c_52_tablecontrol` - A table control on a dynpro |
+| `z2ui5_cl_cgui_r2c_53` | `zr2c_53_salvstatus` - A SALV with a GUI status of its own |
+| `z2ui5_cl_cgui_r2c_54` | `zr2c_54_listdetails` - The details of a list: HIDE, FORMAT, sy-lisel, F4 |
 
 ## Converting existing reports: report2UI5
 
@@ -758,14 +771,14 @@ Selection screen
 - [x] A phone layout of the selection screen: labels above the fields, a
       select-option's from and to and a line of fields wrap instead of
       squeezing (the browser test checks it at 390 px, themed)
-- [x] Selection variants on the server (ui-kit's table `Z2UI5_UTK3`): shared
+- [x] Selection variants on the server (ui-kit's table `Z2UI5_UTK1`): shared
       and protected variants, a pluggable store beside the browser's local
       storage, dynamic date values
 
 Output
 
 - [x] ALV: Excel export (Office Open XML), layouts on the server (ui-kit's
-      tables `Z2UI5_UTK1` / `Z2UI5_UTK2`, shared, protected, a default per user)
+      table `Z2UI5_UTK1`, shared, protected, a default per user)
 - [x] ALV: formatted dates, times and amounts (the locale of the browser),
       totals and subtotals, hotspot per column, toolbar with own functions,
       editable cells
