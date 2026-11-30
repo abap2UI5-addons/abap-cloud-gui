@@ -3494,14 +3494,28 @@ CLASS ltcl_test IMPLEMENTATION.
     " the roundtrip of abap2UI5 between two requests: the app in its
     " container to the draft and back - what is not serializable is dropped
     " there without a word
+    DATA lo_load TYPE REF TO object.
+
     DATA(lo_cont) = NEW z2ui5_cl_ui5_app_cont( ).
     lo_cont->mo_app = app.
     lo_cont->ms_draft-id = `CGUI_UNIT_TEST`.
     TRY.
         DATA(lo_parsed) = z2ui5_cl_ui5_app_cont=>all_xml_parse( lo_cont->all_xml_stringify( ) ).
-        " as db_load( ): the data references back from their S-RTTI payloads
-        NEW z2ui5_cl_ui5_srv_model( attri = lo_parsed->mt_attri
-                                    app   = lo_parsed->mo_app )->main_attri_db_load( ).
+        " as db_load( ): the data references back from their S-RTTI payloads.
+        " abap2UI5 1.151.0 restores them in the model, its main in the model's
+        " draft half <model>_DB - called by name, so the test compiles against
+        " both; the name derived from the model's for the namespace rename
+        DATA(lo_model) = NEW z2ui5_cl_ui5_srv_model( attri = lo_parsed->mt_attri
+                                                     app   = lo_parsed->mo_app ).
+        TRY.
+            DATA(lv_db) = cl_abap_typedescr=>describe_by_object_ref( lo_model )->get_relative_name( ) && `_DB`.
+            CREATE OBJECT lo_load TYPE (lv_db)
+              EXPORTING
+                model = lo_model.
+          CATCH cx_sy_create_object_error.
+            lo_load = lo_model.
+        ENDTRY.
+        CALL METHOD lo_load->(`MAIN_ATTRI_DB_LOAD`).
       CATCH cx_root INTO DATA(lx_error).
         cl_abap_unit_assert=>fail( |{ step }: the app cannot be saved - { lx_error->get_text( ) }| ).
     ENDTRY.
