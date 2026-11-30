@@ -169,7 +169,7 @@ toolbar and the grid are not frozen.
   Cloud - every lookup sits in a `TRY` and an error means "no F4". In tests
   use `XSDBOOLEAN`: it is the one data element with fixed values that both
   the abaplint API set and the transpiled runtime know.
-- **`z2ui5_cl_popup_to_select` preselects through `ZZSELKZ`.** It copies the
+- **`z2ui5_cl_utk_pop_select` preselects through `ZZSELKZ`.** It copies the
   rows with `MOVE-CORRESPONDING` into its own table, whose `ZZSELKZ` is bound
   to `selected` - so a table that brings a `ZZSELKZ` comes up checked. The
   popup heads a column with the DDIC label of its type, and with `STRING`

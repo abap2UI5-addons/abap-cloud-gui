@@ -73,7 +73,7 @@ export const REFUSED_FUNCTIONS = {
   DYNP_VALUES_READ: "DYNP_VALUES_READ without TABLES dynpfields - the attributes hold the values",
   DYNP_VALUES_UPDATE: "DYNP_VALUES_UPDATE without TABLES dynpfields - set the attributes instead",
   REUSE_ALV_HIERSEQ_LIST_DISPLAY: "a hierarchical sequential list is not supported by the ALV of abap-cloud-gui",
-  REUSE_ALV_POPUP_TO_SELECT: "the ALV popup waits for the selection; use value_help_popup( ) or z2ui5_cl_popup_to_select",
+  REUSE_ALV_POPUP_TO_SELECT: "the ALV popup waits for the selection; use value_help_popup( ) or z2ui5_cl_cgui_popup=>select( )",
 };
 
 // statements that only lay out or decorate a list or screen - dropped, noted
