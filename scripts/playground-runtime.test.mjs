@@ -12,7 +12,7 @@ const ROOT = join(fileURLToPath(import.meta.url), "..", "..");
 const files = runtimeFiles(ROOT);
 const names = files.map((f) => f.name);
 
-test("every class and interface of src/00 and src/01 goes, its unit tests do not", () => {
+test("every class and interface of src/01 goes, its unit tests do not", () => {
   const wanted = RUNTIME_PACKAGES.flatMap((p) => readdirSync(join(ROOT, "src", p))).filter((f) => /^[a-z0-9_]+\.(clas|intf)\.abap$/.test(f));
   for (const f of wanted) assert.ok(names.includes(f), f);
   assert.ok(names.includes("z2ui5_cl_cgui_report.clas.abap"));
