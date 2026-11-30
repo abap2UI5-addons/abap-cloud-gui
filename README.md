@@ -537,6 +537,9 @@ lo_report->cgui_run_in_background( EXPORTING values   = values
 | `z2ui5_cl_cgui_app_smp_05` | a complete report — select-option, F4 help, radio buttons for ALV or list, drilldown, reset with a confirmation popup, starts with the variant `DEFAULT` |
 | `z2ui5_cl_cgui_app_smp_06` | a dynamic selection screen — `MODIF ID`, `USER-COMMAND`, `LOOP AT SCREEN`, read-only and password fields, `NO-DISPLAY`, `AT SELECTION-SCREEN ON field` |
 | `z2ui5_cl_cgui_app_smp_07` | value helps — standard F4 from domain fixed values and value table, own F4 for a parameter and a select-option |
+| `z2ui5_cl_cgui_app_smp_08` | a flight cockpit — the features of the roadmap in one report: tabs, listbox, ALV with own toolbar function, secondary list, popups, `SUBMIT`, variants on the server |
+| `z2ui5_cl_cgui_app_smp_09` | the demo report `DEMO_SEL_SCREEN_WITH_TABSTRIP` — a tabbed block of subscreens on the selection screen |
+| `z2ui5_cl_cgui_app_smp_10` | a flight network — F4 on both limits of a select-option, an ALV tree with checkboxes loaded on expand, an editable ALV with a cell F4 and a cell check |
 | `z2ui5_cl_cgui_app_smp_11` | a dynpro — `CALL SCREEN`, PBO with status and `LOOP AT SCREEN`, PAI with a push button, `LEAVE TO SCREEN 0` and the list after the screen |
 
 
@@ -578,6 +581,16 @@ anew.
 | `z2ui5_cl_cgui_r2c_38` | `zr2c_38_confirm` - Cleaning up a to-do list |
 | `z2ui5_cl_cgui_r2c_39` | `zr2c_39_textedit` - A note editor on the screen itself |
 | `z2ui5_cl_cgui_r2c_40` | `zr2c_40_sapevent` - A menu as an HTML page on the screen |
+| `z2ui5_cl_cgui_r2c_41` | `zr2c_41_picture` - A stamp |
+| `z2ui5_cl_cgui_r2c_42` | `zr2c_42_demoget` - A cellar |
+| `z2ui5_cl_cgui_r2c_43` | `zr2c_43_base64` - A Base64 message |
+| `z2ui5_cl_cgui_r2c_44` | `zr2c_44_cursor` - Peaks |
+| `z2ui5_cl_cgui_r2c_45` | `zr2c_45_salvlocal` - A packing list |
+| `z2ui5_cl_cgui_r2c_47` | `zr2c_47_salvtree` - Flights in a SALV tree |
+| `z2ui5_cl_cgui_r2c_51` | `zr2c_51_tabstrip` - A tabstrip on a dynpro |
+| `z2ui5_cl_cgui_r2c_52` | `zr2c_52_tablecontrol` - A table control on a dynpro |
+| `z2ui5_cl_cgui_r2c_53` | `zr2c_53_salvstatus` - A SALV with a GUI status of its own |
+| `z2ui5_cl_cgui_r2c_54` | `zr2c_54_listdetails` - The details of a list: HIDE, FORMAT, sy-lisel, F4 |
 
 ## Converting existing reports: report2UI5
 
