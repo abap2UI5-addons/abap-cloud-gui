@@ -40,6 +40,9 @@ release.
 - `log_display( )` shows the log in ui-kit's message popup
   (`z2ui5_cl_utk_pop_messages`): every message with the icon of its type. It
   was a list to select from.
+- `z2ui5_cl_cgui_chart` activates again: the pie mixed `sin( )` / `cos( )` with
+  `round( )` in one expression, which a system refuses ("illegal combination
+  of mathematical functions"); abaplint and the transpiled runtime accept it.
 
 **Popups, selection variants and ALV layouts are ui-kit's** (breaking)
 
