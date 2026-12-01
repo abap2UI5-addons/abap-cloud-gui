@@ -18,13 +18,14 @@ CLASS z2ui5_cl_cgui_app_smp_11 DEFINITION PUBLIC
   CREATE PUBLIC.
 
   PUBLIC SECTION.
-    DATA p_carrid TYPE c LENGTH 3.
+    DATA p_carrid    TYPE c LENGTH 3.
     " the fields of screen 0100
-    DATA connid   TYPE n LENGTH 4.
-    DATA seats    TYPE i.
-    DATA window   TYPE abap_bool.
-    DATA checked  TYPE abap_bool.
-    DATA booked   TYPE abap_bool.
+    DATA connid      TYPE n LENGTH 4.
+    DATA seats       TYPE i.
+    " window: the superclass has a method of that name
+    DATA window_seat TYPE abap_bool.
+    DATA checked     TYPE abap_bool.
+    DATA booked      TYPE abap_bool.
 
   PROTECTED SECTION.
     METHODS initialization REDEFINITION.
@@ -58,7 +59,7 @@ CLASS z2ui5_cl_cgui_app_smp_11 IMPLEMENTATION.
 
   METHOD start_of_selection.
 
-    CLEAR: connid, seats, window, checked, booked.
+    CLEAR: connid, seats, window_seat, checked, booked.
     call_screen( `0100` ).
 
   ENDMETHOD.
@@ -81,7 +82,7 @@ CLASS z2ui5_cl_cgui_app_smp_11 IMPLEMENTATION.
                          event = `CHECK`
                          icon  = `sap-icon://accept`
           )->line_end(
-          )->checkbox( val      = window
+          )->checkbox( val      = window_seat
                        text     = `Window seat`
                        modif_id = `SEA`
           )->block_end( ).
@@ -132,7 +133,7 @@ CLASS z2ui5_cl_cgui_app_smp_11 IMPLEMENTATION.
     ENDIF.
     IF booked = abap_true.
       list( )->new_line(
-          )->write( |Booked: { seats } seat(s) on { p_carrid } { connid }{ COND #( WHEN window = abap_true THEN ` (window)` ) }| ).
+          )->write( |Booked: { seats } seat(s) on { p_carrid } { connid }{ COND #( WHEN window_seat = abap_true THEN ` (window)` ) }| ).
     ELSE.
       list( )->new_line(
           )->write( `Nothing booked` ).
