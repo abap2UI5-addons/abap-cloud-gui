@@ -458,6 +458,8 @@ CLASS z2ui5_cl_cgui_chart IMPLEMENTATION.
     DATA lv_total TYPE ty_value.
     DATA lv_angle TYPE f.
     DATA lv_end   TYPE f.
+    DATA lv_dx    TYPE f.
+    DATA lv_dy    TYPE f.
     DATA lv_share TYPE ty_value.
 
     LOOP AT points INTO DATA(ls_point).
@@ -483,10 +485,17 @@ CLASS z2ui5_cl_cgui_chart IMPLEMENTATION.
         CONTINUE.
       ENDIF.
       lv_end = lv_angle + 2 * lc_pi * lv_value / lv_total.
-      DATA(lv_x1) = lv_cx + round( val = lc_radius * sin( lv_angle ) dec = 0 ).
-      DATA(lv_y1) = lv_cy - round( val = lc_radius * cos( lv_angle ) dec = 0 ).
-      DATA(lv_x2) = lv_cx + round( val = lc_radius * sin( lv_end ) dec = 0 ).
-      DATA(lv_y2) = lv_cy - round( val = lc_radius * cos( lv_end ) dec = 0 ).
+      " sin( ) and cos( ) are functions of binary floats, round( ) one of
+      " decimal floats - in one expression "illegal combination of
+      " mathematical functions": the offset first, on its own
+      lv_dx = lc_radius * sin( lv_angle ).
+      lv_dy = lc_radius * cos( lv_angle ).
+      DATA(lv_x1) = lv_cx + round( val = lv_dx dec = 0 ).
+      DATA(lv_y1) = lv_cy - round( val = lv_dy dec = 0 ).
+      lv_dx = lc_radius * sin( lv_end ).
+      lv_dy = lc_radius * cos( lv_end ).
+      DATA(lv_x2) = lv_cx + round( val = lv_dx dec = 0 ).
+      DATA(lv_y2) = lv_cy - round( val = lv_dy dec = 0 ).
       DATA(lv_large) = COND i( WHEN lv_end - lv_angle > lc_pi THEN 1 ELSE 0 ).
       lv_share = lv_value * 100 / lv_total.
       " one slice of all is the whole circle - an arc cannot end where it starts
