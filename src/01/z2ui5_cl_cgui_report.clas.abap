@@ -43,11 +43,11 @@ CLASS z2ui5_cl_cgui_report DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
 
   PUBLIC SECTION.
     INTERFACES z2ui5_if_app.
-    "! the files of cl_gui_frontend_services - z2ui5_cl_cgui_frontend
+    " the files of cl_gui_frontend_services - z2ui5_cl_cgui_frontend
     INTERFACES z2ui5_if_cgui_files.
-    "! the SAP GUI controls - z2ui5_cl_cgui_gui and its subclasses
+    " the SAP GUI controls - z2ui5_cl_cgui_gui and its subclasses
     INTERFACES z2ui5_if_cgui_gui.
-    "! the messages and popups of the short API - _msg( ), _msg_box( ), _popup( )
+    " the messages and popups of the short API - _msg( ), _msg_box( ), _popup( )
     INTERFACES z2ui5_if_cgui_dialogs.
 
     CONSTANTS:
@@ -342,10 +342,10 @@ CLASS z2ui5_cl_cgui_report DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
     TYPES ty_t_cgui_level TYPE STANDARD TABLE OF ty_s_cgui_level WITH EMPTY KEY.
 
     TYPES:
-      "! a screen CALL SCREEN returns to - the selection screen, the output
-      "! or a dynpro (dynnr)
       " the screen and the dynpro CALL SCREEN came from, and the dynpro it called
       " and the status it showed
+      "! a screen CALL SCREEN returns to - the selection screen, the output
+      "! or a dynpro (dynnr)
       BEGIN OF ty_s_cgui_call,
         screen  TYPE string,
         dynnr   TYPE string,

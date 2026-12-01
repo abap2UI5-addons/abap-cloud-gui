@@ -10,6 +10,9 @@ CLASS ltcl_test DEFINITION FINAL FOR TESTING
         booked TYPE i,
       END OF ty_s_row.
     TYPES ty_t_row TYPE STANDARD TABLE OF ty_s_row WITH EMPTY KEY.
+    " the line type of the values - an integer literal is no row of it
+    " (the system: "the type I of 35 is not compatible with the line type")
+    TYPES ty_value TYPE z2ui5_cl_cgui_chart=>ty_value.
 
     METHODS summed_and_sorted FOR TESTING.
     METHODS the_rest_as_other FOR TESTING.
@@ -80,20 +83,20 @@ CLASS ltcl_test IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = lt_point[ 1 ]-label
                                         exp = `LH` ).
     cl_abap_unit_assert=>assert_equals( act = lt_point[ 1 ]-values
-                                        exp = VALUE z2ui5_cl_cgui_chart=>ty_t_value( ( 35 ) ( 9 ) ) ).
+                                        exp = VALUE z2ui5_cl_cgui_chart=>ty_t_value( ( CONV ty_value( 35 ) ) ( CONV ty_value( 9 ) ) ) ).
 
     " no value column: the rows counted, one series
     lt_point = z2ui5_cl_cgui_chart=>series( tab      = VALUE ty_t_row( ( carrid = 'LH' ) ( carrid = 'AA' ) ( carrid = 'LH' ) )
                                             category = `CARRID` ).
     cl_abap_unit_assert=>assert_equals( act = lt_point[ 1 ]-values
-                                        exp = VALUE z2ui5_cl_cgui_chart=>ty_t_value( ( 2 ) ) ).
+                                        exp = VALUE z2ui5_cl_cgui_chart=>ty_t_value( ( CONV ty_value( 2 ) ) ) ).
 
   ENDMETHOD.
 
   METHOD kinds_of_chart.
 
-    DATA(lt_point) = VALUE z2ui5_cl_cgui_chart=>ty_t_point( ( label = `LH` values = VALUE #( ( 30 ) ( 10 ) ) sort = 30 )
-                                                              ( label = `AA` values = VALUE #( ( 10 ) ( 20 ) ) sort = 10 ) ).
+    DATA(lt_point) = VALUE z2ui5_cl_cgui_chart=>ty_t_point( ( label = `LH` values = VALUE #( ( CONV ty_value( 30 ) ) ( CONV ty_value( 10 ) ) ) sort = 30 )
+                                                              ( label = `AA` values = VALUE #( ( CONV ty_value( 10 ) ) ( CONV ty_value( 20 ) ) ) sort = 10 ) ).
     DATA(lt_name) = VALUE string_table( ( `Seats` ) ( `Booked` ) ).
 
     " bars side by side - a legend for two series, both colours
@@ -128,7 +131,7 @@ CLASS ltcl_test IMPLEMENTATION.
                                         exp = 2 ).
     cl_abap_unit_assert=>assert_true( xsdbool( lv_svg CS `75.0 %` ) ).
     " one category is the whole circle
-    lv_svg = z2ui5_cl_cgui_chart=>chart_svg( points = VALUE #( ( label = `LH` values = VALUE #( ( 5 ) ) ) )
+    lv_svg = z2ui5_cl_cgui_chart=>chart_svg( points = VALUE #( ( label = `LH` values = VALUE #( ( CONV ty_value( 5 ) ) ) ) )
                                              kind   = z2ui5_cl_cgui_chart=>cs_kind-pie ).
     cl_abap_unit_assert=>assert_true( xsdbool( lv_svg CS `<circle ` ) ).
     cl_abap_unit_assert=>assert_false( xsdbool( lv_svg CS `<script` ) ).

@@ -672,7 +672,12 @@ CLASS z2ui5_cl_cgui_memory IMPLEMENTATION.
   METHOD popup_values.
 
     DATA(ls_result) = popup->result( ).
-    LOOP AT ls_result-fields INTO DATA(ls_field) WHERE value IS NOT INITIAL AND name(1) <> `%`.
+    " the % fields are the popup's own - no offset on the string name in
+    " the WHERE, which the system refuses for a STRING
+    LOOP AT ls_result-fields INTO DATA(ls_field) WHERE value IS NOT INITIAL.
+      IF ls_field-name CP `%*`.
+        CONTINUE.
+      ENDIF.
       INSERT VALUE #( n = to_upper( ls_field-name ) v = ls_field-value ) INTO TABLE result.
     ENDLOOP.
     DATA(lv_new) = to_upper( condense( popup->result_value( `%NEW_ID` ) ) ).

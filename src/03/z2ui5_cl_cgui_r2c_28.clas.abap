@@ -12,6 +12,9 @@ CLASS z2ui5_cl_cgui_r2c_28 DEFINITION PUBLIC
       END OF ty_item.
     TYPES ty_t_item TYPE STANDARD TABLE OF ty_item WITH DEFAULT KEY.
 
+    " global data of the report
+    DATA lv_net TYPE ty_item-price.
+
     " selection screen
     DATA p_title TYPE string.
     DATA p_disc  TYPE i.
@@ -55,8 +58,9 @@ CLASS z2ui5_cl_cgui_r2c_28 IMPLEMENTATION.
                                      ( name = 'Cake'   price = '3.20' ) ).
 
     DATA(lv_rows) = ``.
+
     LOOP AT lt_item INTO DATA(ls_item).
-      DATA(lv_net) = ls_item-price * ( 100 - p_disc ) / 100.
+      lv_net = ls_item-price * ( 100 - p_disc ) / 100.
       lv_rows = lv_rows && |<tr><td>{ ls_item-name }</td><td>{ ls_item-price }</td><td>{ lv_net }</td></tr>|.
     ENDLOOP.
 
