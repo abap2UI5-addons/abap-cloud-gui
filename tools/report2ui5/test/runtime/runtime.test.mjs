@@ -79,6 +79,11 @@ const sapevent = (s, href, n = 0) => {
   return d.act(s.session, { event: a.id, args: [null, null, q < 0 ? href : href.slice(0, q), q < 0 ? "" : href.slice(q + 1), ""] });
 };
 
+/** the hide of a line with named fields, as z2ui5_cl_cgui_list=>hide_field( ) writes it: #HIDE# and name:length:value per field */
+const hideOf = (fields) => `#HIDE#${fields.map(([n, v]) => `${n}:${v.length}:${v}`).join("")}`;
+const hidden = (carrid, connid, fldate) => hideOf([["GS_FLIGHT-CARRID", carrid], ["GS_FLIGHT-CONNID", connid], ["GS_FLIGHT-FLDATE", fldate]]);
+const item = (id, name) => hideOf([["WA_GT_ITEM-ID", id], ["WA_GT_ITEM-NAME", name]]);
+
 test("zr2c_01_hello: parameters, OBLIGATORY, a DO loop of WRITEs", { skip }, async () => {
   let s = await d.start("z2ui5_cl_cgui_r2c_01");
   assert.equal(s.title, "Hello World");
@@ -114,10 +119,10 @@ test("zr2c_02_flights: SELECT with a select-option, TOP-OF-PAGE, colors, HIDE, A
   assert.deepEqual(d.lines(), [...header, ...flights, "", "Seats occupied in total: 505"]);
   // HIDE makes every text of its line a hotspot, the HIDE the key of the flight
   const clicks = actionsOf(s, "CGUI_LINE_SELECTION");
-  assert.deepEqual([...new Set(clicks.map((a) => a.args[1]))], [`LH\t0400\t${dateIn(10)}`, `LH\t0402\t${dateIn(30)}`]);
+  assert.deepEqual([...new Set(clicks.map((a) => a.args[1]))], [hidden("LH", "0400", dateIn(10)), hidden("LH", "0402", dateIn(30))]);
 
   // AT LINE-SELECTION reads the HIDE fields and the table of the run
-  s = await d.act(s.session, { event: clicks.find((a) => a.args[1] === `LH\t0402\t${dateIn(30)}`).id });
+  s = await d.act(s.session, { event: clicks.find((a) => a.args[1] === hidden("LH", "0402", dateIn(30))).id });
   assert.deepEqual(boxes(s), ["Flight LH 0402: 385 seats occupied"]);
 
   // a second run starts afresh - the total is not summed up twice
@@ -936,8 +941,8 @@ test("zr2c_54_listdetails: HIDE where it runs (a header line, a local class), FO
   // the HIDE of each line is the value when HIDE ran - the total line hides
   // what the local class set before its HIDE, not the last item of the loop
   const clicks = actionsOf(s, "CGUI_LINE_SELECTION");
-  assert.deepEqual([...new Set(clicks.map((a) => a.args[1]))], ["1\tRent", "2\tTrain", "0\tTotal"]);
+  assert.deepEqual([...new Set(clicks.map((a) => a.args[1]))], [item("1", "Rent"), item("2", "Train"), item("0", "Total")]);
   // AT LINE-SELECTION: the FORM reads the clicked line through sy-lisel(4)
-  s = await d.act(s.session, { event: clicks.find((a) => a.args[1] === "2\tTrain").id });
+  s = await d.act(s.session, { event: clicks.find((a) => a.args[1] === item("2", "Train")).id });
   assert.match(d.lines().join("\n"), /^Item\s+2 Train\s+line\s+\d+ starts with Trai$/m);
 });

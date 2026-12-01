@@ -12,7 +12,7 @@
 
 | Line | Classic | abap-cloud-gui |
 |---|---|---|
-| 7 | `REPORT zr2c_02_flights NO STANDARD PAGE HEADING LINE-SIZE 120 MESSA...` | the class, `INHERITING FROM z2ui5_cl_cgui_report` |
+| 7 | `REPORT zr2c_02_flights NO STANDARD PAGE HEADING LINE-SIZE 120 MESSA...` | the class, `INHERITING FROM z2ui5_cl_cgui_classic` - the classic layer of `z2ui5_cl_cgui_report` |
 | 9 | `TABLES sflight` | dropped - it only typed the select-options and parameters, which now refer to the DDIC type |
 | 25 | `SELECTION-SCREEN BEGIN OF BLOCK b1 WITH FRAME TITLE TEXT-001` | `screen->block_begin( )` |
 | 26 | `PARAMETERS p_carrid LIKE sflight-carrid OBLIGATORY DEFAULT 'LH'` | attribute `p_carrid`, `screen->parameter( )` |
@@ -31,7 +31,7 @@
 | 45 | `WRITE 'Price'` | `write( )`, color |
 | 45 | `WRITE 'Occupied'` | `write( )`, color |
 | 46 | `FORMAT RESET` | applied to the following `write( )` calls of the method (color, hotspot, intensified, inverse, input) |
-| 47 | `ULINE` | `list( )->uline( )` |
+| 47 | `ULINE` | `uline( )` |
 | 49 | `START-OF-SELECTION` | `start_of_selection( )` |
 | 57 | `MESSAGE s002 WITH p_carrid` | `MESSAGE ... INTO` + `message( )` |
 | 62 | `WRITE / gs_flight-carrid HOTSPOT` | `write( )`, hotspot |
@@ -41,14 +41,14 @@
 | 66 | `WRITE gs_flight-currency` | `write( )` |
 | 68 | `WRITE gs_flight-seatsocc COLOR COL_NEGATIVE` | `write( )`, color |
 | 70 | `WRITE gs_flight-seatsocc COLOR COL_POSITIVE` | `write( )`, color |
-| 72 | `HIDE gs_flight-carrid` | `list( )->hide( )` - the value of the current line, its texts hotspots; restored in `at_line_selection( )` |
-| 72 | `HIDE gs_flight-connid` | `list( )->hide( )` - the value of the current line, its texts hotspots; restored in `at_line_selection( )` |
-| 72 | `HIDE gs_flight-fldate` | `list( )->hide( )` - the value of the current line, its texts hotspots; restored in `at_line_selection( )` |
+| 72 | `HIDE gs_flight-carrid` | `list( )->hide_field( )` - the value of the current line under the name of the field, its texts hotspots; the runtime restores the field before `at_line_selection( )` |
+| 72 | `HIDE gs_flight-connid` | `list( )->hide_field( )` - the value of the current line under the name of the field, its texts hotspots; the runtime restores the field before `at_line_selection( )` |
+| 72 | `HIDE gs_flight-fldate` | `list( )->hide_field( )` - the value of the current line under the name of the field, its texts hotspots; the runtime restores the field before `at_line_selection( )` |
 | 76 | `END-OF-SELECTION` | `end_of_selection( )` - the runtime runs it after `start_of_selection( )`, after its RETURN too |
-| 77 | `SKIP` | `list( )->skip( )` |
+| 77 | `SKIP` | `skip( )` |
 | 78 | `WRITE / 'Seats occupied in total:'(002)` | `write( )` |
 | 78 | `WRITE gv_total COLOR COL_TOTAL` | `write( )`, color |
-| 80 | `AT LINE-SELECTION` | `at_line_selection( row hide )` - HIDE fields restored from `hide` |
+| 80 | `AT LINE-SELECTION` | `at_line_selection( row hide )` - the runtime restores the HIDE fields before it runs |
 | 86 | `MESSAGE i003 WITH gs_flight-carrid gs_flight-connid gs_flight-seatsocc` | `MESSAGE ... INTO` + `message( )` |
 
 ## Launchpad tile

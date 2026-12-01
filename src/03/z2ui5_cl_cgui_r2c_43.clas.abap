@@ -1,5 +1,5 @@
 CLASS z2ui5_cl_cgui_r2c_43 DEFINITION PUBLIC
-  INHERITING FROM z2ui5_cl_cgui_report
+  INHERITING FROM z2ui5_cl_cgui_classic
   FINAL
   CREATE PUBLIC.
 
@@ -30,9 +30,6 @@ ENDCLASS.
 CLASS z2ui5_cl_cgui_r2c_43 IMPLEMENTATION.
 
   METHOD initialization.
-
-    " the command field of the SAP GUI: transactions, /n, /o and OK codes
-    set_command_field( ).
 
     set_title( `A Base64 Message` ).
     p_text = 'See you at noon'.
@@ -77,10 +74,10 @@ CLASS z2ui5_cl_cgui_r2c_43 IMPLEMENTATION.
     go_edit->set_textstream( lv_b64 ).
     go_edit->set_readonly_mode( z2ui5_cl_cgui_textedit=>true ).
 
-    list( )->new_line(
+    new_line(
         )->write( |{ lv_length } bytes in { lines( lt_bin ) } lines| ).
     IF lv_back = lv_bytes.
-      list( )->new_line(
+      new_line(
           )->write( 'The bytes came back unchanged' ).
     ENDIF.
 

@@ -25,13 +25,16 @@ CLASS lcl_lines IMPLEMENTATION.
     LOOP AT lcl_r2c=>app->gt_item INTO lcl_r2c=>app->wa_gt_item.
       lv_total = lv_total + lcl_r2c=>app->wa_gt_item-amount.
     ENDLOOP.
-    lcl_r2c=>app->list( )->skip( ).
+    lcl_r2c=>app->skip( ).
     lcl_r2c=>app->wa_gt_item-id = 0.
     lcl_r2c=>app->wa_gt_item-name = 'Total'.
-    lcl_r2c=>app->list( )->new_line(
+    lcl_r2c=>app->new_line(
         )->write( 'Total'
         )->write( val         = lv_total
                   intensified = abap_true ).
-    lcl_r2c=>app->list( )->hide( |{ lcl_r2c=>app->wa_gt_item-id }\t{ lcl_r2c=>app->wa_gt_item-name }| ).
+    lcl_r2c=>app->list( )->hide_field( name = `WA_GT_ITEM-ID`
+                         val  = lcl_r2c=>app->wa_gt_item-id
+        )->hide_field( name = `WA_GT_ITEM-NAME`
+                       val  = lcl_r2c=>app->wa_gt_item-name ).
   ENDMETHOD.
 ENDCLASS.

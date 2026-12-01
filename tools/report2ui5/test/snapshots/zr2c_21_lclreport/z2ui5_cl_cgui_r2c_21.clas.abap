@@ -1,5 +1,5 @@
 CLASS z2ui5_cl_cgui_r2c_21 DEFINITION PUBLIC
-  INHERITING FROM z2ui5_cl_cgui_report
+  INHERITING FROM z2ui5_cl_cgui_classic
   FINAL
   CREATE PUBLIC.
 
@@ -35,9 +35,6 @@ CLASS z2ui5_cl_cgui_r2c_21 IMPLEMENTATION.
 
   METHOD initialization.
 
-    " the command field of the SAP GUI: transactions, /n, /o and OK codes
-    set_command_field( ).
-
     p_carrid = 'LH'.
 
     go_report = NEW lcl_report( |Flights| ).
@@ -66,7 +63,7 @@ CLASS z2ui5_cl_cgui_r2c_21 IMPLEMENTATION.
       leave_to_selection_screen( ).
       RETURN.
     ENDIF.
-    list( )->new_line(
+    new_line(
         )->write( 'Airline:'
         )->write( scarr-carrname ).
     go_report->run( ).
@@ -81,7 +78,7 @@ CLASS z2ui5_cl_cgui_r2c_21 IMPLEMENTATION.
 
   METHOD total.
 
-    list( )->new_line(
+    new_line(
         )->write( 'Seats occupied in the first'
         )->write( gc_max
         )->write( 'flights:'

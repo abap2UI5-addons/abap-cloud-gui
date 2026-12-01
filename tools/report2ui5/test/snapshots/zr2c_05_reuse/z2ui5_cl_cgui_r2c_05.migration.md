@@ -26,7 +26,7 @@ Layout, formatting and behaviour of the classic report that the list, the ALV or
 
 | Line | Classic | abap-cloud-gui |
 |---|---|---|
-| 7 | `REPORT zr2c_05_reuse` | the class, `INHERITING FROM z2ui5_cl_cgui_report` |
+| 7 | `REPORT zr2c_05_reuse` | the class, `INHERITING FROM z2ui5_cl_cgui_classic` - the classic layer of `z2ui5_cl_cgui_report` |
 | 9 | `TYPE-POOLS slis` | dropped - type pools load by themselves |
 | 11 | `TABLES scarr` | typed work area `DATA scarr TYPE scarr` |
 | 15 | `DATA gt_fieldcat TYPE slis_t_fieldcat_alv` | dropped - the ALV object, field catalog or layout is the alv( ) chain now |

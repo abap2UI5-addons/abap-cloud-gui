@@ -34,6 +34,7 @@ CLASS ltcl_test DEFINITION FINAL FOR TESTING
     METHODS header_repeats FOR TESTING.
     METHODS write_at_position FOR TESTING.
     METHODS hide_of_a_structure FOR TESTING.
+    METHODS hide_fields_by_name FOR TESTING.
     METHODS write_formats FOR TESTING.
     METHODS input_read_modify FOR TESTING.
     METHODS fields_by_name FOR TESTING.
@@ -120,6 +121,27 @@ CLASS ltcl_test IMPLEMENTATION.
     " the header above the list and again after the page break
     cl_abap_unit_assert=>assert_char_cp( act = lv_view
                                          exp = `*HEAD*one*Page 2*HEAD*two*` ).
+
+  ENDMETHOD.
+
+  METHOD hide_fields_by_name.
+
+    " HIDE of named fields: any number per line, a value with any character
+    DATA(lo_list) = z2ui5_cl_cgui_list=>factory( ).
+    lo_list->write( `A` )->hide_field( name = `gs_flight-carrid`
+                                       val  = `L:H` ).
+    lo_list->write( `B` )->hide_field( name = `GV_NO`
+                                       val  = 42 ).
+    DATA(lt_field) = z2ui5_cl_cgui_list=>hide_fields( lo_list->get_item_by_line( 1 )-hide ).
+    cl_abap_unit_assert=>assert_equals(
+        act = lt_field
+        exp = VALUE z2ui5_cl_cgui_list=>ty_t_hide_field( ( name = `GS_FLIGHT-CARRID` value = `L:H` )
+                                                         ( name = `GV_NO` value = `42` ) ) ).
+    cl_abap_unit_assert=>assert_true( lo_list->get_item_by_line( 1 )-hotspot ).
+
+    " the value of hide( ) holds no named fields, nor does a broken one
+    cl_abap_unit_assert=>assert_initial( z2ui5_cl_cgui_list=>hide_fields( `K1` ) ).
+    cl_abap_unit_assert=>assert_initial( z2ui5_cl_cgui_list=>hide_fields( |{ z2ui5_cl_cgui_list=>cv_hide_fields }X:9:ab| ) ).
 
   ENDMETHOD.
 

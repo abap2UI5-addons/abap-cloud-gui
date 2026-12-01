@@ -1,5 +1,5 @@
 CLASS z2ui5_cl_cgui_r2c_06 DEFINITION PUBLIC
-  INHERITING FROM z2ui5_cl_cgui_report
+  INHERITING FROM z2ui5_cl_cgui_classic
   FINAL
   CREATE PUBLIC.
 
@@ -47,9 +47,6 @@ ENDCLASS.
 CLASS z2ui5_cl_cgui_r2c_06 IMPLEMENTATION.
 
   METHOD initialization.
-
-    " the command field of the SAP GUI: transactions, /n, /o and OK codes
-    set_command_field( ).
 
     set_title( `Dynamic Selection Screen` ).
     p_disp = abap_true.
@@ -170,20 +167,20 @@ CLASS z2ui5_cl_cgui_r2c_06 IMPLEMENTATION.
   METHOD start_of_selection.
 
     IF p_crea = abap_true.
-      list( )->new_line(
+      new_line(
           )->write( 'Material created:'
           )->write( p_name
           )->write( p_qty ).
     ELSE.
-      list( )->new_line(
+      new_line(
           )->write( 'Material displayed:'
           )->write( p_matnr ).
     ENDIF.
-    list( )->new_line(
+    new_line(
         )->write( 'Plant:'
         )->write( p_plant
         )->write( p_unit ).
-    list( )->new_line(
+    new_line(
         )->write( 'Started by:'
         )->write( p_source ).
 

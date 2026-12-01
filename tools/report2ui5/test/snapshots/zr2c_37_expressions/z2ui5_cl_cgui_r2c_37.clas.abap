@@ -1,5 +1,5 @@
 CLASS z2ui5_cl_cgui_r2c_37 DEFINITION PUBLIC
-  INHERITING FROM z2ui5_cl_cgui_report
+  INHERITING FROM z2ui5_cl_cgui_classic
   FINAL
   CREATE PUBLIC.
 
@@ -34,9 +34,6 @@ CLASS z2ui5_cl_cgui_r2c_37 IMPLEMENTATION.
 
   METHOD initialization.
 
-    " the command field of the SAP GUI: transactions, /n, /o and OK codes
-    set_command_field( ).
-
     set_title( `Team Roster` ).
     p_team = 'A'.
 
@@ -60,23 +57,23 @@ CLASS z2ui5_cl_cgui_r2c_37 IMPLEMENTATION.
     DATA(lv_goals) = REDUCE i( INIT sum = 0 FOR m IN lt_team NEXT sum = sum + m-goals ).
     DATA(lt_names) = VALUE string_table( FOR m IN lt_member WHERE ( goals > 5 ) ( m-name ) ).
 
-    list( )->new_line(
+    new_line(
         )->write( |Team { p_team }: { lines( lt_team ) } members, { lv_goals } goals| ).
-    list( )->uline( ).
+    uline( ).
     LOOP AT lt_team INTO DATA(ls_member).
       DATA(lv_rating) = COND string( WHEN ls_member-goals >= 10 THEN `star`
                                      WHEN ls_member-goals > 0 THEN `scorer`
                                      ELSE `defender` ).
       DATA(lv_team) = SWITCH string( ls_member-team WHEN 'A' THEN `Alpha` WHEN 'B' THEN `Beta` ELSE `?` ).
       DATA(ls_card) = CORRESPONDING ty_card( ls_member ).
-      list( )->new_line(
+      new_line(
           )->write( ls_card-name
           )->write( ls_card-goals
           )->write( lv_rating
           )->write( lv_team ).
     ENDLOOP.
-    list( )->uline( ).
-    list( )->new_line(
+    uline( ).
+    new_line(
         )->write( 'More than five goals:'
         )->write( concat_lines_of( table = lt_names sep = `, ` ) ).
 

@@ -1,5 +1,5 @@
 CLASS z2ui5_cl_cgui_r2c_34 DEFINITION PUBLIC
-  INHERITING FROM z2ui5_cl_cgui_report
+  INHERITING FROM z2ui5_cl_cgui_classic
   FINAL
   CREATE PUBLIC.
 
@@ -29,9 +29,6 @@ CLASS z2ui5_cl_cgui_r2c_34 IMPLEMENTATION.
 
   METHOD initialization.
 
-    " the command field of the SAP GUI: transactions, /n, /o and OK codes
-    set_command_field( ).
-
     set_title( `Sales per Region` ).
 
   ENDMETHOD.
@@ -47,33 +44,33 @@ CLASS z2ui5_cl_cgui_r2c_34 IMPLEMENTATION.
 
     LOOP AT gt_sale INTO DATA(ls_sale).
       AT FIRST.
-        list( )->new_line(
+        new_line(
             )->write( 'Sales per region' ).
-        list( )->uline( ).
+        uline( ).
       ENDAT.
       AT NEW region.
-        list( )->new_line(
+        new_line(
             )->write( val         = ls_sale-region
                       intensified = abap_true ).
       ENDAT.
-      list( )->new_line(
+      new_line(
           )->write( val = ls_sale-month
                     pos = 5
           )->write( ls_sale-amount ).
       gv_region = gv_region + ls_sale-amount.
       gv_all = gv_all + ls_sale-amount.
       AT END OF region.
-        list( )->new_line(
+        new_line(
             )->write( val = 'Total'
                       pos = 5
             )->write( val   = gv_region
                       color = z2ui5_cl_cgui_list=>cs_color-total ).
-        list( )->skip( ).
+        skip( ).
         CLEAR gv_region.
       ENDAT.
       AT LAST.
-        list( )->uline( ).
-        list( )->new_line(
+        uline( ).
+        new_line(
             )->write( 'All regions'
             )->write( val   = gv_all
                       color = z2ui5_cl_cgui_list=>cs_color-total ).

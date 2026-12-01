@@ -180,8 +180,8 @@ gv_total = NEW lcl_calc( )->total( gt_items ).
     id: "hide",
     title: "HIDE that cannot be restored",
     match: /^HIDE\b/,
-    why: "A `HIDE` field is stored with the current line by `list( )->hide( )` and restored in `at_line_selection( )`. That needs a global field, the `HIDE` statements of a line one after the other (one call takes them all), and one set of hidden fields for the report.",
-    rewrite: "Hide global fields, the `HIDE` statements of a line together, and hide the same fields wherever the report hides fields - or hide the key of the row and read the row in `AT LINE-SELECTION`.",
+    why: "A `HIDE` field is stored with the current line under its name by `list( )->hide_field( )`, and the runtime writes it back into the attribute of that name before `at_line_selection( )` runs. That needs a global field of the report: a local variable or a parameter is no attribute of the class.",
+    rewrite: "Hide global fields - or hide the key of the row and read the row in `AT LINE-SELECTION`.",
   },
   {
     id: "message",

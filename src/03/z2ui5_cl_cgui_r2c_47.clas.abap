@@ -1,5 +1,5 @@
 CLASS z2ui5_cl_cgui_r2c_47 DEFINITION PUBLIC
-  INHERITING FROM z2ui5_cl_cgui_report
+  INHERITING FROM z2ui5_cl_cgui_classic
   FINAL
   CREATE PUBLIC.
 
@@ -28,9 +28,6 @@ ENDCLASS.
 CLASS z2ui5_cl_cgui_r2c_47 IMPLEMENTATION.
 
   METHOD initialization.
-
-    " the command field of the SAP GUI: transactions, /n, /o and OK codes
-    set_command_field( ).
 
     set_title( `Flights in a SALV tree` ).
 

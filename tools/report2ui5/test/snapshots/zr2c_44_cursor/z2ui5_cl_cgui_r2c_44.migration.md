@@ -12,11 +12,11 @@
 
 | Line | Classic | abap-cloud-gui |
 |---|---|---|
-| 7 | `REPORT zr2c_44_cursor` | the class, `INHERITING FROM z2ui5_cl_cgui_report` |
+| 7 | `REPORT zr2c_44_cursor` | the class, `INHERITING FROM z2ui5_cl_cgui_classic` - the classic layer of `z2ui5_cl_cgui_report` |
 | 18 | `START-OF-SELECTION` | `start_of_selection( )` |
 | 23 | `WRITE / gs_peak-name HOTSPOT` | `write( )`, hotspot |
 | 23 | `WRITE gs_peak-height HOTSPOT` | `write( )`, hotspot |
-| 26 | `AT LINE-SELECTION` | `at_line_selection( row hide )` - HIDE fields restored from `hide` |
+| 26 | `AT LINE-SELECTION` | `at_line_selection( row hide )` - the runtime restores the HIDE fields before it runs |
 | 30 | `GET CURSOR FIELD lv_field VALUE lv_value LINE lv_line` | `z2ui5_cl_cgui_gui=>get_cursor_field( )` - the field, value, line and offset of the click of the line selection, sy-subrc 4 off a field |
 | 32 | `WRITE / \|Line { lv_line }: { lv_field } = { condense( lv_value ) }\|` | `write( )` |
 

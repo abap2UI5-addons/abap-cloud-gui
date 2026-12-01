@@ -1050,7 +1050,8 @@ export const CHAINABLE = new Set(["Clear", "Free", "Data", "DataBegin", "DataEnd
 export const SCREEN_FLAGS = new Set(["active", "input", "required", "invisible"]);
 export const SCREEN_FIELDS = new Set(["name", "group1", ...SCREEN_FLAGS]);
 
-// the PUBLIC and PROTECTED methods and attributes of z2ui5_cl_cgui_report -
+// the PUBLIC and PROTECTED methods and attributes of z2ui5_cl_cgui_report and
+// of its classic layer z2ui5_cl_cgui_classic, which a converted report inherits -
 // a FORM must not take one as method name, a global of the report not as
 // attribute name (methods and attributes share one namespace in a class)
 export const BASE_METHODS = ["cgui_run_in_background", "at_roundtrip_start",
@@ -1067,7 +1068,16 @@ export const BASE_METHODS = ["cgui_run_in_background", "at_roundtrip_start",
   "leave_to_selection_screen", "window", "call_selection_screen", "submit", "call_transaction", "read_list", "set_parameter_id", "get_parameter_id",
   "set_line_count", "set_pf_status", "set_title", "set_variant", "set_variant_store", "set_layout_store", "get_link",
   "current_screen", "dynpro_screen", "dynpro_pbo", "dynpro_pai", "after_call_screen",
-  "call_screen", "set_screen", "leave_to_screen", "leave_screen", "screen_left", "cgui_statics_keep", "cgui_statics_restore"];
+  "call_screen", "set_screen", "leave_to_screen", "leave_screen", "screen_left", "cgui_statics_keep", "cgui_statics_restore",
+  "new_line", "skip", "uline", "call_intent", "popup_transport", "get_transport", "authority_check_customizing",
+  // the hooks and internals of z2ui5_cl_cgui_report the classic layer builds on
+  "cgui_end_of_page", "cgui_on_block", "cgui_on_radio", "cgui_on_end_of", "cgui_on_exit", "cgui_top_of_page_line",
+  "cgui_selscreen_dynnr", "cgui_after_call_selscreen", "cgui_dynpro_screen", "cgui_dynpro_pbo", "cgui_dynpro_pai",
+  "cgui_gui_event", "cgui_roundtrip_start", "cgui_after_call_screen", "cgui_lsind", "cgui_okcode_execute",
+  "cgui_get_cursor", "cgui_level_open", "cgui_level_push", "cgui_selscreen_layout", "cgui_popup_event",
+  "cgui_memory_ctx", "cgui_variant_key", "cgui_dynnr_norm", "cgui_alv_source", "cgui_report_new", "set_draft", "at_gui_event", "call_subscreen", "call_subscreen_pai",
+  "tablecontrol_begin", "tablecontrol_row", "tablecontrol_count", "tablecontrol_cell", "set_lsind", "set_system_parameters",
+  "cs_cgui_screen", "cs_cgui_pending"];
 export const RESERVED_METHODS = new Set([...BASE_METHODS, "client", "cs_ucomm", "z2ui5_if_app~main", "main",
   "at_selection_screen_ucomm", "constructor"]);
 
@@ -1683,7 +1693,7 @@ export function renderChain(chain) {
   items.forEach((it, idx) => {
     const last = idx === items.length - 1;
     let head;
-    if (idx === 0) head = ["write", "alv"].includes(it.method) ? `${it.method}(` : `list( )->${it.method}(`;
+    if (idx === 0) head = ["write", "alv", "new_line", "skip", "uline"].includes(it.method) ? `${it.method}(` : `list( )->${it.method}(`;
     else head = `    )->${it.method}(`;
     if (!it.params.length) {
       lines.push(last ? `${head} ).` : head);

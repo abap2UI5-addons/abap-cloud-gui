@@ -19,7 +19,7 @@ Layout, formatting and behaviour of the classic report that the list, the ALV or
 
 | Line | Classic | abap-cloud-gui |
 |---|---|---|
-| 9 | `REPORT zr2c_50_listtree` | the class, `INHERITING FROM z2ui5_cl_cgui_report` |
+| 9 | `REPORT zr2c_50_listtree` | the class, `INHERITING FROM z2ui5_cl_cgui_classic` - the classic layer of `z2ui5_cl_cgui_report` |
 | 11 | `CLASS lcl_tree DEFINITION FINAL` | locals_def |
 | 25 | `CLASS lcl_tree IMPLEMENTATION` | locals_imp |
 | 33 | `CREATE OBJECT tree EXPORTING parent = NEW cl_gui_custom_container( ...` | `tree = NEW #( )` - the stand-in z2ui5_cl_cgui_list_tree |

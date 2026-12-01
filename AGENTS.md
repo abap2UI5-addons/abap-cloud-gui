@@ -13,7 +13,7 @@ list, ALV grid, messages. Language of code, comments, commits and docs:
 
 | Path | Content |
 |---|---|
-| `src/01` | the framework: `z2ui5_cl_cgui_report` (report runtime), `_selscreen`, `_list`, `_alv`, `_tree`, `_layout` (the layout dialog of the ALV), `_popup` (the types of the popups and the factory of ui-kit's popups with this addon's texts), `_variant` (selection variants on the selection screen; their store is ui-kit's). No table and no data element: the stores are ui-kit's |
+| `src/01` | the framework: `z2ui5_cl_cgui_report` (report runtime - what a report written by hand inherits), `z2ui5_cl_cgui_classic` (its classic layer - what a converted report inherits, see "Two layers" below), `_selscreen`, `_list`, `_alv`, `_tree`, `_layout` (the layout dialog of the ALV), `_popup` (the types of the popups and the factory of ui-kit's popups with this addon's texts), `_variant` (selection variants on the selection screen; their store is ui-kit's). No table and no data element: the stores are ui-kit's |
 | `src/99` | samples `z2ui5_cl_cgui_app_smp_01` … `_11` |
 | `src/03` | the test set: the corpus reports of report2UI5 as converted (`z2ui5_cl_cgui_r2c_NN`), generated - never edit by hand, `UPDATE_SNAPSHOTS=1 npm run test:report2ui5` writes it. Only the reports of `CLOUD_READY` in `tools/report2ui5/test/corpus.mjs` - those that read no table and call no API ABAP Cloud lacks, so the package activates there too; the gate test's scratch copy leaves it out and lints the conversion of now under `src/r2c` |
 | `tools/report2ui5` | `report2UI5`, a Node CLI (no ABAP object) that converts a classic report into a report class of this addon - THE generator of this repository, see below |
@@ -125,6 +125,44 @@ package.json or the CHANGELOG disagree with, runs `npm run check` on it and
 publishes the GitHub release with the abapGit zip and the 7.02 zip. From
 1.0.0 on the public API of `src/01` follows semantic versioning - a change
 that removes or retypes something public is a major release.
+
+## Two layers
+
+`z2ui5_cl_cgui_report` is the engine and the API of a report written by
+hand; `z2ui5_cl_cgui_classic` inherits from it and adds the API only a
+classic report has (dynpros, table controls, the list read back, SAP
+memory, the command field, the log). What follows from it:
+
+- **A new method goes where its user is.** What a report on ABAP Cloud
+  written by hand would call belongs to `z2ui5_cl_cgui_report`; what only a
+  converted report needs to `z2ui5_cl_cgui_classic`. `report2UI5` writes
+  against `z2ui5_cl_cgui_classic`, and both sets are `BASE_METHODS`.
+- **The engine stays in `z2ui5_cl_cgui_report`** - the dispatcher, the
+  dynpro and table control rendering, the levels. Where it has to call
+  something of the classic layer it calls a PROTECTED hook named `cgui_*`
+  (`cgui_dynpro_pbo`, `cgui_on_block`, `cgui_end_of_page`, ...), empty in the
+  report class and redefined FINAL in `z2ui5_cl_cgui_classic`, which calls
+  the event block of the classic name (`dynpro_pbo`, ...). A report never
+  redefines or calls a `cgui_*` method, with two exceptions that are made
+  for it: `cgui_statics_keep / _restore( )` and `cgui_report_new( )`.
+  `super->` reaches only the method being redefined, so an event block with
+  a default behaviour (`at_selection_screen_on_help`, `at_link_click`)
+  stays in `z2ui5_cl_cgui_report`.
+- **A helper the classic layer needs is PROTECTED with the `cgui` infix**
+  (`cgui_level_push( )`, `cgui_dynnr_norm( )`, `cs_cgui_pending`), like the
+  state: it cannot collide with a name of the report that inherits.
+- **The unit tests of both are `z2ui5_cl_cgui_classic`'s.** The report the
+  tests drive (`ltcl_report`) uses both layers, and a test class in
+  `z2ui5_cl_cgui_report` that inherits from its own subclass is an import
+  cycle the transpiled runtime does not load (`npm run unit` hangs on an
+  unsettled top-level await). `ltcl_test` reaches PROTECTED members through
+  references typed `ltcl_report` only - a report of another class
+  (`z2ui5_cl_cgui_app_smp_04`) is no such reference.
+- **A dynamic class name resolves in the class pool of the statement.**
+  `submit( )` and `call_transaction( )` create the report in
+  `cgui_report_new( )` of `z2ui5_cl_cgui_report`; a report that is a local
+  class (the tests' `LTCL_REPORT`) is created by a redefinition in its own
+  class pool.
 
 ## Frozen stand-ins
 
@@ -265,6 +303,13 @@ toolbar and the grid are not frozen.
   `CS` / `CN` / `CA` / `NA` and `substring( )`. abaplint has no rule for it:
   `npm run check:regex` (`scripts/check-regex.mjs`) fails on any regex in
   `src`.
+- **HIDE is restored by name.** `z2ui5_cl_cgui_list=>hide_field( name val )`
+  appends `NAME:length:value` to the hide of the line behind
+  `cv_hide_fields`; `hide_fields_restore( )` of the report writes each value
+  into the PUBLIC attribute of that name (a component after `-`) before
+  `at_line_selection( )` - with a dynamic ASSIGN, so the attribute has to be
+  PUBLIC, which the globals of a converted report are. A hide that does not
+  start with the marker is a value of `hide( )` and is passed on untouched.
 - **The report dispatcher is one IF/ELSEIF chain** over `check_on_init`,
   `check_on_navigated`, `check_on_event`, and every branch that shows the
   screen calls `view_display( )` — unless a popup app was called in the same
@@ -328,7 +373,7 @@ from it is rewritten by hand), measured weekly by
   the 7.02 gate and the
   abap2UI5 linter (no finding). Findings in `src/` itself are `npm run
   check`'s business and only counted. A new PUBLIC or PROTECTED method of
-  `z2ui5_cl_cgui_report` goes into `BASE_METHODS` of `lib/convert-shared.mjs` (a
+  `z2ui5_cl_cgui_report` or `z2ui5_cl_cgui_classic` goes into `BASE_METHODS` of `lib/convert-shared.mjs` (a
   test compares them). Change the converter with the API, then
   `UPDATE_SNAPSHOTS=1 node --test tools/report2ui5/test/convert.test.mjs`
   and review the snapshot diff.

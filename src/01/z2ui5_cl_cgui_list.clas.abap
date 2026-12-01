@@ -37,6 +37,17 @@ CLASS z2ui5_cl_cgui_list DEFINITION PUBLIC FINAL CREATE PUBLIC.
         key      TYPE string VALUE `Information`,
       END OF cs_color.
 
+    TYPES:
+      "! a field of hide_field( ) - its name and its value as text
+      BEGIN OF ty_s_hide_field,
+        name  TYPE string,
+        value TYPE string,
+      END OF ty_s_hide_field.
+    TYPES ty_t_hide_field TYPE STANDARD TABLE OF ty_s_hide_field WITH EMPTY KEY.
+
+    "! what the hide of a line starts with when it holds named fields
+    CONSTANTS cv_hide_fields TYPE string VALUE `#HIDE#`.
+
     CONSTANTS:
       BEGIN OF cs_justify,
         left   TYPE string VALUE `LEFT`,
@@ -126,6 +137,14 @@ CLASS z2ui5_cl_cgui_list DEFINITION PUBLIC FINAL CREATE PUBLIC.
         val           TYPE any
       RETURNING
         VALUE(result) TYPE string.
+
+    "! the named fields of hide_field( ) in the hide of a clicked line -
+    "! empty when the hide is a value of hide( )
+    CLASS-METHODS hide_fields
+      IMPORTING
+        hide          TYPE string
+      RETURNING
+        VALUE(result) TYPE ty_t_hide_field.
 
     "! the field of HIDE from the text of the clicked line - a structure
     "! component by component, as hide_text( ) wrote it
@@ -369,6 +388,18 @@ CLASS z2ui5_cl_cgui_list DEFINITION PUBLIC FINAL CREATE PUBLIC.
     METHODS to_text
       RETURNING
         VALUE(result) TYPE string_table.
+
+    "! HIDE of a named field - the value travels with the current line under
+    "! the name of the field, any number of fields per line. The report
+    "! runtime writes them back into the PUBLIC attributes of these names
+    "! (`GS_FLIGHT-CARRID` - a component with its structure) before
+    "! at_line_selection( ) runs, as the classic HIDE does
+    METHODS hide_field
+      IMPORTING
+        name          TYPE clike
+        VALUE(val)    TYPE any
+      RETURNING
+        VALUE(result) TYPE REF TO z2ui5_cl_cgui_list.
 
     "! HIDE val - the value travels with the current line: every text of the
     "! line is a hotspot raising cs_event-line_selection with val as hide
@@ -747,6 +778,50 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
   METHOD get_item_by_id.
 
     READ TABLE mt_item INTO result WITH KEY id = id.
+
+  ENDMETHOD.
+
+  METHOD hide_field.
+
+    " name:length:value - the length, so a value may hold any character
+    DATA(lv_text) = hide_text( val ).
+    DATA(lv_hide) = cv_hide_fields.
+    LOOP AT mt_item REFERENCE INTO DATA(lr_item) WHERE line = mv_line AND kind = cs_kind-text.
+      IF strlen( lr_item->hide ) > strlen( lv_hide ) AND hide_fields( lr_item->hide ) IS NOT INITIAL.
+        lv_hide = lr_item->hide.
+      ENDIF.
+    ENDLOOP.
+    lv_hide = |{ lv_hide }{ to_upper( name ) }:{ strlen( lv_text ) }:{ lv_text }|.
+    LOOP AT mt_item REFERENCE INTO lr_item WHERE line = mv_line AND kind = cs_kind-text.
+      lr_item->hide    = lv_hide.
+      lr_item->hotspot = abap_true.
+    ENDLOOP.
+    result = me.
+
+  ENDMETHOD.
+
+  METHOD hide_fields.
+
+    DATA(lv_len) = strlen( cv_hide_fields ).
+    IF strlen( hide ) <= lv_len OR substring( val = hide len = lv_len ) <> cv_hide_fields.
+      RETURN.
+    ENDIF.
+    DATA(lv_rest) = substring( val = hide off = lv_len ).
+    WHILE lv_rest IS NOT INITIAL.
+      SPLIT lv_rest AT `:` INTO DATA(lv_name) DATA(lv_count) lv_rest.
+      IF lv_name IS INITIAL OR lv_count IS INITIAL OR lv_count CN `0123456789`.
+        CLEAR result.
+        RETURN.
+      ENDIF.
+      DATA(lv_size) = CONV i( lv_count ).
+      IF lv_size > strlen( lv_rest ).
+        CLEAR result.
+        RETURN.
+      ENDIF.
+      INSERT VALUE #( name  = lv_name
+                      value = substring( val = lv_rest len = lv_size ) ) INTO TABLE result.
+      lv_rest = substring( val = lv_rest off = lv_size ).
+    ENDWHILE.
 
   ENDMETHOD.
 

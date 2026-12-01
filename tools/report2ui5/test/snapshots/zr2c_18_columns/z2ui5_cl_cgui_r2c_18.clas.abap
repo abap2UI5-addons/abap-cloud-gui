@@ -1,5 +1,5 @@
 CLASS z2ui5_cl_cgui_r2c_18 DEFINITION PUBLIC
-  INHERITING FROM z2ui5_cl_cgui_report
+  INHERITING FROM z2ui5_cl_cgui_classic
   FINAL
   CREATE PUBLIC.
 
@@ -28,9 +28,6 @@ CLASS z2ui5_cl_cgui_r2c_18 IMPLEMENTATION.
 
   METHOD initialization.
 
-    " the command field of the SAP GUI: transactions, /n, /o and OK codes
-    set_command_field( ).
-
     set_title( `An evaluation by the column` ).
     set_line_count( 30 ).
     p_carrid = 'LH'.
@@ -51,7 +48,7 @@ CLASS z2ui5_cl_cgui_r2c_18 IMPLEMENTATION.
       ORDER BY PRIMARY KEY
       INTO TABLE @gt_flight.
 
-    list( )->new_line(
+    new_line(
         )->write( val  = 'Flight'
                   pos  = 1
                   name = `Flight`
@@ -62,10 +59,10 @@ CLASS z2ui5_cl_cgui_r2c_18 IMPLEMENTATION.
                   pos = 25
         )->write( val = 'Free'
                   pos = gv_col ).
-    list( )->uline( ).
+    uline( ).
     LOOP AT gt_flight INTO gs_flight.
       list( )->reserve( 2 ).
-      list( )->new_line(
+      new_line(
           )->write( val   = gs_flight-connid
                     under = `Flight`
           )->write( val   = gs_flight-fldate
@@ -78,23 +75,20 @@ CLASS z2ui5_cl_cgui_r2c_18 IMPLEMENTATION.
                     len    = 6
                     no_gap = abap_true
           )->write( '-' ).
-      list( )->hide( gs_flight ).
+      list( )->hide_field( name = `GS_FLIGHT`
+                           val  = gs_flight ).
       gv_total = gv_total + gs_flight-seatsocc.
     ENDLOOP.
-    list( )->uline( ).
+    uline( ).
     list( )->position( 25 ).
     write( gv_total ).
-    list( )->new_line(
+    new_line(
         )->write( 'The list ends at line'
         )->write( list( )->current_line( ) ).
 
   ENDMETHOD.
 
   METHOD at_line_selection.
-
-    " HIDE - the field the clicked line was written with
-    z2ui5_cl_cgui_list=>hide_restore( EXPORTING hide = hide
-                                      CHANGING  val  = gs_flight ).
 
     " the third level replaces the second: Back returns to the flight list
     IF lsind( ) > 2.
@@ -104,22 +98,23 @@ CLASS z2ui5_cl_cgui_r2c_18 IMPLEMENTATION.
       window( columns = 60
               lines   = 10 ).
     ENDIF.
-    list( )->new_line(
+    new_line(
         )->write( 'Level'
         )->write( lsind( )
         )->write( 'flight'
         )->write( gs_flight-connid ).
-    list( )->new_line(
+    new_line(
         )->write( val = 'Occupied:'
                   pos = 5
         )->write( val = gs_flight-seatsocc
                   pos = 20
                   len = 8 ).
-    list( )->new_line(
+    new_line(
         )->write( val = 'Column after the value:'
                   pos = 5
         )->write( list( )->current_column( ) ).
-    list( )->hide( gs_flight ).
+    list( )->hide_field( name = `GS_FLIGHT`
+                         val  = gs_flight ).
 
   ENDMETHOD.
 

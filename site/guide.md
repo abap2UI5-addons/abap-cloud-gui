@@ -8,7 +8,10 @@ description: Write an abap2UI5 app like a classic ABAP report, install abap-clou
 abap-cloud-gui is an addon of [abap2UI5](https://github.com/abap2UI5/abap2UI5).
 A report is a class that inherits from `z2ui5_cl_cgui_report`: the event blocks
 are methods of the same name, `PARAMETERS` and `SELECT-OPTIONS` are attributes,
-`write( )` writes the list, `alv( )` shows a grid. The full reference is the
+`write( )` writes the list, `alv( )` shows a grid. A report that needs what
+only a classic report has - dynpros, the list read back, SAP memory, the
+command field - inherits from `z2ui5_cl_cgui_classic`, as every class
+report2UI5 writes does. The full reference is the
 [README](https://github.com/abap2UI5-addons/abap-cloud-gui#readme).
 
 ## A report as a class

@@ -12,7 +12,7 @@
 
 | Line | Classic | abap-cloud-gui |
 |---|---|---|
-| 12 | `REPORT zr2c_23_dynpro` | the class, `INHERITING FROM z2ui5_cl_cgui_report` |
+| 12 | `REPORT zr2c_23_dynpro` | the class, `INHERITING FROM z2ui5_cl_cgui_classic` - the classic layer of `z2ui5_cl_cgui_report` |
 | 14 | `PARAMETERS p_carrid TYPE c LENGTH 3 DEFAULT 'LH' OBLIGATORY` | attribute `p_carrid`, `screen->parameter( )` |
 | 19 | `DATA gv_window TYPE c LENGTH 1` | `TYPE abap_bool` - a checkbox or radio button of the dynpro |
 | 20 | `DATA gv_eco TYPE c LENGTH 1 VALUE 'X'` | `TYPE abap_bool` - a checkbox or radio button of the dynpro |

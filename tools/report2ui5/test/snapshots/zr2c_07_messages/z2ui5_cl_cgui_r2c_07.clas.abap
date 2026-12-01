@@ -1,5 +1,5 @@
 CLASS z2ui5_cl_cgui_r2c_07 DEFINITION PUBLIC
-  INHERITING FROM z2ui5_cl_cgui_report
+  INHERITING FROM z2ui5_cl_cgui_classic
   FINAL
   CREATE PUBLIC.
 
@@ -24,9 +24,6 @@ ENDCLASS.
 CLASS z2ui5_cl_cgui_r2c_07 IMPLEMENTATION.
 
   METHOD initialization.
-
-    " the command field of the SAP GUI: transactions, /n, /o and OK codes
-    set_command_field( ).
 
     p_type = 'S'.
     p_num = 42.
@@ -76,7 +73,7 @@ CLASS z2ui5_cl_cgui_r2c_07 IMPLEMENTATION.
                  type = `W` ).
     ENDCASE.
     MESSAGE s013(zr2c) WITH p_num INTO gv_text.
-    list( )->new_line(
+    new_line(
         )->write( `Last message:`
         )->write( gv_text ).
     MESSAGE ID sy-msgid TYPE sy-msgty NUMBER sy-msgno WITH sy-msgv1 sy-msgv2 sy-msgv3 sy-msgv4 INTO lv_message.

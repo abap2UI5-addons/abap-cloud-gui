@@ -19,7 +19,7 @@ Layout, formatting and behaviour of the classic report that the list, the ALV or
 
 | Line | Classic | abap-cloud-gui |
 |---|---|---|
-| 8 | `REPORT zr2c_45_salvlocal` | the class, `INHERITING FROM z2ui5_cl_cgui_report` |
+| 8 | `REPORT zr2c_45_salvlocal` | the class, `INHERITING FROM z2ui5_cl_cgui_classic` - the classic layer of `z2ui5_cl_cgui_report` |
 | 18 | `CLASS lcl_pack DEFINITION FINAL` | locals_imp |
 | 20 | `CLASS-DATA gt_item TYPE ty_t_item` | `cgui_statics_keep( )` / `cgui_statics_restore( )` - the CLASS-DATA of the local classes kept with the app between two roundtrips |
 | 31 | `CLASS lcl_pack IMPLEMENTATION` | locals_imp |

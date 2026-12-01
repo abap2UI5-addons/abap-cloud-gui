@@ -19,7 +19,7 @@ Layout, formatting and behaviour of the classic report that the list, the ALV or
 
 | Line | Classic | abap-cloud-gui |
 |---|---|---|
-| 9 | `REPORT zr2c_22_files` | the class, `INHERITING FROM z2ui5_cl_cgui_report` |
+| 9 | `REPORT zr2c_22_files` | the class, `INHERITING FROM z2ui5_cl_cgui_classic` - the classic layer of `z2ui5_cl_cgui_report` |
 | 21 | `PARAMETERS p_file TYPE string LOWER CASE OBLIGATORY` | attribute `p_file`, `screen->parameter( )` |
 | 22 | `PARAMETERS p_save AS CHECKBOX` | attribute `p_save`, `screen->checkbox( )` |
 | 24 | `AT SELECTION-SCREEN ON VALUE-REQUEST FOR p_file` | `at_value_request( field )` - WHEN `P_FILE`, the field declared with value_help |
@@ -28,10 +28,10 @@ Layout, formatting and behaviour of the classic report that the list, the ALV or
 | 28 | `CALL FUNCTION 'GUI_UPLOAD' EXPORTING filename = p_file filetype = '...` | `z2ui5_cl_cgui_frontend=>gui_upload( )` - the function module as the method of the frontend services, its EXCEPTIONS kept |
 | 39 | `MESSAGE \|File { p_file } cannot be read\| TYPE 'S' DISPLAY LIKE 'E'` | `message( )` |
 | 43 | `WRITE / 'Seats per airline'` | `write( )` |
-| 44 | `ULINE` | `list( )->uline( )` |
+| 44 | `ULINE` | `uline( )` |
 | 46 | `WRITE / ls_seats-carrid` | `write( )` |
 | 46 | `WRITE ls_seats-seats` | `write( )` |
-| 49 | `ULINE` | `list( )->uline( )` |
+| 49 | `ULINE` | `uline( )` |
 | 50 | `WRITE / 'Total'` | `write( )` |
 | 50 | `WRITE gv_total` | `write( )` |
 | 53 | `PERFORM save_total` | `save_total( )` |

@@ -1,5 +1,5 @@
 CLASS z2ui5_cl_cgui_r2c_16 DEFINITION PUBLIC
-  INHERITING FROM z2ui5_cl_cgui_report
+  INHERITING FROM z2ui5_cl_cgui_classic
   FINAL
   CREATE PUBLIC.
 
@@ -54,9 +54,6 @@ CLASS z2ui5_cl_cgui_r2c_16 IMPLEMENTATION.
 
   METHOD initialization.
 
-    " the command field of the SAP GUI: transactions, /n, /o and OK codes
-    set_command_field( ).
-
     set_title( `The synchronous popups` ).
     p_carrid = 'LH'.
 
@@ -76,21 +73,18 @@ CLASS z2ui5_cl_cgui_r2c_16 IMPLEMENTATION.
       ORDER BY PRIMARY KEY
       INTO TABLE @gt_flight.
     LOOP AT gt_flight INTO gs_flight.
-      list( )->new_line(
+      new_line(
           )->write( gs_flight-carrid
           )->write( gs_flight-connid
           )->write( gs_flight-fldate
           )->write( gs_flight-seatsocc ).
-      list( )->hide( gs_flight ).
+      list( )->hide_field( name = `GS_FLIGHT`
+                           val  = gs_flight ).
     ENDLOOP.
 
   ENDMETHOD.
 
   METHOD at_line_selection.
-
-    " HIDE - the field the clicked line was written with
-    z2ui5_cl_cgui_list=>hide_restore( EXPORTING hide = hide
-                                      CHANGING  val  = gs_flight ).
 
     popup_to_decide( question = 'Book the flight' && ` ` && gs_flight-connid
                      options  = VALUE #( ( `Book now` ) ( `Waiting list` ) )
@@ -120,11 +114,11 @@ CLASS z2ui5_cl_cgui_r2c_16 IMPLEMENTATION.
       WHEN '1'.
         book( gs_flight ).
       WHEN '2'.
-        list( )->new_line(
+        new_line(
             )->write( 'On the waiting list:'
             )->write( gs_flight-connid ).
       WHEN OTHERS.
-        list( )->new_line(
+        new_line(
             )->write( 'Nothing booked' ).
     ENDCASE.
 
@@ -135,7 +129,7 @@ CLASS z2ui5_cl_cgui_r2c_16 IMPLEMENTATION.
     gv_answer = answer.
     IF gv_answer = '1'.
       gv_booked = 0.
-      list( )->new_line(
+      new_line(
           )->write( 'All bookings cancelled' ).
     ENDIF.
 
@@ -144,7 +138,7 @@ CLASS z2ui5_cl_cgui_r2c_16 IMPLEMENTATION.
   METHOD book.
 
     gv_booked = gv_booked + 1.
-    list( )->new_line(
+    new_line(
         )->write( 'Booked:'
         )->write( is_flight-connid
         )->write( 'Bookings of this run:'
@@ -167,7 +161,7 @@ CLASS z2ui5_cl_cgui_r2c_16 IMPLEMENTATION.
     IF lv_rc = 'A'.
       RETURN.
     ENDIF.
-    list( )->new_line(
+    new_line(
         )->write( 'Passenger:'
         )->write( lt_fields[ 1 ]-value ).
 

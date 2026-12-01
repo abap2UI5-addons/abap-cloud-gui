@@ -12,16 +12,16 @@
 
 | Line | Classic | abap-cloud-gui |
 |---|---|---|
-| 8 | `REPORT zr2c_37_expressions` | the class, `INHERITING FROM z2ui5_cl_cgui_report` |
+| 8 | `REPORT zr2c_37_expressions` | the class, `INHERITING FROM z2ui5_cl_cgui_classic` - the classic layer of `z2ui5_cl_cgui_report` |
 | 23 | `PARAMETERS p_team TYPE c LENGTH 1 DEFAULT 'A'` | attribute `p_team`, `screen->parameter( )` |
 | 25 | `START-OF-SELECTION` | `start_of_selection( )` |
 | 35 | `WRITE / \|Team { p_team }: { lines( lt_team ) } members, { lv_goals ...` | `write( )` |
-| 36 | `ULINE` | `list( )->uline( )` |
+| 36 | `ULINE` | `uline( )` |
 | 43 | `WRITE / ls_card-name` | `write( )` |
 | 43 | `WRITE ls_card-goals` | `write( )` |
 | 43 | `WRITE lv_rating` | `write( )` |
 | 43 | `WRITE lv_team` | `write( )` |
-| 45 | `ULINE` | `list( )->uline( )` |
+| 45 | `ULINE` | `uline( )` |
 | 46 | `WRITE / 'More than five goals:'` | `write( )` |
 | 46 | `WRITE concat_lines_of( table = lt_names sep = `, ` )` | `write( )` |
 

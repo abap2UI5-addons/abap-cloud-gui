@@ -437,7 +437,7 @@ class Converter {
           const ints = s.getChildren().slice(pos + 1).filter((c) => kind(c) === "Integer").map((n) => nodeText(n));
           if (ints.length) this.lineCount = { lines: ints[0], footer: ints.length > 1 && ints[1] !== "0", stmt: s };
         }
-        this.map(s, "the class, `INHERITING FROM z2ui5_cl_cgui_report`");
+        this.map(s, "the class, `INHERITING FROM z2ui5_cl_cgui_classic` - the classic layer of `z2ui5_cl_cgui_report`");
         pendingComments = [];
         continue;
       }
@@ -955,9 +955,8 @@ class Converter {
       const dbl = this.gridHandlers.filter((h) => h.event === "double_click");
       if (evs.length || callback || dbl.length) {
         const body = [];
-        const deferred = () => this.hideRestore();
         for (const e of evs) {
-          this.map(e.stmt, "`at_line_selection( row hide )` - HIDE fields restored from `hide`");
+          this.map(e.stmt, "`at_line_selection( row hide )` - the runtime restores the HIDE fields before it runs");
           body.push(...this.convertBody(e.stmts, { method: "at_line_selection", lineSelection: true }));
         }
         if (callback) {
@@ -970,7 +969,7 @@ class Converter {
             [/\b(e_row|e_row_id)\s*-\s*index\b/gi, "row"], [/\bes_row_no\s*-\s*row_id\b/gi, "row"],
           ]));
         }
-        methods.push({ name: "at_line_selection", body, prelude: deferred });
+        methods.push({ name: "at_line_selection", body });
       }
       const hot = this.gridHandlers.filter((h) => h.event === "hotspot_click");
       if (hot.length) {
@@ -1101,9 +1100,10 @@ class Converter {
       }
     }
 
-    if (this.commandField) {
+    // the command field is on in z2ui5_cl_cgui_classic - only taking it away is written
+    if (!this.commandField) {
       const init = methods.find((m) => m.name === "initialization");
-      const lines = ["\" the command field of the SAP GUI: transactions, /n, /o and OK codes", "set_command_field( )."];
+      const lines = ["\" no command field of the SAP GUI in the page header", "set_command_field( abap_false )."];
       if (init) init.body.unshift(...lines, "");
       else methods.push({ name: "initialization", body: lines });
     }
@@ -1160,19 +1160,12 @@ class Converter {
       if (!this.alvCallbacks.has(f.name) && !this.emptyForms.has(f.name) && !f.performed) this.todo(f.stmt, `FORM ${f.name} is not PERFORMed in this report - the private method ${f.method}( ) is unused (abaplint unused_methods)`);
     }
 
-    // the selection screen takes its value helps from the screen pass above
-    const restore = methods.find((m) => m.prelude);
-    if (restore) {
-      const pre = restore.prelude();
-      if (pre.length) restore.body.unshift(...pre, "");
-    }
-
     for (const m of methods) this.redefined.add(m.name);
 
     // ------------------------------------------------------------ class text
     const lines = [];
     lines.push(`CLASS ${cls} DEFINITION PUBLIC`);
-    lines.push("  INHERITING FROM z2ui5_cl_cgui_report");
+    lines.push("  INHERITING FROM z2ui5_cl_cgui_classic");
     lines.push("  FINAL");
     lines.push("  CREATE PUBLIC.");
     lines.push("");
@@ -1597,7 +1590,7 @@ class Converter {
       }
       case "NewLine":
         this.listCall(b, "new_line", []);
-        this.map(s, "`list( )->new_line( )`");
+        this.map(s, "`new_line( )`");
         return;
       case "Skip": {
         if (words(s).includes("TO")) {
@@ -1608,13 +1601,13 @@ class Converter {
         }
         const n = child(s, "Source");
         this.listCall(b, "skip", n && nodeText(n) !== "1" ? [{ value: nodeText(n, this.rewrites(s, b.ctx)) }] : []);
-        this.map(s, "`list( )->skip( )`");
+        this.map(s, "`skip( )`");
         return;
       }
       case "Uline":
         if (child(s, "WriteOffsetLength")) this.note("ULINE AT pos(len) - the line spans the list");
         this.listCall(b, "uline", []);
-        this.map(s, "`list( )->uline( )`");
+        this.map(s, "`uline( )`");
         return;
       case "NewPage": {
         const w = words(s);

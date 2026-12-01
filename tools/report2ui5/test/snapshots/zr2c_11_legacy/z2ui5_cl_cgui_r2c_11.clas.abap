@@ -1,5 +1,5 @@
 CLASS z2ui5_cl_cgui_r2c_11 DEFINITION PUBLIC
-  INHERITING FROM z2ui5_cl_cgui_report
+  INHERITING FROM z2ui5_cl_cgui_classic
   FINAL
   CREATE PUBLIC.
 
@@ -29,9 +29,6 @@ CLASS z2ui5_cl_cgui_r2c_11 IMPLEMENTATION.
 
   METHOD initialization.
 
-    " the command field of the SAP GUI: transactions, /n, /o and OK codes
-    set_command_field( ).
-
     s_range = VALUE #( ( sign = `I` option = `BT` low = 1 high = 20 ) ).
     p_title = 'Numbers'.
 
@@ -55,18 +52,18 @@ CLASS z2ui5_cl_cgui_r2c_11 IMPLEMENTATION.
     ENDDO.
 
     gv_text = |{ p_title }|.
-    list( )->new_line(
+    new_line(
         )->write( val   = gv_text
                   color = z2ui5_cl_cgui_list=>cs_color-key ).
     LOOP AT gt_numbers ASSIGNING <gv_number>.
       gv_sum = gv_sum + <gv_number>.
-      list( )->new_line(
+      new_line(
           )->write( <gv_number> ).
     ENDLOOP.
     CLEAR gv_text.
     gv_sum_txt = |{ gv_sum }|.
     CONCATENATE 'Sum:' gv_sum_txt INTO gv_text SEPARATED BY space.
-    list( )->new_line(
+    new_line(
         )->write( gv_text ).
 
   ENDMETHOD.

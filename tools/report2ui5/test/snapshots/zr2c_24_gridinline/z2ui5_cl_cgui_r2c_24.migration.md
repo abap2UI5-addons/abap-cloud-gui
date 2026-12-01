@@ -16,7 +16,7 @@
 
 | Line | Classic | abap-cloud-gui |
 |---|---|---|
-| 10 | `REPORT zr2c_24_gridinline` | the class, `INHERITING FROM z2ui5_cl_cgui_report` |
+| 10 | `REPORT zr2c_24_gridinline` | the class, `INHERITING FROM z2ui5_cl_cgui_classic` - the classic layer of `z2ui5_cl_cgui_report` |
 | 12 | `INITIALIZATION` | `start_of_selection( )` - the report has no selection screen: INITIALIZATION went straight on with START-OF-SELECTION |
 | 15 | `DATA(grid) = NEW cl_gui_alv_grid( i_parent = NEW cl_gui_custom_cont...` | dropped - the grid, its container or the handler object - alv( ) needs none |
 | 18 | `DATA(fcat) = VALUE lvc_t_fcat( ( fieldname = 'CARRID' coltext = 'Ai...` | dropped - field catalog - set_column_text( ) / set_column_hidden( ) in the alv( ) chain |

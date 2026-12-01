@@ -12,10 +12,10 @@
 
 | Line | Classic | abap-cloud-gui |
 |---|---|---|
-| 8 | `REPORT zr2c_34_controllevels` | the class, `INHERITING FROM z2ui5_cl_cgui_report` |
+| 8 | `REPORT zr2c_34_controllevels` | the class, `INHERITING FROM z2ui5_cl_cgui_classic` - the classic layer of `z2ui5_cl_cgui_report` |
 | 21 | `START-OF-SELECTION` | `start_of_selection( )` |
 | 31 | `WRITE / 'Sales per region'` | `write( )` |
-| 32 | `ULINE` | `list( )->uline( )` |
+| 32 | `ULINE` | `uline( )` |
 | 35 | `FORMAT INTENSIFIED ON` | applied to the following `write( )` calls of the method (color, hotspot, intensified, inverse, input) |
 | 36 | `WRITE / ls_sale-region` | `write( )` |
 | 37 | `FORMAT INTENSIFIED OFF` | applied to the following `write( )` calls of the method (color, hotspot, intensified, inverse, input) |
@@ -23,8 +23,8 @@
 | 39 | `WRITE ls_sale-amount` | `write( )` |
 | 43 | `WRITE /5 'Total'` | `write( )` |
 | 43 | `WRITE gv_region COLOR COL_TOTAL` | `write( )`, color |
-| 44 | `SKIP` | `list( )->skip( )` |
-| 48 | `ULINE` | `list( )->uline( )` |
+| 44 | `SKIP` | `skip( )` |
+| 48 | `ULINE` | `uline( )` |
 | 49 | `WRITE / 'All regions'` | `write( )` |
 | 49 | `WRITE gv_all COLOR COL_TOTAL` | `write( )`, color |
 

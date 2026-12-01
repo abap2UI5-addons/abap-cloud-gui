@@ -12,7 +12,7 @@
 
 | Line | Classic | abap-cloud-gui |
 |---|---|---|
-| 8 | `REPORT zr2c_35_dates` | the class, `INHERITING FROM z2ui5_cl_cgui_report` |
+| 8 | `REPORT zr2c_35_dates` | the class, `INHERITING FROM z2ui5_cl_cgui_classic` - the classic layer of `z2ui5_cl_cgui_report` |
 | 10 | `PARAMETERS p_start TYPE d DEFAULT '20260105'` | attribute `p_start`, `screen->parameter( )` |
 | 11 | `PARAMETERS p_end TYPE d DEFAULT '20260320'` | attribute `p_end`, `screen->parameter( )` |
 | 12 | `PARAMETERS p_days TYPE i DEFAULT 10` | attribute `p_days`, `screen->parameter( )` |
@@ -22,7 +22,7 @@
 | 27 | `WRITE lv_between` | `write( )` |
 | 37 | `WRITE / \|After { p_days } working days:\|` | `write( )` |
 | 37 | `WRITE lv_day` | `write( )` |
-| 48 | `ULINE` | `list( )->uline( )` |
+| 48 | `ULINE` | `uline( )` |
 | 49 | `WRITE / 'First of the month:'` | `write( )` |
 | 49 | `WRITE lv_first` | `write( )` |
 | 49 | `WRITE lt_weekday[ ( lv_first - lc_monday ) MOD 7 + 1 ]` | `write( )` |

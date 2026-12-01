@@ -14,10 +14,11 @@
 "!   start_of_selection    read the data, output it with write( ) or alv( )
 "!   end_of_selection      after start_of_selection
 "!   top_of_page           the page header of the list, written first and
-"!                         repeated after every new_page( ); in a secondary
-"!                         list top_of_page_line_selection
+"!                         repeated after every new_page( )
 "!   at_line_selection     a hotspot of the list or a row of the ALV clicked;
-"!                         what it writes is a secondary list (lsind( ))
+"!                         what it writes is a secondary list. The fields of
+"!                         list( )->hide_field( ) are back in their
+"!                         attributes when it runs
 "!   at_link_click         a hotspot column of the ALV clicked
 "!   at_user_command       a button of the selection screen or the ALV, a
 "!                         checkbox or radio button with user_command, or a
@@ -27,6 +28,12 @@
 "!                         or value table with its texts
 "!   authority_check       before anything else and before every run - no
 "!                         authorization, no report
+"! What only a classic report has - dynpros, table controls, the list read
+"! back, SAP memory, the command field - is z2ui5_cl_cgui_classic, which
+"! inherits from this class and which report2UI5 writes against. The
+"! PROTECTED methods named cgui_* are the hooks and helpers of that layer:
+"! a report neither calls nor redefines them (but cgui_statics_keep / _restore
+"! and cgui_report_new).
 "! The runtime shows the selection screen, runs the blocks on Execute (F8),
 "! shows the output and goes back on Back (F3). The values of the selection
 "! screen can be saved as variants, kept in table Z2UI5_UTK1 of ui-kit per report,
@@ -404,23 +411,23 @@ CLASS z2ui5_cl_cgui_report DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
     "! END-OF-PAGE - the page footer of the list: what is written here ends
     "! every page, &PAGE& in it is the page number. With set_line_count( )
     "! the pages break after so many lines
-    METHODS end_of_page.
+    METHODS cgui_end_of_page.
 
     "! AT SELECTION-SCREEN ON BLOCK - after Execute, once for every block
     "! named in block_begin( ); a message( ) of type E stops the run
-    METHODS at_selection_screen_on_block
+    METHODS cgui_on_block
       IMPORTING
         block TYPE string.
 
     "! AT SELECTION-SCREEN ON RADIOBUTTON GROUP - after Execute, once for
     "! every group; a message( ) of type E stops at its first button
-    METHODS at_selection_screen_on_radio
+    METHODS cgui_on_radio
       IMPORTING
         group TYPE string.
 
     "! AT SELECTION-SCREEN ON END OF - the multiple selection of a
     "! select-option was left with OK; a message( ) of type E opens it again
-    METHODS at_selection_screen_on_end_of
+    METHODS cgui_on_end_of
       IMPORTING
         field TYPE string.
 
@@ -433,7 +440,7 @@ CLASS z2ui5_cl_cgui_report DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
     "! AT SELECTION-SCREEN ON EXIT-COMMAND - Back on the selection screen or
     "! Cancel on a popup screen, before it is left. Nothing is checked; an
     "! error message keeps the screen
-    METHODS at_selection_screen_on_exit
+    METHODS cgui_on_exit
       IMPORTING
         ucomm TYPE string.
 
@@ -442,7 +449,7 @@ CLASS z2ui5_cl_cgui_report DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
     METHODS top_of_page.
 
     "! TOP-OF-PAGE DURING LINE-SELECTION - the header of a secondary list
-    METHODS top_of_page_line_selection.
+    METHODS cgui_top_of_page_line.
 
     "! row is the line number of the list or the row index of the ALV table,
     "! hide the value the list hotspot was written with. What is written or
@@ -504,12 +511,6 @@ CLASS z2ui5_cl_cgui_report DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
       IMPORTING
         field TYPE string.
 
-    "! in at_value_request( ): the part of a select-option F4 is asked for -
-    "! cs_part-high for ON VALUE-REQUEST FOR s-high, LOW otherwise
-    METHODS value_request_part
-      RETURNING
-        VALUE(result) TYPE string.
-
     "! F4 in a cell of the ALV - row of the table and the column; the classic
     "! ONF4 of CL_GUI_ALV_GRID. The default shows the value help of the
     "! DDIC for the column, its pick lands in the cell and raises
@@ -529,84 +530,38 @@ CLASS z2ui5_cl_cgui_report DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
     "! the layout of selection screen dynnr, called by
     "! call_selection_screen( ) - the counterpart of SELECTION-SCREEN BEGIN
     "! OF SCREEN dynnr AS WINDOW
-    METHODS selection_screen_dynnr
+    METHODS cgui_selscreen_dynnr
       IMPORTING
         dynnr  TYPE string
         screen TYPE REF TO z2ui5_cl_cgui_selscreen.
 
-    "! LOOP WITH CONTROL name in the PBO of a dynpro, before its first line:
-    "! the table control shows the lines handed over by tablecontrol_row( )
-    METHODS tablecontrol_begin
-      IMPORTING
-        name TYPE clike.
-
-    "! a line of the table control name in the PBO loop - the values of its
-    "! columns in their order, after the modules of the loop ran
-    METHODS tablecontrol_row
-      IMPORTING
-        name   TYPE clike
-        values TYPE string_table.
-
-    "! LOOP WITH CONTROL name in the PAI: the lines the table control
-    "! showed
-    METHODS tablecontrol_count
-      IMPORTING
-        name          TYPE clike
-      RETURNING
-        VALUE(result) TYPE i.
-
-    "! the value of column col of line row of the table control name as
-    "! the user left it - into its field before the modules of the PAI loop
-    METHODS tablecontrol_cell
-      IMPORTING
-        name          TYPE clike
-        row           TYPE i
-        col           TYPE i
-      RETURNING
-        VALUE(result) TYPE string.
-
-    "! CALL SUBSCREEN area INCLUDING sy-repid dynnr in the PBO of a dynpro -
-    "! the subscreen dynnr shows in area (z2ui5_cl_cgui_selscreen=>
-    "! subscreen( )), its PBO runs now
-    METHODS call_subscreen
-      IMPORTING
-        area  TYPE clike
-        dynnr TYPE clike.
-
-    "! CALL SUBSCREEN area in the PAI of a dynpro - the PAI of the subscreen
-    "! the PBO called into area
-    METHODS call_subscreen_pai
-      IMPORTING
-        area  TYPE clike
-        ucomm TYPE string.
-
     "! the fields of dynpro dynnr, written onto screen like the selection
     "! screen - report2UI5 writes it from the screen of the .prog.xml
-    METHODS dynpro_screen
+    METHODS cgui_dynpro_screen
       IMPORTING
         dynnr  TYPE string
         screen TYPE REF TO z2ui5_cl_cgui_selscreen.
 
     "! PROCESS BEFORE OUTPUT of dynpro dynnr - before it shows, every time;
     "! current_screen( ) is its screen (LOOP AT SCREEN)
-    METHODS dynpro_pbo
+    METHODS cgui_dynpro_pbo
       IMPORTING
         dynnr TYPE string.
 
     "! PROCESS AFTER INPUT of dynpro dynnr - for every function: a push
     "! button, a function of the status, Back (`BACK`), Enter (empty)
-    METHODS dynpro_pai
+    METHODS cgui_dynpro_pai
       IMPORTING
         dynnr TYPE string
         ucomm TYPE string.
 
     "! an event of a SAP GUI control, before its handlers run (SET HANDLER)
-    METHODS at_gui_event.
+    METHODS cgui_gui_event.
 
     "! the start of every roundtrip, before any event - where the report
     "! hands itself to its local classes (lcl_r2c=>app = me), once instead
     "! of in every event method
-    METHODS at_roundtrip_start.
+    METHODS cgui_roundtrip_start.
 
     "! the CLASS-DATA of the local classes of the report into attributes of
     "! the report - at the end of every roundtrip. A roundtrip is a session
@@ -621,13 +576,13 @@ CLASS z2ui5_cl_cgui_report DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
     "! leave_to_screen( `0` ): what followed CALL SCREEN in the report;
     "! dynnr is the screen call_screen( ) called, whichever screen SET
     "! SCREEN went on to after it
-    METHODS after_call_screen
+    METHODS cgui_after_call_screen
       IMPORTING
         dynnr TYPE string.
 
     "! after call_selection_screen( ) - subrc 0 when the user confirmed,
     "! 4 when he cancelled, as sy-subrc after CALL SELECTION-SCREEN
-    METHODS after_call_selection_screen
+    METHODS cgui_after_call_selscreen
       IMPORTING
         dynnr TYPE string
         subrc TYPE i.
@@ -665,53 +620,35 @@ CLASS z2ui5_cl_cgui_report DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
       RETURNING
         VALUE(result) TYPE REF TO z2ui5_cl_cgui_list.
 
-    "! FORMAT - the defaults of the WRITEs that follow, see
-    "! z2ui5_cl_cgui_list=>format( )
-    METHODS format
-      IMPORTING
-        color         TYPE clike     OPTIONAL
-        intensified   TYPE abap_bool OPTIONAL
-        inverse       TYPE abap_bool OPTIONAL
-        hotspot       TYPE abap_bool OPTIONAL
-        input         TYPE abap_bool OPTIONAL
-        reset         TYPE abap_bool DEFAULT abap_false
-      RETURNING
-        VALUE(result) TYPE REF TO z2ui5_cl_cgui_list.
-
     "! GET CURSOR FIELD ... VALUE ... LINE ... OFFSET - in
     "! at_line_selection( ): the field clicked (its name( ) of the WRITE, the
     "! column of the ALV), its value, line and column
-    METHODS get_cursor
+    METHODS cgui_get_cursor
       RETURNING
         VALUE(result) TYPE ty_s_cgui_cursor.
-
-    "! SY-LISEL - in at_line_selection( ): the line clicked, as text
-    METHODS lisel
-      RETURNING
-        VALUE(result) TYPE string.
-
-    "! SET CURSOR FIELD - the selection screen opens with the cursor in
-    "! field name (in at_selection_screen_output( ) or before)
-    METHODS set_cursor_field
-      IMPORTING
-        name TYPE clike.
-
-    "! RS_SET_SELSCREEN_STATUS - switch off standard functions of the
-    "! selection screen: cs_ucomm-execute, variant_get, variant_save,
-    "! variant_delete, link_copy
-    METHODS set_selscreen_status
-      IMPORTING
-        excluding TYPE string_table.
 
     "! the list output of this run
     METHODS list
       RETURNING
         VALUE(result) TYPE REF TO z2ui5_cl_cgui_list.
 
-    "! the list READ LINE and MODIFY LINE work on - in at_line_selection( )
-    "! the one clicked (what list( ) writes there is the next level), else
-    "! the list of list( )
-    METHODS read_list
+    "! NEW-LINE - returns the list, as write( ) does
+    METHODS new_line
+      RETURNING
+        VALUE(result) TYPE REF TO z2ui5_cl_cgui_list.
+
+    "! SKIP val - empty lines
+    METHODS skip
+      IMPORTING
+        val           TYPE i DEFAULT 1
+      RETURNING
+        VALUE(result) TYPE REF TO z2ui5_cl_cgui_list.
+
+    "! ULINE - ULINE AT pos(len) with pos and len
+    METHODS uline
+      IMPORTING
+        pos           TYPE i DEFAULT 0
+        len           TYPE i DEFAULT 0
       RETURNING
         VALUE(result) TYPE REF TO z2ui5_cl_cgui_list.
 
@@ -738,16 +675,9 @@ CLASS z2ui5_cl_cgui_report DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
         VALUE(result) TYPE z2ui5_cl_cgui_alv=>ty_t_row.
 
     "! SY-LSIND - 0 for the basic list, 1 for the first secondary list, ...
-    METHODS lsind
+    METHODS cgui_lsind
       RETURNING
         VALUE(result) TYPE i.
-
-    "! sy-lsind = n in at_line_selection( ) - the list it writes becomes
-    "! level n: the levels above n - 1 are dropped, so Back returns to level
-    "! n - 1 (0 replaces the basic list). n above the current level is ignored
-    METHODS set_lsind
-      IMPORTING
-        val TYPE i.
 
     "! MESSAGE text TYPE type - S, I, W, E or A. field, the attribute name of
     "! a field of the selection screen, marks that field with the message;
@@ -758,15 +688,6 @@ CLASS z2ui5_cl_cgui_report DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
         type  TYPE clike DEFAULT `S`
         field TYPE clike OPTIONAL.
 
-    "! the classic restart after the list: Back from the output gives the
-    "! global data of the report - its own public attributes - the values
-    "! they had after initialization( ), which runs again; the fields of the
-    "! selection screen keep their input. On by default - off for a report
-    "! that keeps its data from one run to the next
-    METHODS set_fresh_start
-      IMPORTING
-        val TYPE abap_bool DEFAULT abap_true.
-
     "! the selection screen starts with the last entries of the fields:
     "! an empty field takes the latest entry of its input history (a
     "! variant to start with and the URL still win) - in initialization( )
@@ -776,43 +697,15 @@ CLASS z2ui5_cl_cgui_report DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
       IMPORTING
         val TYPE REF TO z2ui5_if_cgui_job.
 
-    "! the command field in the page header, as in the SAP GUI: a
-    "! transaction of the catalog, /nCODE and /oCODE (a new browser tab),
-    "! /n and /o alone for this report, else an OK code - in
-    "! initialization( )
-    METHODS set_command_field
-      IMPORTING
-        val TYPE abap_bool DEFAULT abap_true.
-
     "! the transactions the command field and the palette (Ctrl+K) start
     METHODS set_catalog
       IMPORTING
         val TYPE REF TO z2ui5_if_cgui_catalog.
 
     "! what the command field does with a command - the event of the field
-    METHODS okcode_execute
+    METHODS cgui_okcode_execute
       IMPORTING
         val TYPE clike.
-
-    "! the application log of the report: every message( ) - MESSAGE,
-    "! _msg( ) - goes into it as well; the installation's adapter writes it
-    "! to BAL, cl_bali_log or the ABAP Logger
-    METHODS set_log
-      IMPORTING
-        val TYPE REF TO z2ui5_if_cgui_log.
-
-    "! the messages of a log into the message popover of this roundtrip -
-    "! an application log as its source; they do not stop the run
-    METHODS messages_from_log
-      IMPORTING
-        log TYPE REF TO z2ui5_if_cgui_log.
-
-    "! a log as a popup to read - the type and the text of every message,
-    "! as SLG1 shows it
-    METHODS log_display
-      IMPORTING
-        log   TYPE REF TO z2ui5_if_cgui_log
-        title TYPE clike OPTIONAL.
 
     "! keep a draft: what the user enters on the selection screen and does
     "! not execute is kept - with every roundtrip of the screen, as a variant
@@ -917,35 +810,6 @@ CLASS z2ui5_cl_cgui_report DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
         listbox TYPE z2ui5_cl_cgui_popup=>ty_t_listbox OPTIONAL
         then    TYPE clike                         OPTIONAL.
 
-    "! POPUP_TO_DECIDE_LIST with its SPOPLI table: every VAROPTION one option
-    "! of popup_to_decide( ) - the answer is the number of the line, `A` for
-    "! cancel, as the classic one; a line with HIDE or INACTIVE is no option
-    METHODS popup_to_decide_list
-      IMPORTING
-        question TYPE clike
-        list     TYPE STANDARD TABLE
-        ucomm    TYPE clike OPTIONAL
-        title    TYPE clike OPTIONAL
-        then     TYPE clike OPTIONAL.
-
-    "! POPUP_GET_VALUES with its SVAL table: fieldname is the name, fieldtext
-    "! the label (the field name when empty), value the start value,
-    "! field_obl marks a required field - popup_get_values( ) with them
-    METHODS popup_get_values_sval
-      IMPORTING
-        sval  TYPE STANDARD TABLE
-        ucomm TYPE clike OPTIONAL
-        title TYPE clike OPTIONAL
-        text  TYPE clike OPTIONAL
-        then  TYPE clike OPTIONAL.
-
-    "! what the user entered in the last popup_get_values_sval( ), written
-    "! back into the SVAL table by fieldname - an empty table is filled
-    "! with one line per field (fieldname, fieldtext, value)
-    METHODS popup_values_sval
-      CHANGING
-        sval TYPE STANDARD TABLE.
-
     "! the answer of the last popup_to_decide( )
     METHODS popup_answer
       RETURNING
@@ -966,84 +830,18 @@ CLASS z2ui5_cl_cgui_report DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
         col   TYPE clike OPTIONAL
         title TYPE clike OPTIONAL.
 
-    "! VRM_SET_VALUES - the values of the listbox of field name
-    METHODS vrm_set_values
-      IMPORTING
-        name   TYPE clike
-        values TYPE z2ui5_cl_cgui_selscreen=>ty_t_value.
-
     "! LEAVE TO LIST-PROCESSING's way back - show the selection screen again
     METHODS leave_to_selection_screen.
-
-    "! CALL SCREEN dynnr - the dynpro of dynpro_screen( ) shows, its PBO
-    "! before, its PAI for every function; the statements after CALL SCREEN
-    "! belong into after_call_screen( ), which runs when it is left
-    "! owner is another report class whose dynpro it is - the screen of a
-    "! function group or another program: it shows with the PBO and PAI of
-    "! owner, and when its last dynpro is left (SET SCREEN 0) the caller
-    "! goes on in after_call_screen( ), the attributes of owner as the
-    "! dynpro left them
-    METHODS call_screen
-      IMPORTING
-        dynnr TYPE clike
-        owner TYPE REF TO z2ui5_cl_cgui_report OPTIONAL.
-
-    "! SET SCREEN dynnr - the next screen after the PAI; `0` returns to the
-    "! screen of CALL SCREEN
-    METHODS set_screen
-      IMPORTING
-        dynnr TYPE clike.
-
-    "! LEAVE TO SCREEN dynnr - SET SCREEN and LEAVE SCREEN at once
-    METHODS leave_to_screen
-      IMPORTING
-        dynnr TYPE clike.
-
-    "! LEAVE SCREEN - the PAI ends, the next screen shows
-    METHODS leave_screen.
-
-    "! whether the PAI left the dynpro, or an error message stopped it -
-    "! its modules after that do not run
-    METHODS screen_left
-      RETURNING
-        VALUE(result) TYPE abap_bool.
-
-    "! the selection screen LOOP AT SCREEN changes outside of
-    "! at_selection_screen_output( screen ) - in a FORM or a method of a
-    "! local class called from there it is that screen; elsewhere (AT
-    "! SELECTION-SCREEN, START-OF-SELECTION) a screen built afresh, whose
-    "! changes are not shown - as MODIFY SCREEN outside of PBO is not
-    METHODS current_screen
-      RETURNING
-        VALUE(result) TYPE REF TO z2ui5_cl_cgui_selscreen.
 
     "! the screen of at_selection_screen_output( ) while it runs - cleared
     "! after it, so no roundtrip carries it
     DATA mo_cgui_screen TYPE REF TO z2ui5_cl_cgui_selscreen.
 
-    "! WINDOW STARTING AT x1 y1 ENDING AT x2 y2 - in at_line_selection( ):
-    "! the secondary list is shown in a dialog box above the list it comes
-    "! from. columns and lines - ENDING AT minus STARTING AT - size the box,
-    "! 0 lines fits it to the content
-    METHODS window
-      IMPORTING
-        title   TYPE clike OPTIONAL
-        columns TYPE i DEFAULT 80
-        lines   TYPE i DEFAULT 0.
-
-    "! CALL SELECTION-SCREEN dynnr AS WINDOW - the fields of
-    "! selection_screen_dynnr( ) in a popup; after_call_selection_screen( )
-    "! follows
-    METHODS call_selection_screen
-      IMPORTING
-        dynnr TYPE clike
-        title TYPE clike OPTIONAL.
-
     "! SUBMIT report WITH ... AND RETURN - starts the report class report
     "! with values; Back returns here. Without via_selection_screen it runs
     "! straight away, as SUBMIT does without VIA SELECTION-SCREEN
     "! USING SELECTION-SCREEN dynnr - the report shows its screen dynnr
-    "! (selection_screen_dynnr( )) instead of its selection screen; as_window
+    "! (cgui_selscreen_dynnr( )) instead of its selection screen; as_window
     "! - its screen as a dialog box over this one, VIA SELECTION-SCREEN
     "! STARTING AT: Execute shows its output, Back returns here
     METHODS submit
@@ -1079,30 +877,6 @@ CLASS z2ui5_cl_cgui_report DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
         action          TYPE clike DEFAULT `display`
         values          TYPE z2ui5_cl_cgui_variant=>ty_t_value OPTIONAL.
 
-    "! SET PARAMETER ID - kept in the browser's local storage for every
-    "! report (there is no SAP memory on ABAP Cloud)
-    METHODS set_parameter_id
-      IMPORTING
-        id    TYPE clike
-        value TYPE any.
-
-    "! GET PARAMETER ID - the user's parameter (SU3), else the customizing
-    "! parameter of the installation (SPRO), else its system parameter
-    "! (set_system_parameters( ))
-    METHODS get_parameter_id
-      IMPORTING
-        id            TYPE clike
-      RETURNING
-        VALUE(result) TYPE string.
-
-    "! the system parameters of the installation - what GET PARAMETER ID
-    "! answers for an ID that neither the user nor the customizing sets.
-    "! Given in code, the same for every user: set them in initialization( )
-    "! (or in a common superclass of the installation's reports)
-    METHODS set_system_parameters
-      IMPORTING
-        values TYPE z2ui5_if_client=>ty_t_name_value.
-
     "! may the user maintain the customizing parameters - SPRO in the
     "! command field. abap_false unless redefined: redefine it with the
     "! AUTHORITY-CHECK the installation asks for its customizing
@@ -1114,16 +888,6 @@ CLASS z2ui5_cl_cgui_report DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
     METHODS set_line_count
       IMPORTING
         val TYPE i.
-
-    "! SET PF-STATUS - the functions of the toolbar of the output; each
-    "! arrives in at_user_command( ) with its name. shortcuts are the
-    "! function keys of the status, excluding the functions left out
-    "! (SET PF-STATUS ... EXCLUDING) - a table of names of any character type
-    METHODS set_pf_status
-      IMPORTING
-        functions TYPE z2ui5_cl_cgui_alv=>ty_t_function
-        excluding TYPE ANY TABLE   OPTIONAL
-        shortcuts TYPE ty_t_shortcut OPTIONAL.
 
     "! the title of the report, the class name when not set
     METHODS set_title
@@ -1355,6 +1119,89 @@ CLASS z2ui5_cl_cgui_report DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
     DATA mt_cgui_file_pick     TYPE string_table.
     DATA mv_cgui_file_rerun    TYPE string.
 
+    " internals the classic layer (z2ui5_cl_cgui_classic) builds on
+    "! the next level, when an event on the output opens one now
+    "! (mv_cgui_level_new)
+    METHODS cgui_level_open.
+
+    METHODS cgui_level_push.
+
+    "! the layout of the selection screen the report shows: its own, or the
+    "! screen of SUBMIT ... USING SELECTION-SCREEN
+    METHODS cgui_selscreen_layout
+      IMPORTING
+        screen TYPE REF TO z2ui5_cl_cgui_selscreen.
+
+    "! the event a popup leaves with - ucomm, or with then the one of the
+    "! callback (kept in mv_cgui_then)
+    METHODS cgui_popup_event
+      IMPORTING
+        ucomm         TYPE clike
+        then          TYPE clike
+      RETURNING
+        VALUE(result) TYPE string.
+
+    METHODS cgui_memory_ctx
+      RETURNING
+        VALUE(result) TYPE z2ui5_cl_cgui_memory=>ty_s_ctx.
+
+    METHODS cgui_variant_key
+      RETURNING
+        VALUE(result) TYPE string.
+
+    "! the report class name of submit( ) and call_transaction( ) as an
+    "! object - a dynamic name resolves in this class pool, so a report that
+    "! is a local class is created by the class pool that holds it
+    METHODS cgui_report_new
+      IMPORTING
+        name          TYPE string
+      RETURNING
+        VALUE(result) TYPE REF TO z2ui5_cl_cgui_report
+      RAISING
+        cx_sy_create_object_error
+        cx_sy_move_cast_error.
+
+    "! a screen number as four digits - 100 is 0100
+    METHODS cgui_dynnr_norm
+      IMPORTING
+        dynnr         TYPE clike
+      RETURNING
+        VALUE(result) TYPE string.
+
+    CONSTANTS:
+      BEGIN OF cs_cgui_screen,
+        selection TYPE string VALUE `SELECTION`,
+        output    TYPE string VALUE `OUTPUT`,
+        dynpro    TYPE string VALUE `DYNPRO`,
+      END OF cs_cgui_screen.
+
+    CONSTANTS:
+      BEGIN OF cs_cgui_pending,
+        range          TYPE string VALUE `RANGE`,
+        f4             TYPE string VALUE `F4`,
+        variant_get    TYPE string VALUE `VARIANT_GET`,
+        variant_save   TYPE string VALUE `VARIANT_SAVE`,
+        variant_delete TYPE string VALUE `VARIANT_DELETE`,
+        decide         TYPE string VALUE `DECIDE`,
+        values         TYPE string VALUE `VALUES`,
+        layout         TYPE string VALUE `LAYOUT`,
+        filter_col     TYPE string VALUE `FILTER_COL`,
+        filter         TYPE string VALUE `FILTER`,
+        alv_f4         TYPE string VALUE `ALV_F4`,
+        file           TYPE string VALUE `FILE`,
+        palette        TYPE string VALUE `PALETTE`,
+        su3            TYPE string VALUE `SU3`,
+        spro           TYPE string VALUE `SPRO`,
+        transport      TYPE string VALUE `TRANSPORT`,
+        screen         TYPE string VALUE `SCREEN`,
+      END OF cs_cgui_pending.
+
+    "! the table of alv( ) and the one the grid shows - the copy with the
+    "! box field when the grid has a selection column the table lacks
+    METHODS cgui_alv_source
+      RETURNING
+        VALUE(result) TYPE REF TO data.
+
   PRIVATE SECTION.
     "! the controls of a container (or the control) id into node
     METHODS gui_render
@@ -1406,34 +1253,6 @@ CLASS z2ui5_cl_cgui_report DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
       RETURNING
         VALUE(result) TYPE z2ui5_cl_cgui_view=>ty_s_ctx.
 
-
-    CONSTANTS:
-      BEGIN OF cs_screen,
-        selection TYPE string VALUE `SELECTION`,
-        output    TYPE string VALUE `OUTPUT`,
-        dynpro    TYPE string VALUE `DYNPRO`,
-      END OF cs_screen.
-
-    CONSTANTS:
-      BEGIN OF cs_pending,
-        range          TYPE string VALUE `RANGE`,
-        f4             TYPE string VALUE `F4`,
-        variant_get    TYPE string VALUE `VARIANT_GET`,
-        variant_save   TYPE string VALUE `VARIANT_SAVE`,
-        variant_delete TYPE string VALUE `VARIANT_DELETE`,
-        decide         TYPE string VALUE `DECIDE`,
-        values         TYPE string VALUE `VALUES`,
-        layout         TYPE string VALUE `LAYOUT`,
-        filter_col     TYPE string VALUE `FILTER_COL`,
-        filter         TYPE string VALUE `FILTER`,
-        alv_f4         TYPE string VALUE `ALV_F4`,
-        file           TYPE string VALUE `FILE`,
-        palette        TYPE string VALUE `PALETTE`,
-        su3            TYPE string VALUE `SU3`,
-        spro           TYPE string VALUE `SPRO`,
-        transport      TYPE string VALUE `TRANSPORT`,
-        screen         TYPE string VALUE `SCREEN`,
-      END OF cs_pending.
 
     TYPES:
       " character types - the popup heads its columns with their names
@@ -1515,13 +1334,13 @@ CLASS z2ui5_cl_cgui_report DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
         column TYPE string OPTIONAL
         link   TYPE abap_bool DEFAULT abap_false.
 
-    METHODS level_push.
+    "! the fields of z2ui5_cl_cgui_list=>hide_field( ) back into the PUBLIC
+    "! attributes they were hidden from - before at_line_selection( )
+    METHODS hide_fields_restore
+      IMPORTING
+        hide TYPE string.
 
     METHODS level_pop.
-
-    "! the next level, when an event on the output opens one now
-    "! (mv_cgui_level_new)
-    METHODS level_open.
 
     "! after an event that may have started a level: a level that shows
     "! nothing is dropped, the list shows again; CALL SCREEN keeps it for
@@ -1551,12 +1370,6 @@ CLASS z2ui5_cl_cgui_report DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
 
     "! the output of the last run is gone
     METHODS output_clear.
-
-    "! the layout of the selection screen the report shows: its own, or the
-    "! screen of SUBMIT ... USING SELECTION-SCREEN
-    METHODS selection_screen_layout
-      IMPORTING
-        screen TYPE REF TO z2ui5_cl_cgui_selscreen.
 
     "! the name of the user's draft - a variant of the report
     METHODS intent_navigate
@@ -1680,14 +1493,6 @@ CLASS z2ui5_cl_cgui_report DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
     METHODS command_ctx
       RETURNING
         VALUE(result) TYPE z2ui5_cl_cgui_command=>ty_s_ctx.
-
-    METHODS memory_ctx
-      RETURNING
-        VALUE(result) TYPE z2ui5_cl_cgui_memory=>ty_s_ctx.
-
-    METHODS variant_key
-      RETURNING
-        VALUE(result) TYPE string.
 
     METHODS variant_from_url
       RETURNING
@@ -1855,12 +1660,6 @@ CLASS z2ui5_cl_cgui_report DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
       RETURNING
         VALUE(result) TYPE REF TO data.
 
-    "! the table of alv( ) and the one the grid shows - the copy with the
-    "! box field when the grid has a selection column the table lacks
-    METHODS alv_source
-      RETURNING
-        VALUE(result) TYPE REF TO data.
-
     METHODS alv_shown
       RETURNING
         VALUE(result) TYPE REF TO data.
@@ -1949,19 +1748,12 @@ CLASS z2ui5_cl_cgui_report DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
       IMPORTING
         ucomm TYPE string.
 
-    "! a screen number as four digits - 100 is 0100
-    METHODS dynnr_norm
-      IMPORTING
-        dynnr         TYPE clike
-      RETURNING
-        VALUE(result) TYPE string.
-
     "! back from the dynpro to the screen of CALL SCREEN
     METHODS dynpro_return
       IMPORTING
         dynnr TYPE string.
 
-    "! the dynpro shown - dynpro_screen( ) and its PBO, before the page is
+    "! the dynpro shown - cgui_dynpro_screen( ) and its PBO, before the page is
     "! built: SET TITLEBAR and SET PF-STATUS of the PBO are its title and
     "! its toolbar
     METHODS view_display_dynpro
@@ -2061,15 +1853,6 @@ CLASS z2ui5_cl_cgui_report DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
     METHODS user_command
       IMPORTING
         ucomm TYPE string.
-
-    "! the event a popup leaves with - ucomm, or with then the one of the
-    "! callback (kept in mv_cgui_then)
-    METHODS popup_event
-      IMPORTING
-        ucomm         TYPE clike
-        then          TYPE clike
-      RETURNING
-        VALUE(result) TYPE string.
 
     "! the rest of a run on the selection screen wrote something: the
     "! output shows - unless it opened the next popup
@@ -2221,7 +2004,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     z2ui5_cl_cgui_frontend=>set_files( me ).
     z2ui5_cl_cgui_gui=>set_report( me ).
     cgui_statics_restore( ).
-    at_roundtrip_start( ).
+    cgui_roundtrip_start( ).
     CLEAR: mt_cgui_msg, mt_cgui_box.
     mv_cgui_nav = abap_false.
     " the messages of the run stay while the popover opens and the user
@@ -2254,7 +2037,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     ENDIF.
 
     " set_draft( ): what is on the selection screen now is the draft
-    IF mv_cgui_draft = abap_true AND mv_cgui_screen = cs_screen-selection
+    IF mv_cgui_draft = abap_true AND mv_cgui_screen = cs_cgui_screen-selection
         AND client->check_on_event( ) AND mt_cgui_field IS NOT INITIAL.
       draft_keep( ).
     ENDIF.
@@ -2282,7 +2065,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
   METHOD z2ui5_if_cgui_gui~cursor.
 
-    result = CORRESPONDING #( get_cursor( ) ).
+    result = CORRESPONDING #( cgui_get_cursor( ) ).
 
   ENDMETHOD.
 
@@ -2307,7 +2090,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     IF ls_control-parent IS INITIAL AND ls_control-name IS INITIAL AND ls_control-dynnr IS INITIAL.
       ls_control-dynnr = z2ui5_cl_cgui_view=>screen( gui_ctx( ) ).
     ELSEIF ls_control-dynnr IS NOT INITIAL AND ls_control-dynnr CO `0123456789`.
-      ls_control-dynnr = dynnr_norm( ls_control-dynnr ).
+      ls_control-dynnr = cgui_dynnr_norm( ls_control-dynnr ).
     ENDIF.
     " a custom control area holds one container - a new one (the PBO of a
     " run that starts afresh) replaces the one before
@@ -2511,78 +2294,6 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
   ENDMETHOD.
 
-  METHOD call_subscreen.
-
-    DATA(lv_area) = to_upper( condense( CONV string( area ) ) ).
-    DATA(lv_dynnr) = dynnr_norm( condense( CONV string( dynnr ) ) ).
-    DELETE mt_cgui_subscreen WHERE area = lv_area.
-    IF lv_dynnr IS INITIAL OR lv_dynnr = `0000`.
-      RETURN.
-    ENDIF.
-    INSERT VALUE #( area  = lv_area
-                    dynnr = lv_dynnr ) INTO TABLE mt_cgui_subscreen.
-    dynpro_pbo( lv_dynnr ).
-
-  ENDMETHOD.
-
-  METHOD call_subscreen_pai.
-
-    " the key in a variable: a built-in function is no READ TABLE key operand before 7.40
-    DATA(lv_key) = to_upper( condense( CONV string( area ) ) ).
-    READ TABLE mt_cgui_subscreen INTO DATA(ls_sub) WITH KEY area = lv_key.
-    IF sy-subrc = 0.
-      dynpro_pai( dynnr = ls_sub-dynnr
-                  ucomm = ucomm ).
-    ENDIF.
-
-  ENDMETHOD.
-
-  METHOD tablecontrol_begin.
-
-    mv_cgui_tc = to_upper( condense( CONV string( name ) ) ).
-    CLEAR mt_cgui_tc_row.
-
-  ENDMETHOD.
-
-  METHOD tablecontrol_row.
-
-    DATA ls_row TYPE ty_s_cgui_tc_row.
-
-    IF to_upper( condense( CONV string( name ) ) ) <> mv_cgui_tc.
-      RETURN.
-    ENDIF.
-    LOOP AT values INTO DATA(lv_value).
-      IF sy-tabix > cv_cgui_tc_columns.
-        EXIT.
-      ENDIF.
-      ASSIGN COMPONENT sy-tabix OF STRUCTURE ls_row TO FIELD-SYMBOL(<cell>).
-      <cell> = lv_value.
-    ENDLOOP.
-    INSERT ls_row INTO TABLE mt_cgui_tc_row.
-
-  ENDMETHOD.
-
-  METHOD tablecontrol_count.
-
-    IF to_upper( condense( CONV string( name ) ) ) = mv_cgui_tc.
-      result = lines( mt_cgui_tc_row ).
-    ENDIF.
-
-  ENDMETHOD.
-
-  METHOD tablecontrol_cell.
-
-    IF to_upper( condense( CONV string( name ) ) ) <> mv_cgui_tc OR col < 1 OR col > cv_cgui_tc_columns.
-      RETURN.
-    ENDIF.
-    READ TABLE mt_cgui_tc_row ASSIGNING FIELD-SYMBOL(<row>) INDEX row.
-    IF sy-subrc = 0.
-      ASSIGN COMPONENT col OF STRUCTURE <row> TO FIELD-SYMBOL(<cell>).
-      result = <cell>.
-    ENDIF.
-
-  ENDMETHOD.
-
   METHOD z2ui5_if_cgui_gui~tablecontrol_render.
 
     z2ui5_cl_cgui_view=>tablecontrol( ctx     = gui_ctx( )
@@ -2605,7 +2316,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     DATA(lo_sub) = z2ui5_cl_cgui_selscreen=>factory( client          = client
                                                      value_help_auto = abap_true ).
     lo_sub->set_gui( me ).
-    dynpro_screen( dynnr  = ls_sub-dynnr
+    cgui_dynpro_screen( dynnr  = ls_sub-dynnr
                    screen = lo_sub ).
     lo_sub->render( node ).
 
@@ -2643,7 +2354,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     IF sy-subrc <> 0 OR lo_object IS NOT BOUND OR mt_cgui_gui[ id ]-freed = abap_true.
       RETURN.
     ENDIF.
-    at_gui_event( ).
+    cgui_gui_event( ).
     CAST z2ui5_cl_cgui_gui( lo_object )->dispatch( event = event
                                                    value = value
                                                    post  = post ).
@@ -2713,7 +2424,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
   METHOD on_init.
 
-    mv_cgui_screen = cs_screen-selection.
+    mv_cgui_screen = cs_cgui_screen-selection.
     mv_cgui_title = cl_abap_typedescr=>describe_by_object_ref( me )->get_relative_name( ).
 
     IF authority_check( ) = abap_false.
@@ -2727,7 +2438,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     " a dynpro another class called: no selection screen, its PBO now
     IF mv_cgui_owner_dynnr IS NOT INITIAL.
       mv_cgui_dynpro = mv_cgui_owner_dynnr.
-      mv_cgui_screen = cs_screen-dynpro.
+      mv_cgui_screen = cs_cgui_screen-dynpro.
       view_display( ).
       RETURN.
     ENDIF.
@@ -2745,7 +2456,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
     " the fields of the screen - what the URL and MEMORY ID may fill
     mt_cgui_field = screen_fields( ).
-    z2ui5_cl_cgui_memory=>memory_id_apply( memory_ctx( ) ).
+    z2ui5_cl_cgui_memory=>memory_id_apply( cgui_memory_ctx( ) ).
     z2ui5_cl_cgui_command=>url_values_get( command_ctx( ) ).
     z2ui5_cl_cgui_command=>url_values_apply( command_ctx( ) ).
 
@@ -2777,8 +2488,8 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
     " a server store reads the variants now, the browser once it rendered
     IF mo_cgui_store IS BOUND.
-      z2ui5_cl_cgui_memory=>variant_load( memory_ctx( ) ).
-      z2ui5_cl_cgui_memory=>spa_load( memory_ctx( ) ).
+      z2ui5_cl_cgui_memory=>variant_load( cgui_memory_ctx( ) ).
+      z2ui5_cl_cgui_memory=>spa_load( cgui_memory_ctx( ) ).
     ENDIF.
 
     " a variant in the URL wins over the one initialization( ) set
@@ -2818,16 +2529,16 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
   METHOD end_of_selection ##NEEDED.
   ENDMETHOD.
 
-  METHOD end_of_page ##NEEDED.
+  METHOD cgui_end_of_page ##NEEDED.
   ENDMETHOD.
 
-  METHOD at_selection_screen_on_block ##NEEDED.
+  METHOD cgui_on_block ##NEEDED.
   ENDMETHOD.
 
-  METHOD at_selection_screen_on_radio ##NEEDED.
+  METHOD cgui_on_radio ##NEEDED.
   ENDMETHOD.
 
-  METHOD at_selection_screen_on_end_of ##NEEDED.
+  METHOD cgui_on_end_of ##NEEDED.
   ENDMETHOD.
 
   METHOD at_selection_screen_on_help.
@@ -2858,23 +2569,10 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
   ENDMETHOD.
 
-  METHOD set_pf_status.
-
-    FIELD-SYMBOLS <excl> TYPE any.
-
-    mt_cgui_pf = functions.
-    mt_cgui_pf_keys = shortcuts.
-    CLEAR mt_cgui_excl_out.
-    LOOP AT excluding ASSIGNING <excl>.
-      INSERT condense( to_upper( CONV string( <excl> ) ) ) INTO TABLE mt_cgui_excl_out.
-    ENDLOOP.
-
-  ENDMETHOD.
-
   METHOD top_of_page ##NEEDED.
   ENDMETHOD.
 
-  METHOD top_of_page_line_selection ##NEEDED.
+  METHOD cgui_top_of_page_line ##NEEDED.
   ENDMETHOD.
 
   METHOD at_line_selection ##NEEDED.
@@ -2893,25 +2591,25 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
   METHOD at_user_command ##NEEDED.
   ENDMETHOD.
 
-  METHOD selection_screen_dynnr ##NEEDED.
+  METHOD cgui_selscreen_dynnr ##NEEDED.
   ENDMETHOD.
 
-  METHOD after_call_selection_screen ##NEEDED.
+  METHOD cgui_after_call_selscreen ##NEEDED.
   ENDMETHOD.
 
-  METHOD dynpro_screen ##NEEDED.
+  METHOD cgui_dynpro_screen ##NEEDED.
   ENDMETHOD.
 
-  METHOD dynpro_pbo ##NEEDED.
+  METHOD cgui_dynpro_pbo ##NEEDED.
   ENDMETHOD.
 
-  METHOD dynpro_pai ##NEEDED.
+  METHOD cgui_dynpro_pai ##NEEDED.
   ENDMETHOD.
 
-  METHOD at_gui_event ##NEEDED.
+  METHOD cgui_gui_event ##NEEDED.
   ENDMETHOD.
 
-  METHOD at_roundtrip_start ##NEEDED.
+  METHOD cgui_roundtrip_start ##NEEDED.
   ENDMETHOD.
 
   METHOD cgui_statics_keep ##NEEDED.
@@ -2920,56 +2618,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
   METHOD cgui_statics_restore ##NEEDED.
   ENDMETHOD.
 
-  METHOD after_call_screen ##NEEDED.
-  ENDMETHOD.
-
-  METHOD call_screen.
-
-    " the dynpro of another class runs as an app of its own
-    IF owner IS BOUND AND owner <> me.
-      owner->mv_cgui_owner_dynnr = dynnr_norm( dynnr ).
-      mv_cgui_pending_kind = cs_pending-screen.
-      mv_cgui_pending_field = dynnr_norm( dynnr ).
-      mv_cgui_nav = abap_true.
-      client->nav_app_call( owner ).
-      RETURN.
-    ENDIF.
-
-    INSERT VALUE #( screen  = mv_cgui_screen
-                    dynnr   = mv_cgui_dynpro
-                    called  = dynnr_norm( dynnr )
-                    pf      = mt_cgui_pf
-                    pf_keys = mt_cgui_pf_keys
-                    pf_excl = mt_cgui_excl_out ) INTO TABLE mt_cgui_dynpro_stack.
-    mv_cgui_dynpro = dynnr_norm( dynnr ).
-    mv_cgui_screen = cs_screen-dynpro.
-    CLEAR: mv_cgui_dynpro_next, mv_cgui_dynpro_left.
-
-  ENDMETHOD.
-
-  METHOD set_screen.
-
-    mv_cgui_dynpro_next = dynnr_norm( dynnr ).
-
-  ENDMETHOD.
-
-  METHOD leave_to_screen.
-
-    set_screen( dynnr ).
-    leave_screen( ).
-
-  ENDMETHOD.
-
-  METHOD leave_screen.
-
-    mv_cgui_dynpro_left = abap_true.
-
-  ENDMETHOD.
-
-  METHOD screen_left.
-
-    result = xsdbool( mv_cgui_dynpro_left = abap_true OR mv_cgui_stop = abap_true ).
-
+  METHOD cgui_after_call_screen ##NEEDED.
   ENDMETHOD.
 
   METHOD on_dynpro_command.
@@ -2982,10 +2631,10 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
         AND check_obligatory( ) = abap_false.
       RETURN.
     ENDIF.
-    dynpro_pai( dynnr = lv_dynnr
+    cgui_dynpro_pai( dynnr = lv_dynnr
                 ucomm = ucomm ).
     " an error message keeps the dynpro, as on a classic screen
-    IF mv_cgui_stop = abap_true OR mv_cgui_screen <> cs_screen-dynpro.
+    IF mv_cgui_stop = abap_true OR mv_cgui_screen <> cs_cgui_screen-dynpro.
       mv_cgui_stop = abap_false.
       RETURN.
     ENDIF.
@@ -3004,7 +2653,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
   ENDMETHOD.
 
-  METHOD dynnr_norm.
+  METHOD cgui_dynnr_norm.
 
     DATA lv_dynnr TYPE n LENGTH 4.
 
@@ -3024,7 +2673,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
       RETURN.
     ENDIF.
     IF lv_top = 0.
-      mv_cgui_screen = cs_screen-selection.
+      mv_cgui_screen = cs_cgui_screen-selection.
       CLEAR mv_cgui_dynpro.
     ELSE.
       DATA(ls_call) = mt_cgui_dynpro_stack[ lv_top ].
@@ -3037,17 +2686,17 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
       mt_cgui_pf_keys = ls_call-pf_keys.
       mt_cgui_excl_out = ls_call-pf_excl.
     ENDIF.
-    after_call_screen( lv_called ).
+    cgui_after_call_screen( lv_called ).
     CASE mv_cgui_screen.
-      WHEN cs_screen-selection.
+      WHEN cs_cgui_screen-selection.
         " CALL SCREEN in START-OF-SELECTION: END-OF-SELECTION and the list
         " follow - elsewhere the list written after it shows
         IF mv_cgui_run_wait = abap_true.
           run_answer_output( ).
         ELSEIF mo_cgui_list IS BOUND OR mo_cgui_alv IS BOUND.
-          mv_cgui_screen = cs_screen-output.
+          mv_cgui_screen = cs_cgui_screen-output.
         ENDIF.
-      WHEN cs_screen-output.
+      WHEN cs_cgui_screen-output.
         " CALL SCREEN in AT LINE-SELECTION: the level it opened, or the
         " list it came from when nothing was written
         level_settle( ).
@@ -3060,10 +2709,10 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     result = z2ui5_cl_cgui_selscreen=>factory( client          = client
                                                value_help_auto = abap_true ).
     result->set_gui( me ).
-    dynpro_screen( dynnr  = mv_cgui_dynpro
+    cgui_dynpro_screen( dynnr  = mv_cgui_dynpro
                    screen = result ).
     mo_cgui_screen = result.
-    dynpro_pbo( mv_cgui_dynpro ).
+    cgui_dynpro_pbo( mv_cgui_dynpro ).
     CLEAR mo_cgui_screen.
     value_state_set( result ).
     mt_cgui_field = result->get_fields( ).
@@ -3073,13 +2722,6 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
   METHOD authority_check.
 
     result = abap_true.
-
-  ENDMETHOD.
-
-  METHOD value_request_part.
-
-    result = COND #( WHEN mv_cgui_value_part IS NOT INITIAL THEN mv_cgui_value_part
-                     ELSE z2ui5_cl_cgui_selscreen=>cs_part-low ).
 
   ENDMETHOD.
 
@@ -3120,8 +2762,8 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     " the F4 that opened the dialog runs again - or Execute, while the
     " selection screen is processed; elsewhere the files wait for the user
     " to repeat what needs them
-    mv_cgui_file_rerun = COND #( WHEN mv_cgui_value_field IS NOT INITIAL THEN cs_pending-f4
-                                 WHEN mv_cgui_screen = cs_screen-selection THEN cs_ucomm-execute ).
+    mv_cgui_file_rerun = COND #( WHEN mv_cgui_value_field IS NOT INITIAL THEN cs_cgui_pending-f4
+                                 WHEN mv_cgui_screen = cs_cgui_screen-selection THEN cs_ucomm-execute ).
     IF mv_cgui_file_rerun = cs_ucomm-execute.
       " the run stops here - it starts again with the files
       mv_cgui_stop = abap_true.
@@ -3129,7 +2771,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     ENDIF.
     mv_cgui_pending_field = mv_cgui_value_field.
     mv_cgui_pending_part = mv_cgui_value_part.
-    mv_cgui_pending_kind = cs_pending-file.
+    mv_cgui_pending_kind = cs_cgui_pending-file.
     mv_cgui_nav = abap_true.
     client->nav_app_call( z2ui5_cl_cgui_popup=>file( title    = title
                                                      multiple = multiple
@@ -3162,7 +2804,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     DATA(lv_rerun) = mv_cgui_file_rerun.
     CLEAR mv_cgui_file_rerun.
     CASE lv_rerun.
-      WHEN cs_pending-f4.
+      WHEN cs_cgui_pending-f4.
         mv_cgui_value_field = field.
         mv_cgui_value_part = mv_cgui_pending_part.
         CLEAR mv_cgui_pending_part.
@@ -3565,7 +3207,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
         RETURN.
     ENDTRY.
     " the handlers of the stand-in of cl_salv_tree - an event of a control
-    at_gui_event( ).
+    cgui_gui_event( ).
     lo_salv->on_expand( key ).
 
   ENDMETHOD.
@@ -3589,7 +3231,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
         at_tree_checkbox( key     = lv_tick
                           checked = mo_cgui_tree->get_node( lv_tick )-checked ).
         IF mo_cgui_tree_handler IS BOUND.
-          at_gui_event( ).
+          cgui_gui_event( ).
           mo_cgui_tree_handler->on_checkbox( key     = lv_tick
                                              checked = mo_cgui_tree->get_node( lv_tick )-checked ).
         ENDIF.
@@ -3607,7 +3249,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
       WHEN cs_ucomm-execute.
         " F8 is registered for the whole app - on the output it does nothing
-        IF mv_cgui_screen = cs_screen-selection AND mv_cgui_denied = abap_false
+        IF mv_cgui_screen = cs_cgui_screen-selection AND mv_cgui_denied = abap_false
             AND NOT line_exists( mt_cgui_excl_sel[ table_line = cs_ucomm-execute ] ).
           on_execute( ).
         ENDIF.
@@ -3621,7 +3263,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
       WHEN cs_ucomm-cancel.
         CLEAR: mv_cgui_pending_field, mv_cgui_pending_kind.
         " the popup the run waited for is cancelled - the run ends there
-        IF mv_cgui_run_wait = abap_true AND mv_cgui_screen = cs_screen-selection.
+        IF mv_cgui_run_wait = abap_true AND mv_cgui_screen = cs_cgui_screen-selection.
           CLEAR: mv_cgui_pending_ucomm, mv_cgui_run_wait.
           mv_cgui_restart = abap_true.
         ENDIF.
@@ -3643,7 +3285,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
       WHEN cs_ucomm-screen_cancel.
         " ON EXIT-COMMAND - an error keeps the popup screen
         mv_cgui_stop = abap_false.
-        at_selection_screen_on_exit( cs_ucomm-cancel ).
+        cgui_on_exit( cs_ucomm-cancel ).
         IF mv_cgui_stop = abap_true.
           mv_cgui_stop = abap_false.
           RETURN.
@@ -3651,7 +3293,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
         DATA(lv_dynnr) = mv_cgui_dynnr.
         CLEAR mv_cgui_dynnr.
         client->popup_destroy( ).
-        after_call_selection_screen( dynnr = lv_dynnr
+        cgui_after_call_selscreen( dynnr = lv_dynnr
                                      subrc = 4 ).
 
       " the argument names the attribute - from the browser, so only a field
@@ -3666,7 +3308,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
         at_selection_screen_on_help( client->get_event_arg( ) ).
 
       WHEN cs_ucomm-background.
-        IF mv_cgui_screen = cs_screen-selection AND mo_cgui_job IS BOUND.
+        IF mv_cgui_screen = cs_cgui_screen-selection AND mo_cgui_job IS BOUND.
           on_background( ).
         ENDIF.
 
@@ -3701,13 +3343,13 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
         message_focus( client->get_event_arg( ) ).
 
       WHEN cs_ucomm-variant_get.
-        variant_popup( cs_pending-variant_get ).
+        variant_popup( cs_cgui_pending-variant_get ).
 
       WHEN cs_ucomm-variant_save.
-        variant_popup( cs_pending-variant_save ).
+        variant_popup( cs_cgui_pending-variant_save ).
 
       WHEN cs_ucomm-variant_delete.
-        variant_popup( cs_pending-variant_delete ).
+        variant_popup( cs_cgui_pending-variant_delete ).
 
       WHEN cs_ucomm-variant_delete_ok.
         variant_delete( mv_cgui_pending_field ).
@@ -3733,7 +3375,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
         on_print( ).
 
       WHEN cs_ucomm-okcode.
-        okcode_execute( mv_cgui_okcode ).
+        cgui_okcode_execute( mv_cgui_okcode ).
 
       WHEN cs_ucomm-palette.
         palette_open( ).
@@ -3820,7 +3462,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
         ENDIF.
 
       WHEN cs_ucomm-enter.
-        IF mv_cgui_screen = cs_screen-dynpro.
+        IF mv_cgui_screen = cs_cgui_screen-dynpro.
           on_dynpro_command( `` ).
         ENDIF.
 
@@ -3938,22 +3580,22 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
   METHOD on_back.
 
     " Back on a dynpro is the function BACK of its PAI
-    IF mv_cgui_screen = cs_screen-dynpro.
+    IF mv_cgui_screen = cs_cgui_screen-dynpro.
       on_dynpro_command( `BACK` ).
       RETURN.
     ENDIF.
 
     " ON EXIT-COMMAND - an error keeps the selection screen
-    IF mv_cgui_screen = cs_screen-selection.
+    IF mv_cgui_screen = cs_cgui_screen-selection.
       mv_cgui_stop = abap_false.
-      at_selection_screen_on_exit( cs_ucomm-back ).
+      cgui_on_exit( cs_ucomm-back ).
       IF mv_cgui_stop = abap_true.
         mv_cgui_stop = abap_false.
         RETURN.
       ENDIF.
     ENDIF.
 
-    IF mv_cgui_screen = cs_screen-output AND mt_cgui_level IS NOT INITIAL.
+    IF mv_cgui_screen = cs_cgui_screen-output AND mt_cgui_level IS NOT INITIAL.
       level_pop( ).
       RETURN.
     ENDIF.
@@ -3961,7 +3603,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     " a called report returns to its caller: from the selection screen, or
     " from the output when it ran without one
     IF mv_cgui_called = abap_true
-        AND ( mv_cgui_screen = cs_screen-selection OR mv_cgui_skipped = abap_true ).
+        AND ( mv_cgui_screen = cs_cgui_screen-selection OR mv_cgui_skipped = abap_true ).
       IF mv_cgui_as_window_on = abap_true.
         client->popup_destroy( ).
         mv_cgui_as_window_on = abap_false.
@@ -3971,7 +3613,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
       RETURN.
     ENDIF.
 
-    IF mv_cgui_screen = cs_screen-output.
+    IF mv_cgui_screen = cs_cgui_screen-output.
       leave_to_selection_screen( ).
     ENDIF.
 
@@ -3981,12 +3623,13 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
     " what the event block writes is a secondary list; nothing written, the
     " list stays as it is
-    level_push( ).
+    cgui_level_push( ).
     mv_cgui_on_line = abap_true.
     IF link = abap_true.
       at_link_click( row    = row
                      column = column ).
     ELSE.
+      hide_fields_restore( hide ).
       at_line_selection( row  = row
                          hide = hide ).
     ENDIF.
@@ -3995,7 +3638,45 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
   ENDMETHOD.
 
-  METHOD level_push.
+  METHOD hide_fields_restore.
+
+    DATA lo_me TYPE REF TO object.
+    FIELD-SYMBOLS <field> TYPE any.
+    FIELD-SYMBOLS <comp>  TYPE any.
+
+    lo_me = me.
+    LOOP AT z2ui5_cl_cgui_list=>hide_fields( hide ) INTO DATA(ls_field).
+      SPLIT ls_field-name AT `-` INTO TABLE DATA(lt_path).
+      UNASSIGN <field>.
+      LOOP AT lt_path INTO DATA(lv_part).
+        IF sy-tabix = 1.
+          " an attribute that is not PUBLIC, or not there: nothing to restore
+          TRY.
+              ASSIGN lo_me->(lv_part) TO <field>.
+            CATCH cx_root.
+              UNASSIGN <field>.
+          ENDTRY.
+        ELSE.
+          ASSIGN COMPONENT lv_part OF STRUCTURE <field> TO <comp>.
+          IF sy-subrc <> 0.
+            UNASSIGN <field>.
+          ELSE.
+            ASSIGN <comp> TO <field>.
+          ENDIF.
+        ENDIF.
+        IF <field> IS NOT ASSIGNED.
+          EXIT.
+        ENDIF.
+      ENDLOOP.
+      IF <field> IS ASSIGNED.
+        z2ui5_cl_cgui_list=>hide_restore( EXPORTING hide = ls_field-value
+                                          CHANGING  val  = <field> ).
+      ENDIF.
+    ENDLOOP.
+
+  ENDMETHOD.
+
+  METHOD cgui_level_push.
 
     INSERT VALUE #( list     = mo_cgui_list
                     alv      = mo_cgui_alv
@@ -4055,20 +3736,20 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
   ENDMETHOD.
 
-  METHOD level_open.
+  METHOD cgui_level_open.
 
     IF mv_cgui_level_new = abap_false.
       RETURN.
     ENDIF.
     mv_cgui_level_new = abap_false.
-    level_push( ).
+    cgui_level_push( ).
 
   ENDMETHOD.
 
   METHOD level_settle.
 
     CASE mv_cgui_screen.
-      WHEN cs_screen-output.
+      WHEN cs_cgui_screen-output.
         IF mt_cgui_level IS NOT INITIAL AND level_empty( ) = abap_true.
           " SET PF-STATUS without a list: the status of the list that shows
           DATA(lt_pf) = mt_cgui_pf.
@@ -4079,7 +3760,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
           mt_cgui_pf_keys = lt_pf_keys.
           mt_cgui_excl_out = lt_pf_excl.
         ENDIF.
-      WHEN cs_screen-dynpro.
+      WHEN cs_cgui_screen-dynpro.
         " CALL SCREEN: the level stays - what follows the call writes into
         " it, dynpro_return( ) drops it when it stays empty
         RETURN.
@@ -4114,28 +3795,17 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
   ENDMETHOD.
 
-  METHOD lsind.
+  METHOD cgui_lsind.
 
     " at_user_command( ): the list it writes, as sy-lsind - before it wrote
     result = lines( mt_cgui_level ) + COND i( WHEN mv_cgui_level_new = abap_true THEN 1 ).
 
   ENDMETHOD.
 
-  METHOD set_lsind.
-
-    " sy-lsind = sy-lsind - 1 in at_user_command( ): its list replaces the
-    " one shown
-    level_open( ).
-    WHILE lines( mt_cgui_level ) > nmax( val1 = 0 val2 = val ).
-      DELETE mt_cgui_level INDEX lines( mt_cgui_level ).
-    ENDWHILE.
-
-  ENDMETHOD.
-
   METHOD on_navigated.
 
     " at_value_request( ) of the multiple selection opened another popup
-    IF mv_cgui_pending_kind <> cs_pending-f4.
+    IF mv_cgui_pending_kind <> cs_cgui_pending-f4.
       mv_cgui_range_f4 = abap_false.
     ENDIF.
 
@@ -4149,24 +3819,24 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     CLEAR: mv_cgui_pending_field, mv_cgui_pending_kind, mv_cgui_pending_col.
 
     CASE lv_kind.
-      WHEN cs_pending-palette.
+      WHEN cs_cgui_pending-palette.
         palette_result( ).
 
-      WHEN cs_pending-su3.
+      WHEN cs_cgui_pending-su3.
         su3_result( ).
-      WHEN cs_pending-spro.
+      WHEN cs_cgui_pending-spro.
         spro_result( ).
 
-      WHEN cs_pending-screen.
+      WHEN cs_cgui_pending-screen.
         " what followed CALL SCREEN in the caller
-        after_call_screen( lv_field ).
+        cgui_after_call_screen( lv_field ).
         IF mv_cgui_run_wait = abap_true.
           run_answer_output( ).
-        ELSEIF mv_cgui_screen = cs_screen-selection AND ( mo_cgui_list IS BOUND OR mo_cgui_alv IS BOUND ).
-          mv_cgui_screen = cs_screen-output.
+        ELSEIF mv_cgui_screen = cs_cgui_screen-selection AND ( mo_cgui_list IS BOUND OR mo_cgui_alv IS BOUND ).
+          mv_cgui_screen = cs_cgui_screen-output.
         ENDIF.
 
-      WHEN cs_pending-transport.
+      WHEN cs_cgui_pending-transport.
         TRY.
             ms_cgui_transport = z2ui5_cl_cgui_popup=>transport_result( client->get_app_prev( ) ).
           CATCH cx_root.
@@ -4176,32 +3846,32 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
                                  THEN z2ui5_cl_cgui_popup=>cs_answer-ok
                                  ELSE z2ui5_cl_cgui_popup=>cs_answer-cancel ).
 
-      WHEN cs_pending-range.
+      WHEN cs_cgui_pending-range.
         on_range_result( lv_field ).
 
-      WHEN cs_pending-f4.
+      WHEN cs_cgui_pending-f4.
         on_f4_result( field = lv_field
                       col   = lv_col ).
 
-      WHEN cs_pending-variant_get OR cs_pending-variant_save OR cs_pending-variant_delete.
+      WHEN cs_cgui_pending-variant_get OR cs_cgui_pending-variant_save OR cs_cgui_pending-variant_delete.
         on_navigated_variant( lv_kind ).
 
-      WHEN cs_pending-layout.
+      WHEN cs_cgui_pending-layout.
         layout_result( ).
 
-      WHEN cs_pending-filter_col.
+      WHEN cs_cgui_pending-filter_col.
         alv_filter_column_result( ).
 
-      WHEN cs_pending-filter.
+      WHEN cs_cgui_pending-filter.
         alv_filter_result( ).
 
-      WHEN cs_pending-alv_f4.
+      WHEN cs_cgui_pending-alv_f4.
         alv_f4_result( lv_col ).
 
-      WHEN cs_pending-file.
+      WHEN cs_cgui_pending-file.
         file_result( lv_field ).
 
-      WHEN cs_pending-decide OR cs_pending-values.
+      WHEN cs_cgui_pending-decide OR cs_cgui_pending-values.
         popup_answer_take( ).
 
     ENDCASE.
@@ -4211,9 +3881,9 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
   METHOD on_navigated_variant.
 
     CASE kind.
-      WHEN cs_pending-variant_get.
+      WHEN cs_cgui_pending-variant_get.
         DATA(lv_name) = variant_selected( ).
-        IF lv_name IS NOT INITIAL AND z2ui5_cl_cgui_memory=>variant_apply( ctx    = memory_ctx( )
+        IF lv_name IS NOT INITIAL AND z2ui5_cl_cgui_memory=>variant_apply( ctx    = cgui_memory_ctx( )
                                                                             fields = screen_fields( )
                                                                             name   = lv_name ) = abap_true.
           message( replace( val  = 'Variant &1 loaded'(005)
@@ -4221,7 +3891,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
                             with = lv_name ) ).
         ENDIF.
 
-      WHEN cs_pending-variant_save.
+      WHEN cs_cgui_pending-variant_save.
         TRY.
             DATA(lo_popup) = CAST z2ui5_cl_utk_pop_values( client->get_app_prev( ) ).
           CATCH cx_root.
@@ -4231,7 +3901,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
           variant_save( lo_popup ).
         ENDIF.
 
-      WHEN cs_pending-variant_delete.
+      WHEN cs_cgui_pending-variant_delete.
         lv_name = variant_selected( ).
         IF lv_name IS NOT INITIAL.
           " the name waits in mv_cgui_pending_field for the confirmation
@@ -4280,7 +3950,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     " the layout without rendering - which fields the report has
     DATA(screen) = z2ui5_cl_cgui_selscreen=>factory( client = client
                                                      app    = me ).
-    selection_screen_layout( screen ).
+    cgui_selscreen_layout( screen ).
     result = screen->get_fields( ).
 
   ENDMETHOD.
@@ -4289,7 +3959,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
     DATA(screen) = z2ui5_cl_cgui_selscreen=>factory( client = client
                                                      app    = me ).
-    selection_screen_layout( screen ).
+    cgui_selscreen_layout( screen ).
     result = xsdbool( screen->loop_at_screen( ) IS INITIAL ).
 
   ENDMETHOD.
@@ -4319,7 +3989,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
     FIELD-SYMBOLS <range> TYPE STANDARD TABLE.
 
-    IF mv_cgui_screen <> cs_screen-selection.
+    IF mv_cgui_screen <> cs_cgui_screen-selection.
       RETURN.
     ENDIF.
 
@@ -4483,7 +4153,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
   METHOD memory_id_store.
 
     TRY.
-        z2ui5_cl_cgui_memory=>memory_id_store( memory_ctx( ) ).
+        z2ui5_cl_cgui_memory=>memory_id_store( cgui_memory_ctx( ) ).
       CATCH z2ui5_cx_utk_util_error INTO DATA(lx_error).
         message( text = lx_error->get_text( )
                  type = `W` ).
@@ -4495,14 +4165,14 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
     DATA lt_field TYPE z2ui5_cl_cgui_popup=>ty_t_field.
 
-    LOOP AT z2ui5_cl_cgui_memory=>spa_get( memory_ctx( ) ) INTO DATA(ls_spa).
+    LOOP AT z2ui5_cl_cgui_memory=>spa_get( cgui_memory_ctx( ) ) INTO DATA(ls_spa).
       INSERT VALUE #( name = ls_spa-n text = ls_spa-n value = ls_spa-v ) INTO TABLE lt_field.
     ENDLOOP.
     " a parameter of its own - the ID and the value
     INSERT VALUE #( name = `%NEW_ID`    text = 'New parameter ID'(056) ) INTO TABLE lt_field.
     INSERT VALUE #( name = `%NEW_VALUE` text = 'Value'(057) ) INTO TABLE lt_field.
 
-    mv_cgui_pending_kind = cs_pending-su3.
+    mv_cgui_pending_kind = cs_cgui_pending-su3.
     mv_cgui_nav = abap_true.
     client->nav_app_call( z2ui5_cl_cgui_popup=>get_values(
         fields = lt_field
@@ -4521,7 +4191,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
         RETURN.
     ENDTRY.
     TRY.
-        IF z2ui5_cl_cgui_memory=>su3_result( ctx   = memory_ctx( )
+        IF z2ui5_cl_cgui_memory=>su3_result( ctx   = cgui_memory_ctx( )
                                              popup = lo_popup ) = abap_true.
           message( text = 'User parameters saved'(059)
                    type = `S` ).
@@ -4530,33 +4200,6 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
         message( text = lx_error->get_text( )
                  type = `W` ).
     ENDTRY.
-
-  ENDMETHOD.
-
-  METHOD set_parameter_id.
-
-    TRY.
-        z2ui5_cl_cgui_memory=>param_set( ctx   = memory_ctx( )
-                                         id    = id
-                                         value = value ).
-      CATCH z2ui5_cx_utk_util_error INTO DATA(lx_error).
-        message( text = lx_error->get_text( )
-                 type = `W` ).
-    ENDTRY.
-
-  ENDMETHOD.
-
-  METHOD get_parameter_id.
-
-    result = z2ui5_cl_cgui_memory=>param_get( ctx = memory_ctx( )
-                                              id  = id ).
-
-  ENDMETHOD.
-
-  METHOD set_system_parameters.
-
-    z2ui5_cl_cgui_memory=>system_set( ctx    = memory_ctx( )
-                                      values = values ).
 
   ENDMETHOD.
 
@@ -4588,7 +4231,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     INSERT VALUE #( name = `%NEW_ID`    text = 'New parameter ID'(056) ) INTO TABLE lt_field.
     INSERT VALUE #( name = `%NEW_VALUE` text = 'Value'(057) ) INTO TABLE lt_field.
 
-    mv_cgui_pending_kind = cs_pending-spro.
+    mv_cgui_pending_kind = cs_cgui_pending-spro.
     mv_cgui_nav = abap_true.
     client->nav_app_call( z2ui5_cl_cgui_popup=>get_values(
         fields = lt_field
@@ -4610,7 +4253,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
       RETURN.
     ENDIF.
     TRY.
-        IF z2ui5_cl_cgui_memory=>spro_result( ctx   = memory_ctx( )
+        IF z2ui5_cl_cgui_memory=>spro_result( ctx   = cgui_memory_ctx( )
                                               popup = lo_popup ) = abap_true.
           message( text = 'Customizing parameters saved'(067)
                    type = `S` ).
@@ -4627,7 +4270,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     " the answer of a popup the run opened on the selection screen: the
     " rest of START-OF-SELECTION follows in at_user_command( )
     DATA(lv_run_answer) = xsdbool( mv_cgui_pending_ucomm IS NOT INITIAL AND ucomm = mv_cgui_pending_ucomm
-                                   AND mv_cgui_screen = cs_screen-selection ).
+                                   AND mv_cgui_screen = cs_cgui_screen-selection ).
     IF mv_cgui_pending_ucomm IS NOT INITIAL AND ucomm = mv_cgui_pending_ucomm.
       CLEAR mv_cgui_pending_ucomm.
     ENDIF.
@@ -4660,18 +4303,18 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
                  event = `USER_COMMAND`
                  value = ucomm ).
     " a function on a dynpro is its PAI
-    ELSEIF mv_cgui_screen = cs_screen-dynpro.
+    ELSEIF mv_cgui_screen = cs_cgui_screen-dynpro.
       on_dynpro_command( ucomm ).
     " AT USER-COMMAND on a list: what it writes is the next list level,
     " opened by its first output - Back returns to the list shown now
-    ELSEIF mv_cgui_screen = cs_screen-output.
+    ELSEIF mv_cgui_screen = cs_cgui_screen-output.
       mv_cgui_level_new = abap_true.
       mv_cgui_on_command = abap_true.
       at_user_command( ucomm ).
       mv_cgui_on_command = abap_false.
       DATA(lv_opened) = xsdbool( mv_cgui_level_new = abap_false ).
       mv_cgui_level_new = abap_false.
-      IF lv_opened = abap_true OR mv_cgui_screen <> cs_screen-output.
+      IF lv_opened = abap_true OR mv_cgui_screen <> cs_cgui_screen-output.
         level_settle( ).
       ENDIF.
     ELSE.
@@ -4688,7 +4331,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     " the rest of START-OF-SELECTION ran after the answer or the dynpro:
     " END-OF-SELECTION and the list - unless it waits for the next one
     IF mv_cgui_run_wait = abap_true.
-      IF mv_cgui_screen <> cs_screen-selection OR run_waits( ) = abap_true.
+      IF mv_cgui_screen <> cs_cgui_screen-selection OR run_waits( ) = abap_true.
         RETURN.
       ENDIF.
       mv_cgui_run_wait = abap_false.
@@ -4699,12 +4342,12 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     IF mv_cgui_nav = abap_false
         AND ( mo_cgui_alv IS BOUND OR mo_cgui_tree IS BOUND OR z2ui5_cl_cgui_view=>on_list( gui_ctx( ) ) = abap_true
            OR ( mo_cgui_list IS BOUND AND mo_cgui_list->has_content( ) = abap_true ) ).
-      mv_cgui_screen = cs_screen-output.
+      mv_cgui_screen = cs_cgui_screen-output.
     ENDIF.
 
   ENDMETHOD.
 
-  METHOD popup_event.
+  METHOD cgui_popup_event.
 
     CLEAR mv_cgui_then.
     IF then IS INITIAL.
@@ -4716,19 +4359,13 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
   ENDMETHOD.
 
-  METHOD set_command_field.
-
-    mv_cgui_cmd_on = val.
-
-  ENDMETHOD.
-
   METHOD set_catalog.
 
     mo_cgui_catalog = val.
 
   ENDMETHOD.
 
-  METHOD okcode_execute.
+  METHOD cgui_okcode_execute.
 
     DATA(lv_code) = condense( CONV string( val ) ).
     CLEAR mv_cgui_okcode.
@@ -4736,7 +4373,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
       RETURN.
     ENDIF.
     DATA(ls_okcode) = z2ui5_cl_cgui_command=>okcode_parse( code    = lv_code
-                                                           key     = variant_key( )
+                                                           key     = cgui_variant_key( )
                                                            catalog = mo_cgui_catalog ).
 
     CASE ls_okcode-kind.
@@ -4766,13 +4403,13 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     " an OK code of the screen - the standard ones of the SAP GUI first
     CASE ls_okcode-code.
       WHEN `ONLI` OR `F8`.
-        IF mv_cgui_screen = cs_screen-selection.
+        IF mv_cgui_screen = cs_cgui_screen-selection.
           on_execute( ).
         ENDIF.
       WHEN `BACK` OR `%EX` OR `RW` OR `F3`.
         on_back( ).
       WHEN `PRI`.
-        IF mv_cgui_screen = cs_screen-output.
+        IF mv_cgui_screen = cs_cgui_screen-output.
           on_print( ).
         ENDIF.
       WHEN `SU3`.
@@ -4823,7 +4460,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
   METHOD palette_open.
 
     DATA(lt_row) = z2ui5_cl_cgui_command=>palette_rows( command_ctx( ) ).
-    mv_cgui_pending_kind = cs_pending-palette.
+    mv_cgui_pending_kind = cs_cgui_pending-palette.
     mv_cgui_nav = abap_true.
     client->nav_app_call( z2ui5_cl_cgui_popup=>select( tab   = lt_row
                                                          title = 'Commands'(053) ) ).
@@ -4845,7 +4482,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     ENDIF.
     DATA(lr_row) = lo_popup->result( )-row.
     ASSIGN lr_row->* TO <row>.
-    okcode_execute( <row>-command ).
+    cgui_okcode_execute( <row>-command ).
 
   ENDMETHOD.
 
@@ -4864,7 +4501,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
       RETURN.
     ENDIF.
     memory_id_store( ).
-    z2ui5_cl_cgui_memory=>history_store( memory_ctx( ) ).
+    z2ui5_cl_cgui_memory=>history_store( cgui_memory_ctx( ) ).
 
     LOOP AT mt_cgui_field REFERENCE INTO DATA(lr_field).
       INSERT lr_field->name INTO TABLE lt_name.
@@ -4884,47 +4521,6 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
                              sub  = `&1`
                              with = lv_job )
              type = `S` ).
-
-  ENDMETHOD.
-
-  METHOD set_log.
-
-    mo_cgui_app_log = val.
-
-  ENDMETHOD.
-
-  METHOD messages_from_log.
-
-    IF log IS NOT BOUND.
-      RETURN.
-    ENDIF.
-    LOOP AT log->get( ) INTO DATA(ls_message).
-      DATA(ls_msg) = VALUE ty_s_cgui_msg( type = to_upper( ls_message-type )
-                                          text = ls_message-text ).
-      IF ls_msg-type = `S`.
-        INSERT ls_msg INTO TABLE mt_cgui_msg.
-      ELSE.
-        INSERT ls_msg INTO TABLE mt_cgui_log.
-      ENDIF.
-    ENDLOOP.
-
-  ENDMETHOD.
-
-  METHOD log_display.
-
-    IF log IS NOT BOUND OR client IS NOT BOUND.
-      RETURN.
-    ENDIF.
-    mv_cgui_nav = abap_true.
-    client->nav_app_call( z2ui5_cl_utk_pop_messages=>factory(
-        i_messages = log->get( )
-        i_title    = COND string( WHEN title IS INITIAL THEN 'Application Log'(060) ELSE title ) ) ).
-
-  ENDMETHOD.
-
-  METHOD set_fresh_start.
-
-    mv_cgui_fresh_off = xsdbool( val = abap_false ).
 
   ENDMETHOD.
 
@@ -5059,7 +4655,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
   METHOD draft_keep.
 
     TRY.
-        z2ui5_cl_cgui_memory=>draft_keep( memory_ctx( ) ).
+        z2ui5_cl_cgui_memory=>draft_keep( cgui_memory_ctx( ) ).
       CATCH z2ui5_cx_utk_util_error INTO DATA(lx_error).
         message( text = lx_error->get_text( )
                  type = `E` ).
@@ -5069,7 +4665,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
   METHOD draft_restore.
 
-    IF z2ui5_cl_cgui_memory=>draft_restore( ctx    = memory_ctx( )
+    IF z2ui5_cl_cgui_memory=>draft_restore( ctx    = cgui_memory_ctx( )
                                             fields = screen_fields( ) ) = abap_true.
       message( 'Your entries that were not executed are back as a draft'(070) ).
     ENDIF.
@@ -5079,7 +4675,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
   METHOD draft_drop.
 
     TRY.
-        z2ui5_cl_cgui_memory=>draft_drop( memory_ctx( ) ).
+        z2ui5_cl_cgui_memory=>draft_drop( cgui_memory_ctx( ) ).
       CATCH z2ui5_cx_utk_util_error INTO DATA(lx_error).
         message( text = lx_error->get_text( )
                  type = `E` ).
@@ -5118,9 +4714,9 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     " mv_cgui_variants and mv_cgui_spa: the parameter IDs fill empty fields,
     " then the last entries (set_prefill_last( )), the start variant
     " overwrites them, the URL wins over both
-    z2ui5_cl_cgui_memory=>memory_id_apply( memory_ctx( ) ).
+    z2ui5_cl_cgui_memory=>memory_id_apply( cgui_memory_ctx( ) ).
     IF mv_cgui_prefill = abap_true.
-      z2ui5_cl_cgui_memory=>history_apply( memory_ctx( ) ).
+      z2ui5_cl_cgui_memory=>history_apply( cgui_memory_ctx( ) ).
     ENDIF.
     " a draft wins over the last entries, the start variant over the draft
     " (a server store has it from on_init( ))
@@ -5141,7 +4737,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
     DATA(lv_start) = mv_cgui_variant_start.
     CLEAR mv_cgui_variant_start.
-    IF z2ui5_cl_cgui_memory=>variant_apply( ctx    = memory_ctx( )
+    IF z2ui5_cl_cgui_memory=>variant_apply( ctx    = cgui_memory_ctx( )
                                             fields = screen_fields( )
                                             name   = lv_start ) = abap_false AND mv_cgui_variant_url = abap_true.
       message( text = replace( val  = 'Variant &1 does not exist'(002)
@@ -5167,11 +4763,11 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
     DATA lt_row TYPE ty_t_variant_row.
 
-    DATA(lt_variant) = z2ui5_cl_cgui_memory=>variant_catalog( memory_ctx( ) ).
+    DATA(lt_variant) = z2ui5_cl_cgui_memory=>variant_catalog( cgui_memory_ctx( ) ).
     " a draft is no variant to pick or save over
     DELETE lt_variant WHERE name CP `%DRAFT_*`.
 
-    IF kind = cs_pending-variant_save.
+    IF kind = cs_cgui_pending-variant_save.
       variant_popup_save( VALUE #( lt_variant[ name = mv_cgui_variant ] OPTIONAL ) ).
       RETURN.
     ENDIF.
@@ -5195,7 +4791,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     mv_cgui_nav = abap_true.
     client->nav_app_call( z2ui5_cl_cgui_popup=>select(
         tab   = lt_row
-        title = COND string( WHEN kind = cs_pending-variant_delete THEN 'Delete Variant'(007) ELSE 'Get Variant'(016) ) ) ).
+        title = COND string( WHEN kind = cs_cgui_pending-variant_delete THEN 'Delete Variant'(007) ELSE 'Get Variant'(016) ) ) ).
 
   ENDMETHOD.
 
@@ -5241,7 +4837,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
                            CHANGING  fields  = lt_field
                                      listbox = lt_listbox ).
 
-    mv_cgui_pending_kind = cs_pending-variant_save.
+    mv_cgui_pending_kind = cs_cgui_pending-variant_save.
     mv_cgui_nav = abap_true.
     client->nav_app_call( z2ui5_cl_cgui_popup=>get_values( fields  = lt_field
                                                            listbox = lt_listbox
@@ -5317,7 +4913,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
   METHOD variant_save.
 
     TRY.
-        DATA(lv_name) = z2ui5_cl_cgui_memory=>variant_save( ctx   = memory_ctx( )
+        DATA(lv_name) = z2ui5_cl_cgui_memory=>variant_save( ctx   = cgui_memory_ctx( )
                                                             popup = popup ).
       CATCH z2ui5_cx_utk_util_error INTO DATA(lx_error).
         message( text = lx_error->get_text( )
@@ -5333,7 +4929,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
   METHOD variant_delete.
 
     TRY.
-        z2ui5_cl_cgui_memory=>variant_delete( ctx  = memory_ctx( )
+        z2ui5_cl_cgui_memory=>variant_delete( ctx  = cgui_memory_ctx( )
                                               name = name ).
       CATCH z2ui5_cx_utk_util_error INTO DATA(lx_error).
         message( text = lx_error->get_text( )
@@ -5346,18 +4942,18 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
   ENDMETHOD.
 
-  METHOD variant_key.
+  METHOD cgui_variant_key.
 
     result = cl_abap_typedescr=>describe_by_object_ref( me )->get_relative_name( ).
 
   ENDMETHOD.
 
-  METHOD memory_ctx.
+  METHOD cgui_memory_ctx.
 
     result = VALUE #( app           = me
                       client        = client
                       store         = mo_cgui_store
-                      key           = variant_key( )
+                      key           = cgui_variant_key( )
                       batch         = mv_cgui_batch
                       fields        = REF #( mt_cgui_field )
                       variants      = REF #( mv_cgui_variants )
@@ -5379,10 +4975,10 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
     result = VALUE #( app       = me
                       client    = client
-                      key       = variant_key( )
+                      key       = cgui_variant_key( )
                       catalog   = mo_cgui_catalog
-                      selection = xsdbool( mv_cgui_screen = cs_screen-selection )
-                      output    = xsdbool( mv_cgui_screen = cs_screen-output )
+                      selection = xsdbool( mv_cgui_screen = cs_cgui_screen-selection )
+                      output    = xsdbool( mv_cgui_screen = cs_cgui_screen-output )
                       cmd_on    = mv_cgui_cmd_on
                       fields    = REF #( mt_cgui_field )
                       url       = REF #( mt_cgui_url )
@@ -5406,7 +5002,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
     lv_name = name.
     mv_cgui_variant_url = abap_false.
-    IF mv_cgui_variants IS INITIAL OR z2ui5_cl_cgui_memory=>variant_apply( ctx    = memory_ctx( )
+    IF mv_cgui_variants IS INITIAL OR z2ui5_cl_cgui_memory=>variant_apply( ctx    = cgui_memory_ctx( )
                                                                            fields = screen_fields( )
                                                                            name   = lv_name ) = abap_false.
       mv_cgui_variant_start = lv_name.
@@ -5447,11 +5043,11 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
     TRY.
         IF delete = abap_true.
-          layout_store( )->delete( app    = variant_key( )
+          layout_store( )->delete( app    = cgui_variant_key( )
                                    handle = layout_handle( )
                                    name   = layout-name ).
         ELSE.
-          layout_store( )->save( app    = variant_key( )
+          layout_store( )->save( app    = cgui_variant_key( )
                                  handle = layout_handle( )
                                  layout = layout ).
         ENDIF.
@@ -5471,9 +5067,9 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
   METHOD run_waits.
 
-    result = xsdbool( mv_cgui_screen = cs_screen-dynpro
+    result = xsdbool( mv_cgui_screen = cs_cgui_screen-dynpro
                       OR ( mv_cgui_nav = abap_true
-                       AND ( mv_cgui_pending_ucomm IS NOT INITIAL OR mv_cgui_pending_kind = cs_pending-screen ) ) ).
+                       AND ( mv_cgui_pending_ucomm IS NOT INITIAL OR mv_cgui_pending_kind = cs_cgui_pending-screen ) ) ).
 
   ENDMETHOD.
 
@@ -5481,7 +5077,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
     IF ok = abap_true.
       CLEAR mv_cgui_restart.
-      mv_cgui_screen = cs_screen-output.
+      mv_cgui_screen = cs_cgui_screen-output.
       IF mv_cgui_draft = abap_true.
         draft_drop( ).
       ENDIF.
@@ -5534,7 +5130,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
       RETURN.
     ENDIF.
     CLEAR: mv_cgui_restart, mv_cgui_run_wait.
-    IF mv_cgui_screen <> cs_screen-selection.
+    IF mv_cgui_screen <> cs_cgui_screen-selection.
       RETURN.
     ENDIF.
     " the classic report starts anew after its run: an E message, LEAVE
@@ -5616,7 +5212,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     ENDIF.
 
     memory_id_store( ).
-    z2ui5_cl_cgui_memory=>history_store( memory_ctx( ) ).
+    z2ui5_cl_cgui_memory=>history_store( cgui_memory_ctx( ) ).
 
     output_clear( ).
     CLEAR: mo_cgui_alv, mr_cgui_alv, mr_cgui_alv_box, mv_cgui_alv_name,
@@ -5649,7 +5245,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     ENDIF.
     IF mo_cgui_list IS BOUND.
       mo_cgui_list->footer_begin( ).
-      end_of_page( ).
+      cgui_end_of_page( ).
       mo_cgui_list->footer_end( ).
     ENDIF.
 
@@ -5669,9 +5265,9 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     FIELD-SYMBOLS <tab> TYPE STANDARD TABLE.
 
     CLEAR: list, alv, alv_data, pdf, messages.
-    at_roundtrip_start( ).
+    cgui_roundtrip_start( ).
     mv_cgui_batch = abap_true.
-    mv_cgui_screen = cs_screen-selection.
+    mv_cgui_screen = cs_cgui_screen-selection.
     mv_cgui_title = cl_abap_typedescr=>describe_by_object_ref( me )->get_relative_name( ).
 
     initialization( ).
@@ -5722,7 +5318,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     alv = mo_cgui_alv.
     pdf = z2ui5_cl_cgui_pdf=>from_lines( lines = print_lines( )
                                          title = mv_cgui_title ).
-    DATA(lr_src) = alv_source( ).
+    DATA(lr_src) = cgui_alv_source( ).
     IF alv IS BOUND AND lr_src IS BOUND.
       ASSIGN lr_src->* TO <src>.
       CREATE DATA alv_data LIKE <src>.
@@ -5793,7 +5389,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
           ENDIF.
         ENDLOOP.
         mv_cgui_on_field = ls_first-name.
-        at_selection_screen_on_block( lv_name ).
+        cgui_on_block( lv_name ).
         CLEAR mv_cgui_on_field.
         IF mv_cgui_stop = abap_true.
           RETURN.
@@ -5804,7 +5400,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
       IF ls_field-group IS NOT INITIAL AND ls_next-group <> ls_field-group.
         READ TABLE lt_shown INTO ls_first WITH KEY group = ls_field-group.
         mv_cgui_on_field = ls_first-name.
-        at_selection_screen_on_radio( ls_field-group ).
+        cgui_on_radio( ls_field-group ).
         CLEAR mv_cgui_on_field.
         IF mv_cgui_stop = abap_true.
           RETURN.
@@ -5861,7 +5457,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
   METHOD range_popup_open.
 
     mv_cgui_pending_field = mv_cgui_range_field.
-    mv_cgui_pending_kind = cs_pending-range.
+    mv_cgui_pending_kind = cs_cgui_pending-range.
     mv_cgui_nav = abap_true.
     client->nav_app_call( z2ui5_cl_cgui_popup=>range( rows    = rows
                                                          setting = range_setting( mv_cgui_range_field )
@@ -5960,7 +5556,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     " AT SELECTION-SCREEN ON END OF - an error opens the popup again
     mv_cgui_stop = abap_false.
     mv_cgui_on_field = field.
-    at_selection_screen_on_end_of( field ).
+    cgui_on_end_of( field ).
     CLEAR mv_cgui_on_field.
     IF mv_cgui_stop = abap_true.
       mv_cgui_stop = abap_false.
@@ -6335,45 +5931,9 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
   ENDMETHOD.
 
-  METHOD format.
-
-    DATA lt_param TYPE abap_parmbind_tab.
-
-    IF color IS SUPPLIED.
-      INSERT VALUE #( name = `COLOR` kind = cl_abap_objectdescr=>exporting value = REF #( color ) ) INTO TABLE lt_param.
-    ENDIF.
-    IF intensified IS SUPPLIED.
-      INSERT VALUE #( name = `INTENSIFIED` kind = cl_abap_objectdescr=>exporting value = REF #( intensified ) ) INTO TABLE lt_param.
-    ENDIF.
-    IF inverse IS SUPPLIED.
-      INSERT VALUE #( name = `INVERSE` kind = cl_abap_objectdescr=>exporting value = REF #( inverse ) ) INTO TABLE lt_param.
-    ENDIF.
-    IF hotspot IS SUPPLIED.
-      INSERT VALUE #( name = `HOTSPOT` kind = cl_abap_objectdescr=>exporting value = REF #( hotspot ) ) INTO TABLE lt_param.
-    ENDIF.
-    IF input IS SUPPLIED.
-      INSERT VALUE #( name = `INPUT` kind = cl_abap_objectdescr=>exporting value = REF #( input ) ) INTO TABLE lt_param.
-    ENDIF.
-    INSERT VALUE #( name = `RESET` kind = cl_abap_objectdescr=>exporting value = REF #( reset ) ) INTO TABLE lt_param.
-    INSERT VALUE #( name  = `RESULT`
-                    kind  = cl_abap_objectdescr=>receiving
-                    value = REF #( result ) ) INTO TABLE lt_param.
-
-    DATA(lo_list) = list( ).
-    CALL METHOD lo_list->(`FORMAT`)
-      PARAMETER-TABLE lt_param.
-
-  ENDMETHOD.
-
-  METHOD get_cursor.
+  METHOD cgui_get_cursor.
 
     result = ms_cgui_cursor.
-
-  ENDMETHOD.
-
-  METHOD lisel.
-
-    result = mv_cgui_lisel.
 
   ENDMETHOD.
 
@@ -6389,18 +5949,6 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
                               value  = ls_item-text
                               line   = line
                               offset = COND #( WHEN ls_item-col > 0 THEN ls_item-col - 1 ) ).
-
-  ENDMETHOD.
-
-  METHOD set_cursor_field.
-
-    mv_cgui_cursor_field = to_upper( name ).
-
-  ENDMETHOD.
-
-  METHOD set_selscreen_status.
-
-    mt_cgui_excl_sel = excluding.
 
   ENDMETHOD.
 
@@ -6427,19 +5975,38 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
   ENDMETHOD.
 
+  METHOD new_line.
+
+    result = list( )->new_line( ).
+
+  ENDMETHOD.
+
+  METHOD skip.
+
+    result = list( )->skip( val ).
+
+  ENDMETHOD.
+
+  METHOD uline.
+
+    result = list( )->uline( pos = pos
+                             len = len ).
+
+  ENDMETHOD.
+
   METHOD list.
 
     " the first output of at_user_command( ) is a secondary list
-    level_open( ).
+    cgui_level_open( ).
     " a new list starts with its page header - TOP-OF-PAGE
     IF mo_cgui_list IS NOT BOUND.
       mo_cgui_list = z2ui5_cl_cgui_list=>factory( ).
       mo_cgui_list->set_line_count( mv_cgui_line_count ).
       mo_cgui_list->header_begin( ).
-      IF lsind( ) = 0.
+      IF cgui_lsind( ) = 0.
         top_of_page( ).
       ELSE.
-        top_of_page_line_selection( ).
+        cgui_top_of_page_line( ).
       ENDIF.
       mo_cgui_list->header_end( ).
     ENDIF.
@@ -6447,28 +6014,11 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
   ENDMETHOD.
 
-  METHOD read_list.
-
-    " at_user_command( ) before it wrote: the list shown - an ALV or a
-    " tree has none, an empty one reads no line
-    IF mv_cgui_level_new = abap_true.
-      result = COND #( WHEN mo_cgui_list IS BOUND THEN mo_cgui_list ELSE z2ui5_cl_cgui_list=>factory( ) ).
-      RETURN.
-    ENDIF.
-    IF ( mv_cgui_on_line = abap_true OR mv_cgui_on_command = abap_true ) AND mt_cgui_level IS NOT INITIAL.
-      result = mt_cgui_level[ lines( mt_cgui_level ) ]-list.
-    ENDIF.
-    IF result IS NOT BOUND.
-      result = list( ).
-    ENDIF.
-
-  ENDMETHOD.
-
   METHOD alv.
 
     FIELD-SYMBOLS <tab> TYPE STANDARD TABLE.
 
-    level_open( ).
+    cgui_level_open( ).
     CLEAR: mr_cgui_alv, mr_cgui_alv_box, mr_cgui_alv_page, mt_cgui_alv_index, mt_cgui_alv_order.
     mv_cgui_alv_name = z2ui5_cl_utk_util_context=>attri_name_by_ref( app = me
                                                                  val = tab ).
@@ -6486,7 +6036,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
   METHOD tree.
 
-    level_open( ).
+    cgui_level_open( ).
     mo_cgui_tree = z2ui5_cl_cgui_tree=>factory( )->set_title( mv_cgui_title ).
     CLEAR: mt_cgui_tree_view, mo_cgui_tree_handler.
     result = mo_cgui_tree.
@@ -6510,19 +6060,19 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     " the tree stays as it is - what the event block shows is a new level
     DATA(lo_tree) = mo_cgui_tree.
     DATA(ls_node) = lo_tree->get_node( key ).
-    level_push( ).
+    cgui_level_push( ).
     at_tree_node( key   = key
                   value = ls_node-value ).
     IF mo_cgui_tree_handler IS BOUND.
       " the handlers of the stand-in of cl_salv_tree - an event of a control
-      at_gui_event( ).
+      cgui_gui_event( ).
       mo_cgui_tree_handler->on_node( key ).
     ENDIF.
     level_settle( ).
 
   ENDMETHOD.
 
-  METHOD alv_source.
+  METHOD cgui_alv_source.
 
     IF mv_cgui_alv_name IS NOT INITIAL.
       result = attri_assign( mv_cgui_alv_name ).
@@ -6536,7 +6086,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
     FIELD-SYMBOLS <src> TYPE STANDARD TABLE.
 
-    result = alv_source( ).
+    result = cgui_alv_source( ).
     IF result IS NOT BOUND OR mo_cgui_alv IS NOT BOUND
         OR mo_cgui_alv->has_selection( ) = abap_false.
       RETURN.
@@ -6641,9 +6191,9 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
   METHOD popup_transport.
 
     CLEAR: ms_cgui_transport, mv_cgui_answer.
-    DATA(lv_event) = popup_event( ucomm = ucomm
+    DATA(lv_event) = cgui_popup_event( ucomm = ucomm
                                   then  = then ).
-    mv_cgui_pending_kind = cs_pending-transport.
+    mv_cgui_pending_kind = cs_cgui_pending-transport.
     mv_cgui_pending_ucomm = lv_event.
     mv_cgui_nav = abap_true.
     client->nav_app_call( z2ui5_cl_cgui_popup=>transport( event = lv_event
@@ -6745,7 +6295,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
   METHOD popup_to_confirm.
 
-    DATA(lv_event) = popup_event( ucomm = ucomm
+    DATA(lv_event) = cgui_popup_event( ucomm = ucomm
                                   then  = then ).
     DATA(lv_cancel) = cs_ucomm-cancel.
     " the user command the answer arrives with - a run waits for it
@@ -6753,7 +6303,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     " with then both answers go to the method - the answer as of decide
     IF then IS NOT INITIAL.
       CLEAR mv_cgui_answer.
-      mv_cgui_pending_kind = cs_pending-decide.
+      mv_cgui_pending_kind = cs_cgui_pending-decide.
       lv_cancel = lv_event.
     ENDIF.
     mv_cgui_nav = abap_true.
@@ -6767,9 +6317,9 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
   METHOD popup_to_decide.
 
     CLEAR: mv_cgui_answer, mt_cgui_decide_line.
-    DATA(lv_event) = popup_event( ucomm = ucomm
+    DATA(lv_event) = cgui_popup_event( ucomm = ucomm
                                   then  = then ).
-    mv_cgui_pending_kind = cs_pending-decide.
+    mv_cgui_pending_kind = cs_cgui_pending-decide.
     mv_cgui_pending_ucomm = lv_event.
     mv_cgui_nav = abap_true.
     client->nav_app_call( z2ui5_cl_cgui_popup=>decide( question = question
@@ -6782,9 +6332,9 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
   METHOD popup_get_values.
 
     CLEAR: mt_cgui_popup_values, mv_cgui_answer.
-    DATA(lv_event) = popup_event( ucomm = ucomm
+    DATA(lv_event) = cgui_popup_event( ucomm = ucomm
                                   then  = then ).
-    mv_cgui_pending_kind = cs_pending-values.
+    mv_cgui_pending_kind = cs_cgui_pending-values.
     mv_cgui_pending_ucomm = lv_event.
     mv_cgui_nav = abap_true.
     client->nav_app_call( z2ui5_cl_cgui_popup=>get_values( fields  = fields
@@ -6792,142 +6342,6 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
                                                            text    = text
                                                            listbox = listbox
                                                            event   = lv_event ) ).
-
-  ENDMETHOD.
-
-  METHOD popup_to_decide_list.
-
-    DATA lt_option TYPE string_table.
-    DATA lt_line   LIKE mt_cgui_decide_line.
-    FIELD-SYMBOLS <line> TYPE any.
-    FIELD-SYMBOLS <comp> TYPE any.
-    FIELD-SYMBOLS <flag> TYPE any.
-
-    LOOP AT list ASSIGNING <line>.
-      DATA(lv_index) = sy-tabix.
-      " HIDE: not offered; INACTIVE: not to be picked - left out as well
-      UNASSIGN <flag>.
-      ASSIGN COMPONENT `HIDE` OF STRUCTURE <line> TO <flag>.
-      IF <flag> IS ASSIGNED AND <flag> IS NOT INITIAL.
-        CONTINUE.
-      ENDIF.
-      UNASSIGN <flag>.
-      ASSIGN COMPONENT `INACTIVE` OF STRUCTURE <line> TO <flag>.
-      IF <flag> IS ASSIGNED AND <flag> IS NOT INITIAL.
-        CONTINUE.
-      ENDIF.
-      UNASSIGN <comp>.
-      ASSIGN COMPONENT `VAROPTION` OF STRUCTURE <line> TO <comp>.
-      IF <comp> IS NOT ASSIGNED.
-        ASSIGN <line> TO <comp>.
-      ENDIF.
-      INSERT condense( CONV string( <comp> ) ) INTO TABLE lt_option.
-      INSERT lv_index INTO TABLE lt_line.
-      UNASSIGN <comp>.
-    ENDLOOP.
-
-    popup_to_decide( question = question
-                     options  = lt_option
-                     ucomm    = ucomm
-                     title    = title
-                     then     = then ).
-    " the answer is the line of the table, not the number of the option
-    mt_cgui_decide_line = lt_line.
-
-  ENDMETHOD.
-
-  METHOD popup_get_values_sval.
-
-    DATA lt_field TYPE z2ui5_cl_cgui_popup=>ty_t_field.
-    FIELD-SYMBOLS <line> TYPE any.
-    FIELD-SYMBOLS <comp> TYPE any.
-
-    LOOP AT sval ASSIGNING <line>.
-      DATA(ls_field) = VALUE z2ui5_cl_cgui_popup=>ty_s_field( ).
-      UNASSIGN <comp>.
-      ASSIGN COMPONENT `FIELDNAME` OF STRUCTURE <line> TO <comp>.
-      IF <comp> IS ASSIGNED.
-        ls_field-name = to_upper( <comp> ).
-      ENDIF.
-      UNASSIGN <comp>.
-      ASSIGN COMPONENT `FIELDTEXT` OF STRUCTURE <line> TO <comp>.
-      IF <comp> IS ASSIGNED.
-        ls_field-text = <comp>.
-      ENDIF.
-      UNASSIGN <comp>.
-      IF ls_field-text IS INITIAL.
-        ls_field-text = ls_field-name.
-      ENDIF.
-      ASSIGN COMPONENT `VALUE` OF STRUCTURE <line> TO <comp>.
-      IF <comp> IS ASSIGNED.
-        ls_field-value = <comp>.
-      ENDIF.
-      UNASSIGN <comp>.
-      ASSIGN COMPONENT `FIELD_OBL` OF STRUCTURE <line> TO <comp>.
-      IF <comp> IS ASSIGNED.
-        ls_field-required = xsdbool( <comp> IS NOT INITIAL ).
-      ENDIF.
-      UNASSIGN <comp>.
-      INSERT ls_field INTO TABLE lt_field.
-    ENDLOOP.
-
-    popup_get_values( fields = lt_field
-                      ucomm  = ucomm
-                      title  = title
-                      text   = text
-                      then   = then ).
-
-  ENDMETHOD.
-
-  METHOD popup_values_sval.
-
-    FIELD-SYMBOLS <line> TYPE any.
-    FIELD-SYMBOLS <comp> TYPE any.
-    DATA lr_line TYPE REF TO data.
-
-    IF sval IS INITIAL.
-      LOOP AT mt_cgui_popup_values REFERENCE INTO DATA(lr_field).
-        CREATE DATA lr_line LIKE LINE OF sval.
-        ASSIGN lr_line->* TO <line>.
-        UNASSIGN <comp>.
-        ASSIGN COMPONENT `FIELDNAME` OF STRUCTURE <line> TO <comp>.
-        IF <comp> IS ASSIGNED.
-          <comp> = lr_field->name.
-        ENDIF.
-        UNASSIGN <comp>.
-        ASSIGN COMPONENT `FIELDTEXT` OF STRUCTURE <line> TO <comp>.
-        IF <comp> IS ASSIGNED.
-          <comp> = lr_field->text.
-        ENDIF.
-        UNASSIGN <comp>.
-        ASSIGN COMPONENT `VALUE` OF STRUCTURE <line> TO <comp>.
-        IF <comp> IS ASSIGNED.
-          <comp> = lr_field->value.
-        ENDIF.
-        UNASSIGN <comp>.
-        INSERT <line> INTO TABLE sval.
-      ENDLOOP.
-      RETURN.
-    ENDIF.
-
-    LOOP AT sval ASSIGNING <line>.
-      UNASSIGN <comp>.
-      ASSIGN COMPONENT `FIELDNAME` OF STRUCTURE <line> TO <comp>.
-      IF <comp> IS NOT ASSIGNED.
-        RETURN.
-      ENDIF.
-      DATA(lv_name) = to_upper( <comp> ).
-      UNASSIGN <comp>.
-      READ TABLE mt_cgui_popup_values REFERENCE INTO lr_field WITH KEY name = lv_name.
-      IF sy-subrc <> 0.
-        CONTINUE.
-      ENDIF.
-      ASSIGN COMPONENT `VALUE` OF STRUCTURE <line> TO <comp>.
-      IF <comp> IS ASSIGNED.
-        <comp> = lr_field->value.
-      ENDIF.
-      UNASSIGN <comp>.
-    ENDLOOP.
 
   ENDMETHOD.
 
@@ -6968,7 +6382,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     ENDIF.
 
     mv_cgui_pending_field = mv_cgui_value_field.
-    mv_cgui_pending_kind = COND #( WHEN mv_cgui_alv_f4_col IS NOT INITIAL THEN cs_pending-alv_f4 ELSE cs_pending-f4 ).
+    mv_cgui_pending_kind = COND #( WHEN mv_cgui_alv_f4_col IS NOT INITIAL THEN cs_cgui_pending-alv_f4 ELSE cs_cgui_pending-f4 ).
     mv_cgui_pending_part = mv_cgui_value_part.
     mv_cgui_pending_col = to_upper( col ).
     mv_cgui_nav = abap_true.
@@ -6991,42 +6405,15 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
   ENDMETHOD.
 
-  METHOD vrm_set_values.
-
-    DATA(lv_name) = to_upper( name ).
-    DELETE mt_cgui_vrm WHERE name = lv_name.
-    INSERT VALUE #( name   = lv_name
-                    values = values ) INTO TABLE mt_cgui_vrm.
-
-  ENDMETHOD.
-
   METHOD leave_to_selection_screen.
 
-    mv_cgui_screen = cs_screen-selection.
+    mv_cgui_screen = cs_cgui_screen-selection.
     mv_cgui_left = abap_true.
     " the report starts anew when the event is over (restart_pending( ))
     mv_cgui_restart = abap_true.
     mv_cgui_run_wait = abap_false.
     " LEAVE PROGRAM on a dynpro - the screens called are gone as well
     CLEAR: mt_cgui_level, mv_cgui_window, mt_cgui_dynpro_stack, mv_cgui_dynpro, mv_cgui_dynpro_next.
-
-  ENDMETHOD.
-
-  METHOD current_screen.
-
-    IF mo_cgui_screen IS BOUND.
-      result = mo_cgui_screen.
-      RETURN.
-    ENDIF.
-    result = z2ui5_cl_cgui_selscreen=>factory( client ).
-    selection_screen_layout( result ).
-
-  ENDMETHOD.
-
-  METHOD call_selection_screen.
-
-    mv_cgui_dynnr = dynnr.
-    mv_cgui_dynnr_title = title.
 
   ENDMETHOD.
 
@@ -7059,8 +6446,14 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     DATA(lv_dynnr) = mv_cgui_dynnr.
     CLEAR mv_cgui_dynnr.
     client->popup_destroy( ).
-    after_call_selection_screen( dynnr = lv_dynnr
+    cgui_after_call_selscreen( dynnr = lv_dynnr
                                  subrc = 0 ).
+
+  ENDMETHOD.
+
+  METHOD cgui_report_new.
+
+    CREATE OBJECT result TYPE (name).
 
   ENDMETHOD.
 
@@ -7070,7 +6463,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
     " typed: a class that is no report fails before it is created
     TRY.
-        CREATE OBJECT lo_app TYPE (report).
+        lo_app = cgui_report_new( report ).
       CATCH cx_sy_create_object_error cx_sy_move_cast_error.
         message( text = replace( val  = 'Report &1 cannot be started'(024)
                                  sub  = `&1`
@@ -7113,7 +6506,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
     " typed: a class that is no report fails before it is created
     TRY.
-        CREATE OBJECT lo_app TYPE (lv_report).
+        lo_app = cgui_report_new( lv_report ).
       CATCH cx_sy_create_object_error cx_sy_move_cast_error.
         message( text = replace( val  = 'Transaction &1 does not exist'(051)
                                  sub  = `&1`
@@ -7254,10 +6647,10 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
     DATA(lo_store) = layout_store( ).
     IF lo_store IS BOUND.
-      result = lo_store->load( app    = variant_key( )
+      result = lo_store->load( app    = cgui_variant_key( )
                                handle = layout_handle( ) ).
     ELSE.
-      result = z2ui5_cl_cgui_layout=>from_variants( z2ui5_cl_cgui_memory=>variant_catalog( memory_ctx( ) ) ).
+      result = z2ui5_cl_cgui_layout=>from_variants( z2ui5_cl_cgui_memory=>variant_catalog( cgui_memory_ctx( ) ) ).
     ENDIF.
 
   ENDMETHOD.
@@ -7272,7 +6665,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     ENDIF.
     ASSIGN lr_tab->* TO <tab>.
 
-    mv_cgui_pending_kind = cs_pending-layout.
+    mv_cgui_pending_kind = cs_cgui_pending-layout.
     mv_cgui_nav = abap_true.
     DATA(lo_store) = layout_store( ).
     client->nav_app_call( z2ui5_cl_cgui_layout=>factory( layout  = mo_cgui_alv->get_layout( <tab> )
@@ -7372,7 +6765,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
   METHOD variant_put.
 
     TRY.
-        z2ui5_cl_cgui_memory=>variant_put( ctx     = memory_ctx( )
+        z2ui5_cl_cgui_memory=>variant_put( ctx     = cgui_memory_ctx( )
                                            variant = variant ).
       CATCH z2ui5_cx_utk_util_error INTO DATA(lx_error).
         message( text = lx_error->get_text( )
@@ -7386,7 +6779,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
   METHOD variant_remove.
 
     TRY.
-        z2ui5_cl_cgui_memory=>variant_remove( ctx  = memory_ctx( )
+        z2ui5_cl_cgui_memory=>variant_remove( ctx  = cgui_memory_ctx( )
                                               name = name ).
       CATCH z2ui5_cx_utk_util_error INTO DATA(lx_error).
         message( text = lx_error->get_text( )
@@ -7516,7 +6909,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
   METHOD alv_visible_source.
 
-    result = alv_source( ).
+    result = cgui_alv_source( ).
     IF result IS NOT BOUND OR mo_cgui_alv IS NOT BOUND OR mo_cgui_alv->is_filtered( ) = abap_false.
       RETURN.
     ENDIF.
@@ -7537,7 +6930,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     ASSIGN lr_tab->* TO <tab>.
     DATA(lt_col) = mo_cgui_alv->filter_columns( <tab> ).
 
-    mv_cgui_pending_kind = cs_pending-filter_col.
+    mv_cgui_pending_kind = cs_cgui_pending-filter_col.
     mv_cgui_nav = abap_true.
     client->nav_app_call( z2ui5_cl_cgui_popup=>select( tab   = lt_col
                                                          title = 'Filter'(043) ) ).
@@ -7578,7 +6971,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     DATA(ls_setting) = mo_cgui_alv->filter_setting( tab  = <tab>
                                                     name = mv_cgui_filter_col ).
 
-    mv_cgui_pending_kind = cs_pending-filter.
+    mv_cgui_pending_kind = cs_cgui_pending-filter.
     mv_cgui_nav = abap_true.
     client->nav_app_call( z2ui5_cl_cgui_popup=>range( rows    = rows
                                                          setting = ls_setting
@@ -7620,17 +7013,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
   ENDMETHOD.
 
-  METHOD window.
-
-    level_open( ).
-    mv_cgui_window       = abap_true.
-    mv_cgui_window_title = title.
-    mv_cgui_window_cols  = columns.
-    mv_cgui_window_lines = lines.
-
-  ENDMETHOD.
-
-  METHOD at_selection_screen_on_exit ##NEEDED.
+  METHOD cgui_on_exit ##NEEDED.
   ENDMETHOD.
 
   METHOD view_display_window_base.
@@ -7727,7 +7110,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     IF mo_cgui_alv IS NOT BOUND OR mr_cgui_alv_box IS NOT BOUND OR mo_cgui_alv->is_editable( ) = abap_false.
       RETURN.
     ENDIF.
-    DATA(lr_src) = alv_source( ).
+    DATA(lr_src) = cgui_alv_source( ).
     IF lr_src IS NOT BOUND.
       RETURN.
     ENDIF.
@@ -7739,7 +7122,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
   METHOD view_display.
 
     " submit( as_window ): the selection screen over the caller's view
-    IF mv_cgui_as_window = abap_true AND mv_cgui_screen = cs_screen-selection AND mv_cgui_denied = abap_false.
+    IF mv_cgui_as_window = abap_true AND mv_cgui_screen = cs_cgui_screen-selection AND mv_cgui_denied = abap_false.
       view_display_submit_window( ).
       RETURN.
     ENDIF.
@@ -7757,16 +7140,16 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
             )->a( n = `height`       v = `100%` ).
 
     " the PBO of a dynpro runs first - its title is the title of the page
-    DATA(lo_dynpro) = COND #( WHEN mv_cgui_screen = cs_screen-dynpro AND mv_cgui_denied = abap_false
+    DATA(lo_dynpro) = COND #( WHEN mv_cgui_screen = cs_cgui_screen-dynpro AND mv_cgui_denied = abap_false
                               THEN view_display_dynpro( ) ).
 
     DATA(page) = view->ele( `Page`
         )->a( n = `title`          t = mv_cgui_title
-        )->a( n = `showNavButton`  b = xsdbool( mv_cgui_screen = cs_screen-output OR mv_cgui_screen = cs_screen-dynpro OR mv_cgui_called = abap_true )
+        )->a( n = `showNavButton`  b = xsdbool( mv_cgui_screen = cs_cgui_screen-output OR mv_cgui_screen = cs_cgui_screen-dynpro OR mv_cgui_called = abap_true )
         )->a( n = `navButtonPress` v = client->_event( cs_ucomm-back ) ).
     view_display_header( page ).
 
-    DATA(lv_window) = xsdbool( mv_cgui_screen = cs_screen-output
+    DATA(lv_window) = xsdbool( mv_cgui_screen = cs_cgui_screen-output
                                AND mv_cgui_window = abap_true
                                AND mt_cgui_level IS NOT INITIAL ).
     " no authorization: nothing but the messages
@@ -7818,7 +7201,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
       page->tag( n = `Storage` ns = `z2ui5`
           )->a( n = `type`     v = `local`
           )->a( n = `prefix`   v = cv_cgui_variant_prefix
-          )->a( n = `key`      t = variant_key( )
+          )->a( n = `key`      t = cgui_variant_key( )
           )->a( n = `value`    v = client->_bind( mv_cgui_variants )
           )->a( n = `finished` v = client->_event( val    = cs_ucomm-variants_loaded
                                                    s_ctrl = VALUE #( check_queue_last = abap_true ) ) ).
@@ -7827,7 +7210,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     page->tag( n = `Storage` ns = `z2ui5`
         )->a( n = `type`     v = `local`
         )->a( n = `prefix`   v = cv_cgui_history_prefix
-        )->a( n = `key`      t = variant_key( )
+        )->a( n = `key`      t = cgui_variant_key( )
         )->a( n = `value`    v = client->_bind( mv_cgui_history )
         )->a( n = `finished` v = client->_event( val    = cs_ucomm-variants_loaded
                                                  s_ctrl = VALUE #( check_queue_last = abap_true ) ) ).
@@ -7857,7 +7240,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
       result = VALUE #( text  = 'Continue'(046)
                         icon  = `sap-icon://accept`
                         ucomm = cs_ucomm-enter ).
-    ELSEIF mv_cgui_screen = cs_screen-output.
+    ELSEIF mv_cgui_screen = cs_cgui_screen-output.
       IF window = abap_true.
         view_display_window_base( page ).
       ELSE.
@@ -7881,7 +7264,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
   METHOD view_display_toolbar.
 
-    IF mv_cgui_screen = cs_screen-selection AND mt_cgui_field IS NOT INITIAL.
+    IF mv_cgui_screen = cs_cgui_screen-selection AND mt_cgui_field IS NOT INITIAL.
       " RS_SET_SELSCREEN_STATUS switches standard functions off
       IF mo_cgui_job IS BOUND AND NOT line_exists( mt_cgui_excl_sel[ table_line = cs_ucomm-background ] ).
         toolbar->tag( `Button`
@@ -7930,7 +7313,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
   METHOD view_display_toolbar_keys.
 
     " SELECTION-SCREEN FUNCTION KEY - and SET PF-STATUS on the output
-    IF mv_cgui_screen = cs_screen-selection.
+    IF mv_cgui_screen = cs_cgui_screen-selection.
       LOOP AT mt_cgui_fkey INTO DATA(ls_fkey).
         toolbar->tag( `Button`
             )->a( n = `text`  t = ls_fkey-text
@@ -7948,7 +7331,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
             )->a( n = `tooltip` t = ls_pf-tooltip
             )->a( n = `press`   v = client->_event( ls_pf-name ) ).
       ENDLOOP.
-      IF mv_cgui_screen <> cs_screen-dynpro AND NOT line_exists( mt_cgui_excl_out[ table_line = cs_ucomm-print ] ).
+      IF mv_cgui_screen <> cs_cgui_screen-dynpro AND NOT line_exists( mt_cgui_excl_out[ table_line = cs_ucomm-print ] ).
         toolbar->tag( `Button`
             )->a( n = `text`  t = CONV #( 'Print'(034) )
             )->a( n = `icon`  v = `sap-icon://print`
@@ -7981,7 +7364,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     ENDIF.
 
     " SET CURSOR FIELD
-    IF mv_cgui_screen = cs_screen-selection AND mv_cgui_cursor_field IS NOT INITIAL.
+    IF mv_cgui_screen = cs_cgui_screen-selection AND mv_cgui_cursor_field IS NOT INITIAL.
       client->follow_up_action( val   = client->cs_event-set_focus
                                 t_arg = VALUE #( ( z2ui5_cl_cgui_selscreen=>field_id( mv_cgui_cursor_field ) ) ) ).
       CLEAR mv_cgui_cursor_field.
@@ -8000,10 +7383,10 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
   ENDMETHOD.
 
-  METHOD selection_screen_layout.
+  METHOD cgui_selscreen_layout.
 
     IF mv_cgui_using_dynnr IS NOT INITIAL.
-      selection_screen_dynnr( dynnr  = mv_cgui_using_dynnr
+      cgui_selscreen_dynnr( dynnr  = mv_cgui_using_dynnr
                               screen = screen ).
       RETURN.
     ENDIF.
@@ -8015,7 +7398,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
     result = z2ui5_cl_cgui_selscreen=>factory( client          = client
                                                value_help_auto = abap_true ).
-    selection_screen_layout( result ).
+    cgui_selscreen_layout( result ).
     LOOP AT mt_cgui_vrm REFERENCE INTO DATA(lr_vrm).
       result->set_listbox_values( name   = lr_vrm->name
                                   values = lr_vrm->values ).
@@ -8023,14 +7406,14 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     mo_cgui_screen = result.
     at_selection_screen_output( result ).
     CLEAR mo_cgui_screen.
-    z2ui5_cl_cgui_memory=>variant_attributes_apply( ctx    = memory_ctx( )
+    z2ui5_cl_cgui_memory=>variant_attributes_apply( ctx    = cgui_memory_ctx( )
                                                     screen = result ).
     value_state_set( result ).
     mt_cgui_field = result->get_fields( ).
     mt_cgui_fkey = result->get_function_keys( ).
     so_buffer_prepare( result ).
     tab_binding_prepare( result ).
-    LOOP AT z2ui5_cl_cgui_memory=>history_get( memory_ctx( ) ) INTO DATA(ls_history).
+    LOOP AT z2ui5_cl_cgui_memory=>history_get( cgui_memory_ctx( ) ) INTO DATA(ls_history).
       result->set_history( name   = ls_history-name
                            values = ls_history-values ).
     ENDLOOP.
@@ -8080,7 +7463,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     " CALL SELECTION-SCREEN ... AS WINDOW - bound to the attributes of the
     " report like the selection screen itself
     DATA(screen) = z2ui5_cl_cgui_selscreen=>factory( client ).
-    selection_screen_dynnr( dynnr  = mv_cgui_dynnr
+    cgui_selscreen_dynnr( dynnr  = mv_cgui_dynnr
                             screen = screen ).
     " its PBO: AT SELECTION-SCREEN OUTPUT, as for every selection screen
     mo_cgui_screen = screen.
@@ -8125,7 +7508,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     FIELD-SYMBOLS <page> TYPE STANDARD TABLE.
 
     IF mo_cgui_alv IS BOUND.
-      DATA(lr_src) = alv_source( ).
+      DATA(lr_src) = cgui_alv_source( ).
       IF lr_src IS BOUND.
         " the copy with the box field follows the table of the report
         ASSIGN lr_src->* TO <tab>.
@@ -8375,7 +7758,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
                                                   ELSE `Information` )
           )->a( n = `title`       t = lr_msg->text
           )->a( n = `subtitle`    t = message_field_text( lr_msg->field )
-          )->a( n = `activeTitle` b = xsdbool( lr_msg->field IS NOT INITIAL AND mv_cgui_screen = cs_screen-selection ) ).
+          )->a( n = `activeTitle` b = xsdbool( lr_msg->field IS NOT INITIAL AND mv_cgui_screen = cs_cgui_screen-selection ) ).
     ENDLOOP.
 
   ENDMETHOD.
@@ -8408,7 +7791,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     lv_index = substring( val = lv_index len = lv_digits ).
 
     READ TABLE mt_cgui_log REFERENCE INTO DATA(lr_msg) INDEX CONV i( lv_index ).
-    IF sy-subrc <> 0 OR lr_msg->field IS INITIAL OR mv_cgui_screen <> cs_screen-selection.
+    IF sy-subrc <> 0 OR lr_msg->field IS INITIAL OR mv_cgui_screen <> cs_cgui_screen-selection.
       RETURN.
     ENDIF.
 

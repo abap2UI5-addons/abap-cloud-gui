@@ -17,7 +17,7 @@
 
 | Line | Classic | abap-cloud-gui |
 |---|---|---|
-| 8 | `REPORT zr2c_13_includes` | the class, `INHERITING FROM z2ui5_cl_cgui_report` |
+| 8 | `REPORT zr2c_13_includes` | the class, `INHERITING FROM z2ui5_cl_cgui_classic` - the classic layer of `z2ui5_cl_cgui_report` |
 | zr2c_13_includes_top.prog.abap:13 | `PARAMETERS p_count TYPE i DEFAULT 3` | attribute `p_count`, `screen->parameter( )` |
 | zr2c_13_includes_top.prog.abap:16 | `DEFINE add_and_write` | nothing - the macro is expanded at every call |
 | zr2c_13_includes_f01.prog.abap:4 | `FORM fill_lines` | private method `fill_lines( )` |

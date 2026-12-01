@@ -25,7 +25,7 @@ Layout, formatting and behaviour of the classic report that the list, the ALV or
 
 | Line | Classic | abap-cloud-gui |
 |---|---|---|
-| 9 | `REPORT zr2c_21_lclreport` | the class, `INHERITING FROM z2ui5_cl_cgui_report` |
+| 9 | `REPORT zr2c_21_lclreport` | the class, `INHERITING FROM z2ui5_cl_cgui_classic` - the classic layer of `z2ui5_cl_cgui_report` |
 | 11 | `TABLES scarr` | typed work area `DATA scarr TYPE scarr` |
 | 24 | `PARAMETERS p_carrid TYPE sflight-carrid DEFAULT 'LH'` | attribute `p_carrid`, `screen->parameter( )` |
 | 25 | `SELECT-OPTIONS s_connid FOR scarr-carrid NO-DISPLAY` | range attribute `s_connid`, `screen->select_option( )` |

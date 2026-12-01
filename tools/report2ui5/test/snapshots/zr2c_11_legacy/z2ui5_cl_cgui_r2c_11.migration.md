@@ -19,7 +19,7 @@
 
 | Line | Classic | abap-cloud-gui |
 |---|---|---|
-| 8 | `REPORT zr2c_11_legacy` | the class, `INHERITING FROM z2ui5_cl_cgui_report` |
+| 8 | `REPORT zr2c_11_legacy` | the class, `INHERITING FROM z2ui5_cl_cgui_classic` - the classic layer of `z2ui5_cl_cgui_report` |
 | 15 | `FIELD-SYMBOLS <gv_number> TYPE i` | declared in each method that uses it |
 | 17 | `SELECT-OPTIONS s_range FOR gv_sum DEFAULT 1 TO 20` | range attribute `s_range`, `screen->select_option( )` |
 | 18 | `PARAMETERS p_title TYPE c LENGTH 30 DEFAULT 'Numbers'` | attribute `p_title`, `screen->parameter( )` |

@@ -19,7 +19,7 @@ Layout, formatting and behaviour of the classic report that the list, the ALV or
 
 | Line | Classic | abap-cloud-gui |
 |---|---|---|
-| 8 | `REPORT zr2c_39_textedit` | the class, `INHERITING FROM z2ui5_cl_cgui_report` |
+| 8 | `REPORT zr2c_39_textedit` | the class, `INHERITING FROM z2ui5_cl_cgui_classic` - the classic layer of `z2ui5_cl_cgui_report` |
 | 10 | `CLASS lcl_note DEFINITION` | locals_def |
 | 19 | `PARAMETERS p_text TYPE string LOWER CASE DEFAULT 'Buy milk'` | attribute `p_text`, `screen->parameter( )` |
 | 23 | `CLASS lcl_note IMPLEMENTATION` | locals_imp |

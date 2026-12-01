@@ -132,7 +132,7 @@ is a complete report.
 
 | Class | Classic counterpart |
 |---|---|
-| `z2ui5_cl_cgui_report` | the report itself — `INITIALIZATION`, `AT SELECTION-SCREEN OUTPUT`, `AT SELECTION-SCREEN ON field`, `AT SELECTION-SCREEN`, `START-OF-SELECTION`, `AT LINE-SELECTION`, `AT USER-COMMAND`, `AT SELECTION-SCREEN ON VALUE-REQUEST`, `MESSAGE`, `POPUP_TO_CONFIRM` |
+| `z2ui5_cl_cgui_report`, `z2ui5_cl_cgui_classic` | the report itself and its classic layer (dynpros, the list read back, SAP memory) — `INITIALIZATION`, `AT SELECTION-SCREEN OUTPUT`, `AT SELECTION-SCREEN ON field`, `AT SELECTION-SCREEN`, `START-OF-SELECTION`, `AT LINE-SELECTION`, `AT USER-COMMAND`, `AT SELECTION-SCREEN ON VALUE-REQUEST`, `MESSAGE`, `POPUP_TO_CONFIRM` |
 | `z2ui5_cl_cgui_selscreen` | `PARAMETERS`, `SELECT-OPTIONS`, `SELECTION-SCREEN BEGIN OF BLOCK / LINE`, `COMMENT`, `PUSHBUTTON`, `AS CHECKBOX`, `RADIOBUTTON GROUP`, `OBLIGATORY`, `NO-DISPLAY`, `MODIF ID`, `USER-COMMAND`, `LOOP AT SCREEN` / `MODIFY SCREEN`, F4 and the multiple selection of a select-option |
 | `z2ui5_cl_cgui_list` | `WRITE`, `NEW-LINE`, `SKIP`, `ULINE`, `NEW-PAGE`, `FORMAT COLOR`, `HOTSPOT`, `HIDE`, `AS CHECKBOX`, `AS ICON` |
 | `z2ui5_cl_cgui_alv` | `CL_SALV_TABLE` — columns and headers from RTTI/DDIC, sort, filter, double click |
@@ -190,20 +190,43 @@ The event blocks and when they run:
 | `at_user_command( ucomm )` | a button of the selection screen, a checkbox or radio button group with `user_command`, or a confirmed `popup_to_confirm( )` |
 | `at_value_request( field )` | F4 on a field — the default is the standard F4 of its DDIC type; redefine it for your own and call `super->` for the rest |
 
-The rest of the API a converted report may use, by what it came from -
-`report2UI5` writes these, a report written by hand rarely needs them:
+**Two classes, one runtime.** `z2ui5_cl_cgui_report` is what a report
+written by hand inherits - the event blocks and methods above, and what a
+new report on ABAP Cloud needs beside them. `z2ui5_cl_cgui_classic` inherits
+from it and adds what only a classic report has: dynpros, table controls,
+the list read back, SAP memory, the command field. `report2UI5` writes its
+classes against `z2ui5_cl_cgui_classic`; inherit from it yourself when a
+report needs one of its methods.
+
+The rest of `z2ui5_cl_cgui_report`:
+
+| | Methods |
+|---|---|
+| more event blocks | `end_of_selection`, `at_selection_screen_on_help`, `at_link_click`, `at_data_changed`, `authority_check`, `authority_check_customizing` |
+| the list | `list( )`, `new_line( )`, `skip( )`, `uline( )`, `set_line_count( )`, `leave_to_selection_screen( )` |
+| the ALV and the tree | `tree( )`, `get_selected_rows( )`, `at_alv_value_request( )`, `at_tree_node / _checkbox / _expand_no_children( )`, `set_layout_store( )` |
+| more popups | `popup_to_decide( )`, `popup_get_values( )`, `popup_transport( )`, `get_transport( )`, `popup_answer( )`, `popup_values( )`, `message_t100( )`, `messages_from_bapiret( )` |
+| other reports | `submit( )`, `call_transaction( )`, `call_intent( )`, `set_catalog( )`, `get_link( )` |
+| variants, draft, job | `set_variant_store( )`, `set_draft( )`, `set_prefill_last( )`, `set_job( )` |
+
+What `z2ui5_cl_cgui_classic` adds, by what it came from - `report2UI5`
+writes these, a report written by hand rarely needs them:
 
 | Classic | Methods |
 |---|---|
-| more event blocks | `end_of_selection`, `end_of_page`, `top_of_page_line_selection`, `at_selection_screen_on_block / _radio / _end_of / _help / _exit`, `at_link_click`, `at_data_changed`, `authority_check` |
-| the list read back | `read_list( )`, `get_cursor( )`, `lisel( )`, `set_cursor_field( )`, `lsind( )`, `set_lsind( )`, `format( )`, `set_line_count( )`, `set_pf_status( )`, `set_selscreen_status( )`, `leave_to_selection_screen( )` |
-| the ALV and the tree | `tree( )`, `get_selected_rows( )`, `at_alv_value_request( )`, `at_tree_node / _checkbox / _expand_no_children( )`, `set_layout_store( )` |
-| more popups | `popup_to_decide( )`, `popup_to_decide_list( )`, `popup_get_values( )`, `popup_get_values_sval( )`, `popup_transport( )`, `get_transport( )`, `popup_answer( )`, `popup_values( )`, `message_t100( )`, `messages_from_bapiret( )` |
-| other reports and transactions | `submit( )`, `call_selection_screen( )`, `after_call_selection_screen( )`, `call_transaction( )`, `call_intent( )`, `set_catalog( )`, `set_command_field( )`, `okcode_execute( )` |
+| more event blocks | `end_of_page`, `top_of_page_line_selection`, `at_selection_screen_on_block / _radio / _end_of / _exit` |
+| the list read back | `read_list( )`, `get_cursor( )`, `lisel( )`, `set_cursor_field( )`, `lsind( )`, `set_lsind( )`, `format( )`, `set_pf_status( )`, `set_selscreen_status( )` |
+| more popups | `popup_to_decide_list( )`, `popup_get_values_sval( )`, `popup_values_sval( )` |
+| selection screens and commands | `call_selection_screen( )`, `after_call_selection_screen( )`, `value_request_part( )`, `set_command_field( )`, `okcode_execute( )` |
 | dynpros | `call_screen( )`, `set_screen( )`, `leave_to_screen( )`, `leave_screen( )`, `screen_left( )`, `after_call_screen( )`, `dynpro_screen / _pbo / _pai( )`, `call_subscreen( )`, `call_subscreen_pai( )`, `tablecontrol_begin / _row / _count / _cell( )`, `current_screen( )`, `window( )`, `selection_screen_dynnr( )`, `vrm_set_values( )` |
 | SAP GUI controls | `at_gui_event( )`, the stand-ins `z2ui5_cl_cgui_gui` and its subclasses (`z2ui5_cl_cgui_alv_grid`, `_container`, `_textedit`, ...) |
-| memory and parameters | `set_parameter_id( )`, `get_parameter_id( )`, `set_system_parameters( )`, `authority_check_customizing( )`, `set_prefill_last( )`, `set_draft( )`, `set_variant_store( )`, `set_fresh_start( )`, `at_roundtrip_start( )`, `cgui_statics_keep / _restore( )` |
-| the log, the job, the link | `set_log( )`, `messages_from_log( )`, `log_display( )`, `set_job( )`, `get_link( )` |
+| memory and parameters | `set_parameter_id( )`, `get_parameter_id( )`, `set_system_parameters( )`, `set_fresh_start( )`, `at_roundtrip_start( )` |
+| the log | `set_log( )`, `messages_from_log( )`, `log_display( )` |
+
+`HIDE` works by name in both: `list( )->hide_field( name = \`GS_FLIGHT-CARRID\`
+val = gs_flight-carrid )` keeps the value with the line, and the runtime
+writes it back into the PUBLIC attribute of that name before
+`at_line_selection( )` runs.
 
 Messages follow the classic semantics — `S` as a toast, `I` as a box, `E`
 stops the run — and every message of a run but `S` is collected in the
@@ -286,8 +309,9 @@ ENDMETHOD.
 
 ### The command field
 
-`set_command_field( )` in `initialization( )` puts the command field of the
-SAP GUI into the page header - a converted report has it from the start:
+A report that inherits from `z2ui5_cl_cgui_classic` has the command field
+of the SAP GUI in the page header - `set_command_field( abap_false )` in
+`initialization( )` takes it away:
 
 | Typed | What happens |
 |---|---|

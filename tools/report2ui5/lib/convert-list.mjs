@@ -346,10 +346,12 @@ export const listMethods = {
 
 
   /**
-   * HIDE f -> list( )->hide( f ) at the statement: the value travels with
-   * the current line as it is when HIDE runs (not when the line was
-   * written), and the whole line becomes a hotspot. HIDE: a, b. and HIDEs
-   * one after the other are one call, the fields joined with a tab.
+   * HIDE f -> list( )->hide_field( name = `F` val = f ) at the statement:
+   * the value travels with the current line under the name of the field, as
+   * it is when HIDE runs (not when the line was written), and the whole
+   * line becomes a hotspot. The runtime writes the fields back into the
+   * attributes of these names before at_line_selection( ) runs - any
+   * fields, any number of HIDE statements per line.
    */
   hide(s, b) {
     const src = child(s, "Source");
@@ -360,50 +362,17 @@ export const listMethods = {
       return;
     }
     // the field as this method reads it (a header line is its work area, a
-    // method of a local class reads it through the instance) and as
-    // at_line_selection( ) of the class restores it
+    // method of a local class reads it through the instance) and the
+    // attribute of the class the runtime restores it into
     const value = nodeText(src, this.rewrites(s, b.ctx, b));
     const header = this.globalHeader.get(root);
     const restore = header ? header.wa + name.slice(root.length) : name;
+    const item = { method: "hide_field", params: [{ name: "name", value: `\`${uc(restore)}\`` }, { name: "val", value }] };
     let at = b.out.length - 1;
     while (at >= 0 && b.out[at] === "") at--;
     const prev = at >= 0 && typeof b.out[at] === "object" && b.out[at].hide && b.out[at].line === b.line ? b.out[at] : undefined;
-    if (!prev && b.line.hidden) {
-      this.refuse(s, `HIDE ${name} apart from the HIDE before it on the same line - write the HIDE statements of a line one after the other`);
-      return;
-    }
-    const fields = [...(prev?.hide ?? []), restore];
-    const prefix = (a, c) => a.every((f, i) => c[i] === f);
-    if (this.hideSet && !prefix(fields, this.hideSet) && !prefix(this.hideSet, fields)) {
-      this.refuse(s, `HIDE of other fields (${fields.join(", ")}) than elsewhere (${this.hideSet.join(", ")}) - one set of hidden fields per report is supported`);
-      return;
-    }
-    if (!this.hideSet || fields.length > this.hideSet.length) this.hideSet = fields;
-    const call = prev ?? { items: [{ method: "hide", params: [], positional: true }], hide: [], values: [], line: b.line };
-    call.hide = fields;
-    call.values.push(value);
-    // the value of the line: the field, or all fields joined
-    call.items[0].params = [{ value: call.values.length === 1 ? value : `|${call.values.map((f) => `{ ${f} }`).join("\\t")}|` }];
-    if (!prev) {
-      b.out.push(call);
-      b.line.hidden = true;
-    }
-    this.map(s, "`list( )->hide( )` - the value of the current line, its texts hotspots; restored in `at_line_selection( )`");
-  },
-
-
-  hideRestore() {
-    if (!this.hideSet) return [];
-    const fields = this.hideSet;
-    // a structure is written component by component - hide_restore( ) types
-    // the text back into the field, whatever its type
-    if (fields.length === 1) {
-      return ["\" HIDE - the field the clicked line was written with",
-        `z2ui5_cl_cgui_list=>hide_restore( EXPORTING hide = hide`,
-        `                                  CHANGING  val  = ${fields[0]} ).`];
-    }
-    const lines = ["\" HIDE - the fields the clicked line was written with", "SPLIT hide AT |\\t| INTO TABLE DATA(lt_hide)."];
-    fields.forEach((f, i) => lines.push(`${f} = VALUE #( lt_hide[ ${i + 1} ] OPTIONAL ).`));
-    return lines;
+    if (prev) prev.items.push(item);
+    else b.out.push({ items: [item], hide: true, line: b.line });
+    this.map(s, "`list( )->hide_field( )` - the value of the current line under the name of the field, its texts hotspots; the runtime restores the field before `at_line_selection( )`");
   },
 };

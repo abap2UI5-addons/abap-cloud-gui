@@ -12,7 +12,7 @@
 
 | Line | Classic | abap-cloud-gui |
 |---|---|---|
-| 8 | `REPORT zr2c_30_salvcolumns` | the class, `INHERITING FROM z2ui5_cl_cgui_report` |
+| 8 | `REPORT zr2c_30_salvcolumns` | the class, `INHERITING FROM z2ui5_cl_cgui_classic` - the classic layer of `z2ui5_cl_cgui_report` |
 | 20 | `PARAMETERS p_pass TYPE i DEFAULT 50` | attribute `p_pass`, `screen->parameter( )` |
 | 22 | `START-OF-SELECTION` | `start_of_selection( )` |
 | 31 | `cl_salv_table=>factory( IMPORTING r_salv_table = DATA(lo_salv) CHAN...` | dropped - cl_salv_table=>factory( ) - alv( ) at display( ) |

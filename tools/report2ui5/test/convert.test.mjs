@@ -128,11 +128,13 @@ test("TOP-OF-PAGE, END-OF-SELECTION, HIDE and AT LINE-SELECTION", () => {
   assert.match(abap, /PROTECTED SECTION\.[\s\S]*METHODS end_of_selection REDEFINITION\.[\s\S]*PRIVATE SECTION/);
   assert.match(abap, /message\( lv_message \)\.\n {6}RETURN\./);
   assert.doesNotMatch(abap, /end_of_selection\( \)/);
-  assert.match(abap, /METHOD end_of_selection\.\n\n {4}list\( \)->skip\( \)\./);
+  assert.match(abap, /METHOD end_of_selection\.\n\n {4}skip\( \)\./);
   // HIDE: a, b, c. is one call at the statement - the values as they are then
-  assert.match(abap, /ENDIF\.\n {6}list\( \)->hide\( \|\{ gs_flight-carrid \}\\t\{ gs_flight-connid \}\\t\{ gs_flight-fldate \}\| \)\.\n {6}gv_total = /);
+  assert.match(abap, /ENDIF\.\n {6}list\( \)->hide_field\( name = `GS_FLIGHT-CARRID`\n\s+val  = gs_flight-carrid\n\s+\)->hide_field\( name = `GS_FLIGHT-CONNID`\n\s+val  = gs_flight-connid\n\s+\)->hide_field\( name = `GS_FLIGHT-FLDATE`\n\s+val  = gs_flight-fldate \)\.\n {6}gv_total = /);
   assert.doesNotMatch(abap, /hide {4}=/);
-  assert.match(abap, /SPLIT hide AT \|\\t\| INTO TABLE DATA\(lt_hide\)\.\n {4}gs_flight-carrid = VALUE #\( lt_hide\[ 1 \] OPTIONAL \)\./);
+  // the runtime restores the fields before at_line_selection( ) - nothing is written for it
+  assert.match(abap, /METHOD at_line_selection\.\n\n {4}READ TABLE gt_flight INTO gs_flight/);
+  assert.doesNotMatch(abap, /lt_hide|hide_restore/);
 });
 
 test("ABAP SQL in strict mode: host variables escaped, the lists separated", () => {
@@ -223,7 +225,7 @@ test("list: FORMAT in a branch is a runtime color, AS CHECKBOX, AS ICON, NEW-PAG
   assert.match(abap, /list\( \)->write_as_checkbox\( gs_task-done \)\./);
   assert.match(abap, /list\( \)->write_as_icon\( `sap-icon:\/\/accept` \)\./);
   assert.match(abap, /list\( \)->new_page\( \)\./);
-  assert.match(abap, /list\( \)->skip\( 2 \)\./);
+  assert.match(abap, /(^|\s)skip\( 2 \)\./);
   assert.match(abap, /color = z2ui5_cl_cgui_list=>cs_color-total/, "an explicit COLOR 3 wins over FORMAT");
 });
 
@@ -887,7 +889,7 @@ test("SKIP TO LINE, WRITE /(len) and (*), WINDOW outside of AT LINE-SELECTION", 
   ].join("\n"), { file: "zt.prog.abap", className: "zcl_t" });
   const cls = r.draft["zcl_t.clas.abap"];
   assert.match(cls, /list\( \)->skip_to_line\( 5 \)\./);
-  assert.match(cls, /list\( \)->new_line\(\n\s+\)->write\( val = gv\n\s+len = 10 \)\./);
+  assert.match(cls, / new_line\(\n\s+\)->write\( val = gv\n\s+len = 10 \)\./);
   assert.deepEqual(r.refusals.map((x) => x.message.split(" - ")[0]), ["WINDOW outside of AT LINE-SELECTION"]);
 });
 
@@ -918,7 +920,7 @@ test("SET PF-STATUS without the .prog.xml, of another program, by a field, space
   const pf = conv("REPORT zt.\nSTART-OF-SELECTION.\n  WRITE 'x'.\nAT PF05.\n  WRITE sy-ucomm.\nAT PF13.\n  WRITE 'y'.\n");
   const cls = pf.draft["zcl_t.clas.abap"];
   assert.equal(pf.ok, true);
-  assert.match(cls, /METHOD initialization\.\n\n\s+" AT PFnn - the function keys of the standard list status\n\s+set_pf_status\( functions = VALUE #\( \( name = `PF05` text = `F5` \)\n\s+\( name = `PF13` text = `Shift\+F1` \) \)\n\s+shortcuts = VALUE #\( \( key = `F5` ucomm = `PF05` \)\n\s+\( key = `Shift\+F1` ucomm = `PF13` \) \) \)\./);
+  assert.match(cls, /METHOD initialization\.\n\n\s+" no command field[^\n]*\n\s+set_command_field\( abap_false \)\.\n\n\s+" AT PFnn - the function keys of the standard list status\n\s+set_pf_status\( functions = VALUE #\( \( name = `PF05` text = `F5` \)\n\s+\( name = `PF13` text = `Shift\+F1` \) \)\n\s+shortcuts = VALUE #\( \( key = `F5` ucomm = `PF05` \)\n\s+\( key = `Shift\+F1` ucomm = `PF13` \) \) \)\./);
   assert.match(cls, /CASE ucomm\.\n\s+WHEN `PF05`\.\n\s+write\( ucomm \)\.\n\s+WHEN `PF13`\./);
 });
 
@@ -998,28 +1000,30 @@ test("a global table with a header line is a table and a work area attribute, an
 const conv = (src) => convert(src, { file: "zt.prog.abap", className: "zcl_t" });
 const todos = (r) => r.todos.map((x) => x.message).join("\n");
 
-test("HIDE: list( )->hide( ) where HIDE runs, a header line as its work area, in a local class through the instance", () => {
+test("HIDE: list( )->hide_field( ) where HIDE runs, a header line as its work area, in a local class through the instance", () => {
   const abap = classOf("zr2c_54_listdetails");
   const locals = converted.get("zr2c_54_listdetails").result.draft["z2ui5_cl_cgui_r2c_54.clas.locals_imp.abap"];
   assert.equal(converted.get("zr2c_54_listdetails").result.ok, true);
-  assert.match(abap, /quickinfo {3}= 'Due date' \)\.\n {6}list\( \)->hide\( \|\{ wa_gt_item-id \}\\t\{ wa_gt_item-name \}\| \)\./);
-  assert.match(abap, /SPLIT hide AT \|\\t\| INTO TABLE DATA\(lt_hide\)\.\n {4}wa_gt_item-id = VALUE #\( lt_hide\[ 1 \] OPTIONAL \)\.\n {4}wa_gt_item-name = VALUE/);
+  assert.match(abap, /quickinfo {3}= 'Due date' \)\.\n {6}list\( \)->hide_field\( name = `WA_GT_ITEM-ID`\n\s+val  = wa_gt_item-id\n\s+\)->hide_field\( name = `WA_GT_ITEM-NAME`\n\s+val  = wa_gt_item-name \)\./);
+  assert.match(abap, /METHOD at_line_selection\.\n\n {4}detail\( \)\./);
   assert.match(locals, /LOOP AT lcl_r2c=>app->gt_item INTO lcl_r2c=>app->wa_gt_item\./);
-  assert.match(locals, /lcl_r2c=>app->list\( \)->hide\( \|\{ lcl_r2c=>app->wa_gt_item-id \}\\t\{ lcl_r2c=>app->wa_gt_item-name \}\| \)\./);
+  assert.match(locals, /lcl_r2c=>app->list\( \)->hide_field\( name = `WA_GT_ITEM-ID`\n\s+val  = lcl_r2c=>app->wa_gt_item-id\n/);
   // the value when HIDE runs - not the one of the WRITE before it
   const r = conv("REPORT zt.\nDATA gv_line TYPE i.\nSTART-OF-SELECTION.\n  DO 5 TIMES.\n    WRITE: / 'Line', sy-index.\n    gv_line = sy-index.\n    HIDE gv_line.\n  ENDDO.\nAT LINE-SELECTION.\n  WRITE gv_line.\n");
-  assert.match(r.files["zcl_t.clas.abap"], /gv_line = sy-index\.\n {6}list\( \)->hide\( gv_line \)\./);
+  assert.match(r.files["zcl_t.clas.abap"], /gv_line = sy-index\.\n {6}list\( \)->hide_field\( name = `GV_LINE`\n\s+val  = gv_line \)\./);
   assert.doesNotMatch(r.files["zcl_t.clas.abap"], /hide {4}=/);
   // HIDE after a PERFORM that writes the line
   const p = conv("REPORT zt.\nDATA gv_id TYPE i.\nSTART-OF-SELECTION.\n  PERFORM line.\n  HIDE gv_id.\nAT LINE-SELECTION.\n  WRITE gv_id.\nFORM line.\n  WRITE / gv_id.\nENDFORM.\n");
   assert.equal(p.ok, true, p.refusals.map((x) => x.message).join("\n"));
 });
 
-test("HIDE: one set of fields compared field by field, the HIDEs of a line together", () => {
+test("HIDE: any fields on any line, a HIDE apart from the one before it; a local field is refused", () => {
   const prefix = conv("REPORT zt.\nDATA: gv_id TYPE i, gv_id2 TYPE i.\nSTART-OF-SELECTION.\n  WRITE / gv_id.\n  HIDE gv_id.\n  WRITE / gv_id2.\n  HIDE gv_id2.\n");
-  assert.ok(prefix.refusals.some((x) => /HIDE of other fields \(gv_id2\) than elsewhere \(gv_id\)/.test(x.message)), "gv_id2 is not gv_id");
+  assert.equal(prefix.ok, true, prefix.refusals.map((x) => x.message).join("\n"));
+  assert.match(prefix.files["zcl_t.clas.abap"], /hide_field\( name = `GV_ID`[\s\S]*hide_field\( name = `GV_ID2`/);
   const apart = conv("REPORT zt.\nDATA: gv_a TYPE i, gv_b TYPE i.\nSTART-OF-SELECTION.\n  WRITE / gv_a.\n  HIDE gv_a.\n  WRITE gv_b.\n  HIDE gv_b.\n");
-  assert.ok(apart.refusals.some((x) => /HIDE gv_b apart from the HIDE before it on the same line/.test(x.message)));
+  assert.equal(apart.ok, true, apart.refusals.map((x) => x.message).join("\n"));
+  assert.match(apart.files["zcl_t.clas.abap"], /hide_field\( name = `GV_A`[\s\S]*write\( gv_b \)\.\n\s+list\( \)->hide_field\( name = `GV_B`/);
   const local = conv("REPORT zt.\nSTART-OF-SELECTION.\n  PERFORM x.\nFORM x.\n  DATA lv TYPE i.\n  WRITE / lv.\n  HIDE lv.\nENDFORM.\n");
   assert.ok(local.refusals.some((x) => /HIDE lv - the field is not a global field/.test(x.message)));
 });
@@ -1256,7 +1260,7 @@ test("a grid created inline, a VALUE field catalog, no selection screen: alv( ) 
   const { result } = converted.get("zr2c_24_gridinline");
   assert.equal(result.ok, true, result.refusals.map((x) => x.message).join("\n"));
   // INITIALIZATION went straight on with START-OF-SELECTION - its statements are there
-  assert.match(cls, /METHOD initialization\.\n\n\s+" the command field[^\n]*\n\s+set_command_field\( \)\.\n\n\s+set_title\( `Connections in a grid` \)\.\n\n\s+ENDMETHOD\./);
+  assert.match(cls, /METHOD initialization\.\n\n\s+set_title\( `Connections in a grid` \)\.\n\n\s+ENDMETHOD\./);
   assert.match(cls, /METHOD start_of_selection\.\n\n\s+SELECT \* FROM spfli INTO TABLE @DATA\(connections\)/);
   assert.match(cls, /alv\( connections\n\s+\)->set_column_text\( name = `CARRID`\n\s+text = 'Airline'\n(.*\n){4}\s+\)->set_column_text\( name = `CITYTO`\n\s+text = 'To'\n\s+\)->set_column_hidden\( `MANDT` \)\./);
   assert.doesNotMatch(cls, /cl_gui_|DATA\(grid\)|DATA\(fcat\)|IF sy-subrc/i);
@@ -1266,10 +1270,10 @@ test("a grid created inline, a VALUE field catalog, no selection screen: alv( ) 
 test("a report with a selection screen keeps its INITIALIZATION; an IF of the source that is empty stays", () => {
   const src = "REPORT zt.\nPARAMETERS p TYPE i.\nINITIALIZATION.\n  p = 1.\nSTART-OF-SELECTION.\n  IF p = 2.\n  ENDIF.\n  WRITE p.\n";
   const r = convert(src, { file: "zt.prog.abap", className: "zcl_t", commandField: false });
-  assert.match(r.files["zcl_t.clas.abap"], /METHOD initialization\.\n\n\s+p = 1\./);
-  // by default the command field of the SAP GUI comes first
+  assert.match(r.files["zcl_t.clas.abap"], /METHOD initialization\.\n\n\s+" no command field[^\n]*\n\s+set_command_field\( abap_false \)\.\n\n\s+p = 1\./);
+  // by default nothing is written: the command field is on in z2ui5_cl_cgui_classic
   const on = convert(src, { file: "zt.prog.abap", className: "zcl_t" });
-  assert.match(on.files["zcl_t.clas.abap"], /METHOD initialization\.\n\n\s+" the command field[^\n]*\n\s+set_command_field\( \)\.\n\n\s+p = 1\./);
+  assert.match(on.files["zcl_t.clas.abap"], /METHOD initialization\.\n\n\s+p = 1\./);
   assert.match(r.files["zcl_t.clas.abap"], /IF p = 2\.\n\s+ENDIF\./);
 });
 
@@ -1537,7 +1541,7 @@ test("a local class with a method named like one of the runtime's writes the lis
   const r = convert(src, { file: "zt.prog.abap", className: "zcl_t" });
   assert.deepEqual(r.refusals, []);
   const imp = r.files["zcl_t.clas.locals_imp.abap"];
-  assert.match(imp, /lcl_r2c=>app->list\( \)->new_line\(/);
+  assert.match(imp, /lcl_r2c=>app->new_line\(/);
 });
 
 test("a class of the repository a SAP GUI control is handed to is converted beside the report", () => {
@@ -1907,4 +1911,16 @@ test("EXIT outside of a loop in an event block is kept, with a TODO to check wha
   assert.match(cls, /IF p_x = 0\.\n\s+" TODO report2UI5: EXIT outside of a loop leaves start_of_selection\( \) - [^\n]*end_of_selection\( \)[^\n]*\n\s+EXIT\./);
   assert.equal(cls.match(/TODO report2UI5: EXIT/g).length, 1);
   assert.deepEqual(r.todos.filter((t) => /^EXIT/.test(t.message)).map((t) => t.row), [8]);
+});
+
+test("BASE_METHODS names every PUBLIC and PROTECTED method of z2ui5_cl_cgui_report and z2ui5_cl_cgui_classic", () => {
+  const missing = [];
+  for (const cls of ["z2ui5_cl_cgui_report", "z2ui5_cl_cgui_classic"]) {
+    const src = readFileSync(new URL(`../../../src/01/${cls}.clas.abap`, import.meta.url), "utf8");
+    const open = src.slice(0, src.indexOf("  PRIVATE SECTION."));
+    for (const m of open.matchAll(/^ {4}(?:CLASS-)?METHODS ([a-z_0-9]+)/gm)) {
+      if (!RESERVED_METHODS.has(m[1])) missing.push(`${cls}->${m[1]}`);
+    }
+  }
+  assert.deepEqual(missing, [], "a FORM or a global of a report could take these names - add them to BASE_METHODS of lib/convert-shared.mjs");
 });

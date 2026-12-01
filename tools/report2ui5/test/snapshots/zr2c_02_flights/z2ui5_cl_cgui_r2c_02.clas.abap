@@ -1,5 +1,5 @@
 CLASS z2ui5_cl_cgui_r2c_02 DEFINITION PUBLIC
-  INHERITING FROM z2ui5_cl_cgui_report
+  INHERITING FROM z2ui5_cl_cgui_classic
   FINAL
   CREATE PUBLIC.
 
@@ -45,9 +45,6 @@ CLASS z2ui5_cl_cgui_r2c_02 IMPLEMENTATION.
   METHOD initialization.
 
     DATA ls_s_fldate LIKE LINE OF s_fldate.
-
-    " the command field of the SAP GUI: transactions, /n, /o and OK codes
-    set_command_field( ).
 
     set_title( `Flights of an Airline` ).
     p_carrid = 'LH'.
@@ -100,7 +97,7 @@ CLASS z2ui5_cl_cgui_r2c_02 IMPLEMENTATION.
     ENDIF.
 
     LOOP AT gt_flight INTO gs_flight.
-      list( )->new_line(
+      new_line(
           )->write( val     = gs_flight-carrid
                     hotspot = abap_true
           )->write( gs_flight-connid
@@ -115,7 +112,12 @@ CLASS z2ui5_cl_cgui_r2c_02 IMPLEMENTATION.
         write( val   = gs_flight-seatsocc
                color = z2ui5_cl_cgui_list=>cs_color-positive ).
       ENDIF.
-      list( )->hide( |{ gs_flight-carrid }\t{ gs_flight-connid }\t{ gs_flight-fldate }| ).
+      list( )->hide_field( name = `GS_FLIGHT-CARRID`
+                           val  = gs_flight-carrid
+          )->hide_field( name = `GS_FLIGHT-CONNID`
+                         val  = gs_flight-connid
+          )->hide_field( name = `GS_FLIGHT-FLDATE`
+                         val  = gs_flight-fldate ).
       gv_total = gv_total + gs_flight-seatsocc.
     ENDLOOP.
 
@@ -123,8 +125,8 @@ CLASS z2ui5_cl_cgui_r2c_02 IMPLEMENTATION.
 
   METHOD end_of_selection.
 
-    list( )->skip( ).
-    list( )->new_line(
+    skip( ).
+    new_line(
         )->write( `Seats occupied in total:`
         )->write( val   = gv_total
                   color = z2ui5_cl_cgui_list=>cs_color-total ).
@@ -133,7 +135,7 @@ CLASS z2ui5_cl_cgui_r2c_02 IMPLEMENTATION.
 
   METHOD top_of_page.
 
-    list( )->new_line(
+    new_line(
         )->write( val   = 'Airline'
                   color = z2ui5_cl_cgui_list=>cs_color-key
         )->write( val   = 'No.'
@@ -144,17 +146,11 @@ CLASS z2ui5_cl_cgui_r2c_02 IMPLEMENTATION.
                   color = z2ui5_cl_cgui_list=>cs_color-key
         )->write( val   = 'Occupied'
                   color = z2ui5_cl_cgui_list=>cs_color-key ).
-    list( )->uline( ).
+    uline( ).
 
   ENDMETHOD.
 
   METHOD at_line_selection.
-
-    " HIDE - the fields the clicked line was written with
-    SPLIT hide AT |\t| INTO TABLE DATA(lt_hide).
-    gs_flight-carrid = VALUE #( lt_hide[ 1 ] OPTIONAL ).
-    gs_flight-connid = VALUE #( lt_hide[ 2 ] OPTIONAL ).
-    gs_flight-fldate = VALUE #( lt_hide[ 3 ] OPTIONAL ).
 
     READ TABLE gt_flight INTO gs_flight
       WITH KEY carrid = gs_flight-carrid

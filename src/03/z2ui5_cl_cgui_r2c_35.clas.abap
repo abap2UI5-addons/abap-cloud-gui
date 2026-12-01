@@ -1,5 +1,5 @@
 CLASS z2ui5_cl_cgui_r2c_35 DEFINITION PUBLIC
-  INHERITING FROM z2ui5_cl_cgui_report
+  INHERITING FROM z2ui5_cl_cgui_classic
   FINAL
   CREATE PUBLIC.
 
@@ -31,9 +31,6 @@ CLASS z2ui5_cl_cgui_r2c_35 IMPLEMENTATION.
 
   METHOD initialization.
 
-    " the command field of the SAP GUI: transactions, /n, /o and OK codes
-    set_command_field( ).
-
     set_title( `Project Dates` ).
     p_start = '20260105'.
     p_end = '20260320'.
@@ -64,7 +61,7 @@ CLASS z2ui5_cl_cgui_r2c_35 IMPLEMENTATION.
     ENDIF.
 
     lv_between = p_end - p_start.
-    list( )->new_line(
+    new_line(
         )->write( 'Days between start and end:'
         )->write( lv_between ).
 
@@ -76,7 +73,7 @@ CLASS z2ui5_cl_cgui_r2c_35 IMPLEMENTATION.
         lv_left = lv_left - 1.
       ENDIF.
     ENDWHILE.
-    list( )->new_line(
+    new_line(
         )->write( |After { p_days } working days:|
         )->write( lv_day ).
 
@@ -85,16 +82,16 @@ CLASS z2ui5_cl_cgui_r2c_35 IMPLEMENTATION.
     lv_next = lv_first + 31.
     lv_next+6(2) = '01'.
     lv_last = lv_next - 1.
-    list( )->uline( ).
-    list( )->new_line(
+    uline( ).
+    new_line(
         )->write( 'First of the month:'
         )->write( lv_first
         )->write( lt_weekday[ ( lv_first - lc_monday ) MOD 7 + 1 ] ).
-    list( )->new_line(
+    new_line(
         )->write( 'Last of the month:'
         )->write( lv_last
         )->write( lt_weekday[ ( lv_last - lc_monday ) MOD 7 + 1 ] ).
-    list( )->new_line(
+    new_line(
         )->write( 'Start:'
         )->write( p_start
         )->write( lt_weekday[ ( p_start - lc_monday ) MOD 7 + 1 ] ).

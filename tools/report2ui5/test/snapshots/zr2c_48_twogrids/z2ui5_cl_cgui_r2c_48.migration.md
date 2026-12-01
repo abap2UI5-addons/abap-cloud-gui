@@ -19,7 +19,7 @@ Layout, formatting and behaviour of the classic report that the list, the ALV or
 
 | Line | Classic | abap-cloud-gui |
 |---|---|---|
-| 9 | `REPORT zr2c_48_twogrids` | the class, `INHERITING FROM z2ui5_cl_cgui_report` |
+| 9 | `REPORT zr2c_48_twogrids` | the class, `INHERITING FROM z2ui5_cl_cgui_classic` - the classic layer of `z2ui5_cl_cgui_report` |
 | 11 | `CLASS lcl_view DEFINITION FINAL` | locals_def |
 | 27 | `CLASS lcl_view IMPLEMENTATION` | locals_imp |
 | 36 | `SET HANDLER on_double_click FOR header` | `header->set_handler( )` - the stand-in keeps the handler and calls it for the event of the browser |

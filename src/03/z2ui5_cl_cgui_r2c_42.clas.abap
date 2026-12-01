@@ -1,5 +1,5 @@
 CLASS z2ui5_cl_cgui_r2c_42 DEFINITION PUBLIC
-  INHERITING FROM z2ui5_cl_cgui_report
+  INHERITING FROM z2ui5_cl_cgui_classic
   FINAL
   CREATE PUBLIC.
 
@@ -32,9 +32,6 @@ CLASS z2ui5_cl_cgui_r2c_42 IMPLEMENTATION.
 
   METHOD initialization.
 
-    " the command field of the SAP GUI: transactions, /n, /o and OK codes
-    set_command_field( ).
-
     set_title( `A Cellar` ).
     p_min = 6.
 
@@ -64,7 +61,7 @@ CLASS z2ui5_cl_cgui_r2c_42 IMPLEMENTATION.
     z2ui5_cl_cgui_browser=>show_html( title       = 'Cellar'
                                 html_string = lv_page ).
 
-    list( )->new_line(
+    new_line(
         )->write( |{ lv_total } bottles in the cellar| ).
 
   ENDMETHOD.

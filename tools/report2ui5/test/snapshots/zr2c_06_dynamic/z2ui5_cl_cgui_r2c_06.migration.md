@@ -23,7 +23,7 @@ Layout, formatting and behaviour of the classic report that the list, the ALV or
 
 | Line | Classic | abap-cloud-gui |
 |---|---|---|
-| 8 | `REPORT zr2c_06_dynamic` | the class, `INHERITING FROM z2ui5_cl_cgui_report` |
+| 8 | `REPORT zr2c_06_dynamic` | the class, `INHERITING FROM z2ui5_cl_cgui_classic` - the classic layer of `z2ui5_cl_cgui_report` |
 | 10 | `TABLES sscrfields` | dropped - sscrfields-ucomm is the ucomm of at_selection_screen_ucomm( ) |
 | 19 | `SELECTION-SCREEN BEGIN OF BLOCK mode WITH FRAME TITLE TEXT-m01` | `screen->block_begin( )` |
 | 20 | `PARAMETERS p_disp RADIOBUTTON GROUP mode DEFAULT 'X' USER-COMMAND mode` | attribute `p_disp`, `screen->radiobutton( )` |

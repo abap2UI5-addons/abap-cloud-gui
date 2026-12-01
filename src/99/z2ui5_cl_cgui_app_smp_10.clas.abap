@@ -10,7 +10,7 @@
 "!                     check of a changed cell (at_data_changed)
 "! Start it with ?app_start=z2ui5_cl_cgui_app_smp_10
 CLASS z2ui5_cl_cgui_app_smp_10 DEFINITION PUBLIC
-  INHERITING FROM z2ui5_cl_cgui_report
+  INHERITING FROM z2ui5_cl_cgui_classic
   FINAL
   CREATE PUBLIC.
 
