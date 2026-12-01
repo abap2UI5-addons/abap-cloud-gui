@@ -3524,7 +3524,15 @@ CLASS ltcl_test IMPLEMENTATION.
         ENDTRY.
         CALL METHOD lo_load->(`MAIN_ATTRI_DB_LOAD`).
       CATCH cx_root INTO DATA(lx_error).
-        cl_abap_unit_assert=>fail( |{ step }: the app cannot be saved - { lx_error->get_text( ) }| ).
+        " with the causes: the first text only says that the draft failed,
+        " the last exception names why (CX_REFERENCE_NOT_SERIALIZABLE)
+        DATA(lv_why) = lx_error->get_text( ).
+        DATA(lx_cause) = lx_error->previous.
+        WHILE lx_cause IS BOUND.
+          lv_why = |{ lv_why } - { cl_abap_typedescr=>describe_by_object_ref( lx_cause )->get_relative_name( ) }|.
+          lx_cause = lx_cause->previous.
+        ENDWHILE.
+        cl_abap_unit_assert=>fail( |{ step }: the app cannot be saved - { lv_why }| ).
     ENDTRY.
     result = CAST #( lo_parsed->mo_app ).
 

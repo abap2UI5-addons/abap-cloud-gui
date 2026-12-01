@@ -147,6 +147,17 @@ toolbar and the grid are not frozen.
   `client->_bind( )`; `z2ui5_cl_utk_util_context=>attri_name_by_ref( )` finds its
   name the same way. A copy (a `VALUE( )` parameter, a local variable) binds
   nothing.
+- **No data reference to data of a type without a name in what the draft
+  keeps** - a table declared `DATA ... TYPE STANDARD TABLE OF`, a `TYPE
+  RANGE OF`, a copy made with `CREATE DATA ... LIKE` of one. abap2UI5
+  dissolves the data references that are PUBLIC attributes of the app into
+  S-RTTI; one in a row of a table, or in an object the app holds, goes into
+  the asXML as it is and is refused there (`CX_REFERENCE_NOT_SERIALIZABLE`,
+  the request ends in `APP_SERIALIZATION_ERROR`). Keep such a copy as text:
+  asXML where an attribute gives the type back (`mt_cgui_fresh`), S-RTTI
+  where nothing does (`z2ui5_cl_cgui_alv_grid`, `keep( )` / `kept( )`). The
+  transpiled runtime refuses it from abap2UI5 1.152.0 on, as a system does;
+  `ltcl_test->draft_serializable` and the runtime tests of report2UI5 find it.
 - **Prefer an attribute name over a data reference** for state that
   survives a roundtrip: a `REF TO data` with an anonymous type is rebuilt with
   RTTI when the draft loads (`cl_abap_elemdescr=>get_p` is a stub in the

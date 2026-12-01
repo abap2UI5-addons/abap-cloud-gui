@@ -43,6 +43,17 @@ release.
 - `z2ui5_cl_cgui_chart` activates again: the pie mixed `sin( )` / `cos( )` with
   `round( )` in one expression, which a system refuses ("illegal combination
   of mathematical functions"); abaplint and the transpiled runtime accept it.
+- A report with a select-option, and a grid over a table declared without a
+  type of its own (`DATA ... TYPE STANDARD TABLE OF`, as a local class does),
+  can be saved into its draft again. The runtime kept copies of them behind
+  data references - the fields of the screen for the restart after the list
+  (`set_fresh_start( )`), the table, field catalog, layout and sort of a grid
+  - and a reference to data of a type without a name is refused when the app
+  is serialized (`CX_REFERENCE_NOT_SERIALIZABLE`, the request ended in
+  `APP_SERIALIZATION_ERROR`). The copies are text now: asXML for the fields,
+  S-RTTI for the grid. The transpiled runtime of abap2UI5 1.152.0 refuses
+  such a reference as a system does - 1.151.0 let it pass, which hid it.
+- The gates run against abap2UI5 1.152.0 (`1.152.0-702` for 7.02).
 
 **Popups, selection variants and ALV layouts are ui-kit's** (breaking)
 
