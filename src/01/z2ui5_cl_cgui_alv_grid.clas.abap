@@ -187,12 +187,32 @@ CLASS z2ui5_cl_cgui_alv_grid DEFINITION PUBLIC
     DATA mr_fieldcat TYPE REF TO data.
     DATA mr_layout   TYPE REF TO data.
     DATA mr_sort     TYPE REF TO data.
+    " the same copies as S-RTTI documents, where a reference cannot be kept:
+    " the grid goes into the draft with the report, and a reference to data
+    " of a type without a name - a table declared with DATA ... TYPE
+    " STANDARD TABLE OF, as a local class does - is refused there
+    " (CX_REFERENCE_NOT_SERIALIZABLE). abap2UI5 dissolves the references of
+    " the app itself, not those of an object the app holds
+    DATA mv_outtab_xml   TYPE string.
+    DATA mv_fieldcat_xml TYPE string.
+    DATA mv_layout_xml   TYPE string.
+    DATA mv_sort_xml     TYPE string.
 
   PRIVATE SECTION.
-    "! a copy of the data val refers to
-    CLASS-METHODS copy
+    "! a copy of the data val refers to - behind ref, or as the S-RTTI
+    "! document xml when its type has no name
+    CLASS-METHODS keep
       IMPORTING
-        val           TYPE REF TO data
+        val TYPE REF TO data
+      EXPORTING
+        ref TYPE REF TO data
+        xml TYPE string.
+
+    "! the copy keep( ) made - unbound when there is none
+    CLASS-METHODS kept
+      IMPORTING
+        ref           TYPE REF TO data
+        xml           TYPE string
       RETURNING
         VALUE(result) TYPE REF TO data.
 
@@ -226,17 +246,25 @@ CLASS z2ui5_cl_cgui_alv_grid IMPLEMENTATION.
     ENDIF.
     IF it_fieldcatalog IS SUPPLIED.
       lr_fieldcat = REF #( it_fieldcatalog ).
-      mr_fieldcat = copy( lr_fieldcat ).
+      keep( EXPORTING val = lr_fieldcat
+            IMPORTING ref = mr_fieldcat
+                      xml = mv_fieldcat_xml ).
     ENDIF.
     IF is_layout IS SUPPLIED.
       lr_layout = REF #( is_layout ).
-      mr_layout = copy( lr_layout ).
+      keep( EXPORTING val = lr_layout
+            IMPORTING ref = mr_layout
+                      xml = mv_layout_xml ).
     ENDIF.
     IF it_sort IS SUPPLIED.
       lr_sort = REF #( it_sort ).
-      mr_sort = copy( lr_sort ).
+      keep( EXPORTING val = lr_sort
+            IMPORTING ref = mr_sort
+                      xml = mv_sort_xml ).
     ENDIF.
-    mr_outtab = copy( REF #( it_outtab ) ).
+    keep( EXPORTING val = REF #( it_outtab )
+          IMPORTING ref = mr_outtab
+                    xml = mv_outtab_xml ).
     go_report->grid_display( id       = mv_id
                              tab      = REF #( it_outtab )
                              fieldcat = lr_fieldcat
@@ -250,7 +278,9 @@ CLASS z2ui5_cl_cgui_alv_grid IMPLEMENTATION.
   METHOD refresh_table_display.
 
     IF go_report IS BOUND AND it_outtab IS SUPPLIED.
-      mr_outtab = copy( REF #( it_outtab ) ).
+      keep( EXPORTING val = REF #( it_outtab )
+            IMPORTING ref = mr_outtab
+                      xml = mv_outtab_xml ).
       IF go_report->grid_get( mv_id )-shown = abap_false.
         " it shows now, with its field catalog and layout
         show( ).
@@ -264,14 +294,19 @@ CLASS z2ui5_cl_cgui_alv_grid IMPLEMENTATION.
 
   METHOD show.
 
-    IF go_report IS NOT BOUND OR mr_outtab IS NOT BOUND.
+    DATA(lr_outtab) = kept( ref = mr_outtab
+                            xml = mv_outtab_xml ).
+    IF go_report IS NOT BOUND OR lr_outtab IS NOT BOUND.
       RETURN.
     ENDIF.
     go_report->grid_display( id       = mv_id
-                             tab      = mr_outtab
-                             fieldcat = mr_fieldcat
-                             layout   = mr_layout
-                             sort     = mr_sort ).
+                             tab      = lr_outtab
+                             fieldcat = kept( ref = mr_fieldcat
+                                              xml = mv_fieldcat_xml )
+                             layout   = kept( ref = mr_layout
+                                              xml = mv_layout_xml )
+                             sort     = kept( ref = mr_sort
+                                              xml = mv_sort_xml ) ).
     toolbar_functions( abap_false ).
 
   ENDMETHOD.
@@ -281,12 +316,16 @@ CLASS z2ui5_cl_cgui_alv_grid IMPLEMENTATION.
     FIELD-SYMBOLS <tab>   TYPE STANDARD TABLE.
     FIELD-SYMBOLS <title> TYPE any.
 
-    IF mr_outtab IS NOT BOUND.
+    DATA(lr_outtab) = kept( ref = mr_outtab
+                            xml = mv_outtab_xml ).
+    IF lr_outtab IS NOT BOUND.
       RETURN.
     ENDIF.
-    ASSIGN mr_outtab->* TO <tab>.
-    IF mr_layout IS BOUND.
-      ASSIGN mr_layout->('GRID_TITLE') TO <title>.
+    ASSIGN lr_outtab->* TO <tab>.
+    DATA(lr_layout) = kept( ref = mr_layout
+                            xml = mv_layout_xml ).
+    IF lr_layout IS BOUND.
+      ASSIGN lr_layout->('GRID_TITLE') TO <title>.
       IF <title> IS ASSIGNED AND <title> IS NOT INITIAL.
         result = |{ condense( CONV string( <title> ) ) } |.
       ENDIF.
@@ -295,21 +334,53 @@ CLASS z2ui5_cl_cgui_alv_grid IMPLEMENTATION.
 
   ENDMETHOD.
 
-  METHOD copy.
+  METHOD keep.
 
     FIELD-SYMBOLS <from> TYPE any.
     FIELD-SYMBOLS <to>   TYPE any.
 
+    CLEAR: ref, xml.
+    IF val IS NOT BOUND.
+      RETURN.
+    ENDIF.
     ASSIGN val->* TO <from>.
-    CREATE DATA result LIKE <from>.
-    ASSIGN result->* TO <to>.
+    " a structure or a table of a type without a name (%_T...)
+    DATA(lo_type) = cl_abap_typedescr=>describe_by_data( <from> ).
+    IF ( lo_type->kind = cl_abap_typedescr=>kind_struct OR lo_type->kind = cl_abap_typedescr=>kind_table )
+        AND lo_type->absolute_name CP `\TYPE=%_T*`.
+      TRY.
+          xml = z2ui5_cl_utk_util_context=>xml_srtti_stringify( <from> ).
+          RETURN.
+        CATCH cx_root.
+          " no document - the copy behind a reference, as far as that goes
+          CLEAR xml.
+      ENDTRY.
+    ENDIF.
+    CREATE DATA ref LIKE <from>.
+    ASSIGN ref->* TO <to>.
     <to> = <from>.
+
+  ENDMETHOD.
+
+  METHOD kept.
+
+    IF xml IS INITIAL.
+      result = ref.
+      RETURN.
+    ENDIF.
+    TRY.
+        result = z2ui5_cl_utk_util_context=>xml_srtti_parse( xml ).
+      CATCH cx_root.
+        CLEAR result.
+    ENDTRY.
 
   ENDMETHOD.
 
   METHOD set_frontend_fieldcatalog.
 
-    mr_fieldcat = copy( REF #( it_fieldcatalog ) ).
+    keep( EXPORTING val = REF #( it_fieldcatalog )
+          IMPORTING ref = mr_fieldcat
+                    xml = mv_fieldcat_xml ).
     IF go_report IS BOUND.
       go_report->grid_display( id       = mv_id
                                fieldcat = REF #( it_fieldcatalog ) ).
@@ -335,7 +406,9 @@ CLASS z2ui5_cl_cgui_alv_grid IMPLEMENTATION.
 
   METHOD set_frontend_layout.
 
-    mr_layout = copy( REF #( is_layout ) ).
+    keep( EXPORTING val = REF #( is_layout )
+          IMPORTING ref = mr_layout
+                    xml = mv_layout_xml ).
     IF go_report IS BOUND.
       go_report->grid_display( id     = mv_id
                                layout = REF #( is_layout ) ).
@@ -361,7 +434,9 @@ CLASS z2ui5_cl_cgui_alv_grid IMPLEMENTATION.
 
   METHOD set_sort_criteria.
 
-    mr_sort = copy( REF #( it_sort ) ).
+    keep( EXPORTING val = REF #( it_sort )
+          IMPORTING ref = mr_sort
+                    xml = mv_sort_xml ).
     IF go_report IS BOUND.
       go_report->grid_display( id   = mv_id
                                sort = REF #( it_sort ) ).

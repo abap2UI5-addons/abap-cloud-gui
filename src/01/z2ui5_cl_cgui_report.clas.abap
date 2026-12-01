@@ -1200,9 +1200,15 @@ CLASS z2ui5_cl_cgui_report DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
         name  TYPE string,
         kind  TYPE abap_typekind,
         " a copy of the value - an object or data reference as the reference
-        value TYPE REF TO data,
-        obj   TYPE REF TO object,
-        dref  TYPE REF TO data,
+        value  TYPE REF TO data,
+        obj    TYPE REF TO object,
+        dref   TYPE REF TO data,
+        " the copy as asXML (as_xml) - it is kept with the report in its
+        " draft, and a reference to a copy of a select-option has no type
+        " with a name: the draft cannot be written with one
+        " (CX_REFERENCE_NOT_SERIALIZABLE)
+        as_xml TYPE abap_bool,
+        xml    TYPE string,
       END OF ty_s_cgui_fresh.
     TYPES ty_t_cgui_fresh TYPE STANDARD TABLE OF ty_s_cgui_fresh WITH EMPTY KEY.
     "! the global data of the report after initialization( ) - set_fresh_start( )
@@ -4961,10 +4967,18 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
         WHEN cl_abap_typedescr=>typekind_dref.
           ls_fresh-dref = <attri>.
         WHEN OTHERS.
-          CREATE DATA lr_copy LIKE <attri>.
-          ASSIGN lr_copy->* TO <copy>.
-          <copy> = <attri>.
-          ls_fresh-value = lr_copy.
+          " as text: the attribute gives the type back when it is restored.
+          " What does not serialize - a structure with an object in it -
+          " stays a copy behind a reference, as far as that goes
+          TRY.
+              ls_fresh-xml = z2ui5_cl_utk_util_context=>xml_stringify( <attri> ).
+              ls_fresh-as_xml = abap_true.
+            CATCH cx_root.
+              CREATE DATA lr_copy LIKE <attri>.
+              ASSIGN lr_copy->* TO <copy>.
+              <copy> = <attri>.
+              ls_fresh-value = lr_copy.
+          ENDTRY.
       ENDCASE.
       INSERT ls_fresh INTO TABLE mt_cgui_fresh.
     ENDLOOP.
@@ -5011,8 +5025,20 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
         WHEN cl_abap_typedescr=>typekind_dref.
           <attri> = ls_fresh-dref.
         WHEN OTHERS.
-          ASSIGN ls_fresh-value->* TO <copy>.
-          <attri> = <copy>.
+          IF ls_fresh-as_xml = abap_true.
+            " cleared first: what the document leaves out - an empty table -
+            " is not written by every runtime
+            CLEAR <attri>.
+            TRY.
+                z2ui5_cl_utk_util_context=>xml_parse( EXPORTING xml = ls_fresh-xml
+                                                      IMPORTING any = <attri> ).
+              CATCH cx_root ##NO_HANDLER.
+                " a copy that no longer fits its attribute - the value stays
+            ENDTRY.
+          ELSEIF ls_fresh-value IS BOUND.
+            ASSIGN ls_fresh-value->* TO <copy>.
+            <attri> = <copy>.
+          ENDIF.
       ENDCASE.
     ENDLOOP.
     initialization( ).
