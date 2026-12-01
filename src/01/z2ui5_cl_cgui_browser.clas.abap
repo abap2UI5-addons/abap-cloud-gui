@@ -127,10 +127,12 @@ CLASS z2ui5_cl_cgui_browser IMPLEMENTATION.
     ENDIF.
 
     DATA(lt_line) = lines_of( lv_html ).
+    " typed: assigned_url is CLIKE, inline it would be STRING by default
+    DATA lv_url TYPE string.
     DATA(lo_viewer) = viewer( container = container
                               window    = xsdbool( container IS NOT SUPPLIED )
                               title     = title ).
-    lo_viewer->load_data( IMPORTING  assigned_url = DATA(lv_url)
+    lo_viewer->load_data( IMPORTING  assigned_url = lv_url
                           CHANGING   data_table   = lt_line
                           EXCEPTIONS OTHERS       = 1 ).
     IF sy-subrc = 0.

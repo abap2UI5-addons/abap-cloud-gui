@@ -16,7 +16,7 @@
 | 17 | `PARAMETERS p_title TYPE string LOWER CASE DEFAULT 'Price list'` | attribute `p_title`, `screen->parameter( )` |
 | 18 | `PARAMETERS p_disc TYPE i DEFAULT 10` | attribute `p_disc`, `screen->parameter( )` |
 | 20 | `START-OF-SELECTION` | `start_of_selection( )` |
-| 39 | `WRITE space` | `write( )` |
+| 41 | `WRITE space` | `write( )` |
 
 ## Launchpad tile
 

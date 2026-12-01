@@ -23,8 +23,10 @@ START-OF-SELECTION.
                                    ( name = 'Cake'   price = '3.20' ) ).
 
   DATA(lv_rows) = ``.
+  " typed: inline, the computation would be P(8,0) - the decimals lost
+  DATA lv_net TYPE ty_item-price.
   LOOP AT lt_item INTO DATA(ls_item).
-    DATA(lv_net) = ls_item-price * ( 100 - p_disc ) / 100.
+    lv_net = ls_item-price * ( 100 - p_disc ) / 100.
     lv_rows = lv_rows && |<tr><td>{ ls_item-name }</td><td>{ ls_item-price }</td><td>{ lv_net }</td></tr>|.
   ENDLOOP.
 
