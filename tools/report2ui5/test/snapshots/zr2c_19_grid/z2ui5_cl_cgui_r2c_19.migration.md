@@ -18,7 +18,7 @@ Layout, formatting and behaviour of the classic report that the list, the ALV or
 
 | Line | Classic | abap-cloud-gui |
 |---|---|---|
-| 10 | `REPORT zr2c_19_grid` | the class, `INHERITING FROM z2ui5_cl_cgui_report` |
+| 10 | `REPORT zr2c_19_grid` | the class, `INHERITING FROM z2ui5_cl_cgui_classic` - the classic layer of `z2ui5_cl_cgui_report` |
 | 12 | `CLASS lcl_handler DEFINITION` | dropped - the handlers of the grid are methods of the report class |
 | 14 | `METHODS on_double_click FOR EVENT double_click OF cl_gui_alv_grid I...` | `at_line_selection( row hide )` - the DOUBLE_CLICK handler of the grid, e_row-index is row |
 | 16 | `METHODS on_hotspot FOR EVENT hotspot_click OF cl_gui_alv_grid IMPOR...` | `at_link_click( row column )` - the HOTSPOT_CLICK handler of the grid, e_row_id-index is row, e_column_id-fieldname column |

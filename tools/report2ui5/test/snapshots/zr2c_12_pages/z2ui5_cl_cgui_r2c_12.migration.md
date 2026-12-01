@@ -23,7 +23,7 @@ Layout, formatting and behaviour of the classic report that the list, the ALV or
 
 | Line | Classic | abap-cloud-gui |
 |---|---|---|
-| 9 | `REPORT zr2c_12_pages NO STANDARD PAGE HEADING LINE-COUNT 6(1)` | the class, `INHERITING FROM z2ui5_cl_cgui_report` |
+| 9 | `REPORT zr2c_12_pages NO STANDARD PAGE HEADING LINE-COUNT 6(1)` | the class, `INHERITING FROM z2ui5_cl_cgui_classic` - the classic layer of `z2ui5_cl_cgui_report` |
 | 14 | `SELECTION-SCREEN BEGIN OF BLOCK b1 WITH FRAME` | `screen->block_begin( )` |
 | 15 | `PARAMETERS p_lines TYPE i DEFAULT 7` | attribute `p_lines`, `screen->parameter( )` |
 | 16 | `SELECT-OPTIONS s_skip FOR gv_num NO INTERVALS` | range attribute `s_skip`, `screen->select_option( )` |
@@ -41,22 +41,22 @@ Layout, formatting and behaviour of the classic report that the list, the ALV or
 | 40 | `TOP-OF-PAGE` | `top_of_page( )` - the header the runtime writes above the list and repeats on every page |
 | 41 | `WRITE / 'Numbers - page'` | `write( )` |
 | 41 | `WRITE sy-pagno` | `write( )` |
-| 42 | `ULINE` | `list( )->uline( )` |
+| 42 | `ULINE` | `uline( )` |
 | 44 | `TOP-OF-PAGE DURING LINE-SELECTION` | `top_of_page_line_selection( )` - the header of every secondary list |
 | 45 | `WRITE / 'Detail'` | `write( )` |
-| 46 | `ULINE` | `list( )->uline( )` |
+| 46 | `ULINE` | `uline( )` |
 | 48 | `END-OF-PAGE` | `end_of_page( )` - the footer the runtime writes at the end of every page |
 | 49 | `WRITE / 'continued'` | `write( )` |
 | 51 | `START-OF-SELECTION` | `start_of_selection( )` |
 | 54 | `IF s_skip IS NOT INITIAL AND gv_num IN s_skip` | `z2ui5_cl_utk_util_context=>range_check( val range )` - IN outside ABAP SQL |
 | 57 | `WRITE / gv_num HOTSPOT` | `write( )`, hotspot |
-| 58 | `HIDE gv_num` | `list( )->hide( )` - the value of the current line, its texts hotspots; restored in `at_line_selection( )` |
+| 58 | `HIDE gv_num` | `list( )->hide_field( )` - the value of the current line under the name of the field, its texts hotspots; the runtime restores the field before `at_line_selection( )` |
 | 62 | `NEW-PAGE NO-HEADING` | `list( )->new_page( )` |
 | 63 | `WRITE / 'Last page'` | `write( )` |
 | 66 | `END-OF-SELECTION` | `end_of_selection( )` - the runtime runs it after `start_of_selection( )`, after its RETURN too |
 | 67 | `WRITE / 'Count:'` | `write( )` |
 | 67 | `WRITE gv_count` | `write( )` |
-| 69 | `AT LINE-SELECTION` | `at_line_selection( row hide )` - HIDE fields restored from `hide` |
+| 69 | `AT LINE-SELECTION` | `at_line_selection( row hide )` - the runtime restores the HIDE fields before it runs |
 | 70 | `WRITE / 'Number'` | `write( )` |
 | 70 | `WRITE gv_num` | `write( )` |
 

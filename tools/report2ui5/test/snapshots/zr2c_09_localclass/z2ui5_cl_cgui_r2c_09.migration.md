@@ -16,7 +16,7 @@
 
 | Line | Classic | abap-cloud-gui |
 |---|---|---|
-| 7 | `REPORT zr2c_09_localclass` | the class, `INHERITING FROM z2ui5_cl_cgui_report` |
+| 7 | `REPORT zr2c_09_localclass` | the class, `INHERITING FROM z2ui5_cl_cgui_classic` - the classic layer of `z2ui5_cl_cgui_report` |
 | 9 | `INTERFACE lif_rounding` | locals_def |
 | 15 | `CLASS lcl_calculator DEFINITION FINAL` | locals_def |
 | 27 | `CLASS lcl_calculator IMPLEMENTATION` | locals_imp |

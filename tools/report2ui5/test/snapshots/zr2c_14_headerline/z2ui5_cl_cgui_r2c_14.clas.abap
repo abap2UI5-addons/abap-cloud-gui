@@ -1,5 +1,5 @@
 CLASS z2ui5_cl_cgui_r2c_14 DEFINITION PUBLIC
-  INHERITING FROM z2ui5_cl_cgui_report
+  INHERITING FROM z2ui5_cl_cgui_classic
   FINAL
   CREATE PUBLIC.
 
@@ -49,9 +49,6 @@ CLASS z2ui5_cl_cgui_r2c_14 IMPLEMENTATION.
 
   METHOD initialization.
 
-    " the command field of the SAP GUI: transactions, /n, /o and OK codes
-    set_command_field( ).
-
     p_carrid = 'LH'.
 
   ENDMETHOD.
@@ -87,7 +84,7 @@ CLASS z2ui5_cl_cgui_r2c_14 IMPLEMENTATION.
                 tt_sum = gt_sum ).
 
     LOOP AT gt_log INTO wa_gt_log.
-      list( )->new_line(
+      new_line(
           )->write( wa_gt_log ).
     ENDLOOP.
 
@@ -116,13 +113,13 @@ CLASS z2ui5_cl_cgui_r2c_14 IMPLEMENTATION.
         ls_lt_seen = ls_tt_sum-carrid.
         APPEND ls_lt_seen TO lt_seen.
       ENDIF.
-      list( )->new_line(
+      new_line(
           )->write( ls_tt_sum-carrid
           )->write( ls_tt_sum-count
           )->write( ls_tt_sum-seats ).
     ENDLOOP.
     DATA(lv_n) = lines( lt_seen ).
-    list( )->new_line(
+    new_line(
         )->write( 'Airlines:'
         )->write( lv_n ).
 

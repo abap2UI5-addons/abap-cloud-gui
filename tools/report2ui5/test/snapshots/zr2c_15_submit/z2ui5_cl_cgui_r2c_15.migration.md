@@ -19,7 +19,7 @@ Layout, formatting and behaviour of the classic report that the list, the ALV or
 
 | Line | Classic | abap-cloud-gui |
 |---|---|---|
-| 9 | `REPORT zr2c_15_submit` | the class, `INHERITING FROM z2ui5_cl_cgui_report` |
+| 9 | `REPORT zr2c_15_submit` | the class, `INHERITING FROM z2ui5_cl_cgui_classic` - the classic layer of `z2ui5_cl_cgui_report` |
 | 23 | `PARAMETERS p_carrid TYPE sflight-carrid DEFAULT 'LH'` | attribute `p_carrid`, `screen->parameter( )` |
 | 24 | `SELECT-OPTIONS s_fldate FOR sy-datum` | range attribute `s_fldate`, `screen->select_option( )` |
 | 25 | `PARAMETERS p_max TYPE i DEFAULT 20` | attribute `p_max`, `screen->parameter( )` |
@@ -30,7 +30,7 @@ Layout, formatting and behaviour of the classic report that the list, the ALV or
 | 32 | `WRITE / 'Flights of'` | `write( )` |
 | 32 | `WRITE p_carrid` | `write( )` |
 | 33 | `WRITE / 'Double-click for the flight list, F2 for the booking'` | `write( )` |
-| 35 | `AT LINE-SELECTION` | `at_line_selection( row hide )` - HIDE fields restored from `hide` |
+| 35 | `AT LINE-SELECTION` | `at_line_selection( row hide )` - the runtime restores the HIDE fields before it runs |
 | 37 | `SUBMIT zr2c_02_flights WITH p_carrid = p_carrid WITH s_fldate IN s_...` | `submit( report values )` - the class of the called report starts with the values, Back returns here |
 | 42 | `AT USER-COMMAND` | `at_user_command( ucomm )` - sy-ucomm becomes ucomm |
 | 45 | `CALL SELECTION-SCREEN 100 STARTING AT 10 5` | `call_selection_screen( dynnr )` - the screen as a dialog; sy-subrc arrives in `after_call_selection_screen( dynnr subrc )` |

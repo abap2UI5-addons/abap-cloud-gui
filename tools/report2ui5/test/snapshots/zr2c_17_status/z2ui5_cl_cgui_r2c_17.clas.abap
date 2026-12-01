@@ -1,5 +1,5 @@
 CLASS z2ui5_cl_cgui_r2c_17 DEFINITION PUBLIC
-  INHERITING FROM z2ui5_cl_cgui_report
+  INHERITING FROM z2ui5_cl_cgui_classic
   FINAL
   CREATE PUBLIC.
 
@@ -28,9 +28,6 @@ ENDCLASS.
 CLASS z2ui5_cl_cgui_r2c_17 IMPLEMENTATION.
 
   METHOD initialization.
-
-    " the command field of the SAP GUI: transactions, /n, /o and OK codes
-    set_command_field( ).
 
     set_title( `The GUI status of a list` ).
     p_carrid = 'LH'.
@@ -74,7 +71,7 @@ CLASS z2ui5_cl_cgui_r2c_17 IMPLEMENTATION.
                        shortcuts = VALUE #( ( key = `F5` ucomm = `REFRESH` )
                                             ( key = `Shift+F2` ucomm = `DELE` ) )
                        excluding = VALUE string_table( ( `DELE` ) ) ).
-        list( )->new_line(
+        new_line(
             )->write( 'Flights without bookings deleted' ).
     ENDCASE.
 
@@ -87,7 +84,7 @@ CLASS z2ui5_cl_cgui_r2c_17 IMPLEMENTATION.
       ORDER BY PRIMARY KEY
       INTO TABLE @gt_flight.
     LOOP AT gt_flight INTO gs_flight.
-      list( )->new_line(
+      new_line(
           )->write( gs_flight-connid
           )->write( gs_flight-fldate
           )->write( gs_flight-seatsocc ).

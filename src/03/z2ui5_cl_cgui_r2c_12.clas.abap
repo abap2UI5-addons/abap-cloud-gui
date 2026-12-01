@@ -1,5 +1,5 @@
 CLASS z2ui5_cl_cgui_r2c_12 DEFINITION PUBLIC
-  INHERITING FROM z2ui5_cl_cgui_report
+  INHERITING FROM z2ui5_cl_cgui_classic
   FINAL
   CREATE PUBLIC.
 
@@ -36,9 +36,6 @@ ENDCLASS.
 CLASS z2ui5_cl_cgui_r2c_12 IMPLEMENTATION.
 
   METHOD initialization.
-
-    " the command field of the SAP GUI: transactions, /n, /o and OK codes
-    set_command_field( ).
 
     set_line_count( 6 ).
     p_lines = 7.
@@ -112,15 +109,16 @@ CLASS z2ui5_cl_cgui_r2c_12 IMPLEMENTATION.
       IF s_skip IS NOT INITIAL AND z2ui5_cl_utk_util_context=>range_check( val = gv_num range = s_skip ) = abap_true.
         CONTINUE.
       ENDIF.
-      list( )->new_line(
+      new_line(
           )->write( val     = gv_num
                     hotspot = abap_true ).
-      list( )->hide( gv_num ).
+      list( )->hide_field( name = `GV_NUM`
+                           val  = gv_num ).
       gv_count = gv_count + 1.
     ENDDO.
     IF p_last = abap_true.
       list( )->new_page( no_heading = abap_true ).
-      list( )->new_line(
+      new_line(
           )->write( 'Last page' ).
     ENDIF.
 
@@ -128,7 +126,7 @@ CLASS z2ui5_cl_cgui_r2c_12 IMPLEMENTATION.
 
   METHOD end_of_selection.
 
-    list( )->new_line(
+    new_line(
         )->write( 'Count:'
         )->write( gv_count ).
 
@@ -136,35 +134,31 @@ CLASS z2ui5_cl_cgui_r2c_12 IMPLEMENTATION.
 
   METHOD top_of_page.
 
-    list( )->new_line(
+    new_line(
         )->write( 'Numbers - page'
         )->write( z2ui5_cl_cgui_list=>cv_page ).
-    list( )->uline( ).
+    uline( ).
 
   ENDMETHOD.
 
   METHOD top_of_page_line_selection.
 
-    list( )->new_line(
+    new_line(
         )->write( 'Detail' ).
-    list( )->uline( ).
+    uline( ).
 
   ENDMETHOD.
 
   METHOD end_of_page.
 
-    list( )->new_line(
+    new_line(
         )->write( 'continued' ).
 
   ENDMETHOD.
 
   METHOD at_line_selection.
 
-    " HIDE - the field the clicked line was written with
-    z2ui5_cl_cgui_list=>hide_restore( EXPORTING hide = hide
-                                      CHANGING  val  = gv_num ).
-
-    list( )->new_line(
+    new_line(
         )->write( 'Number'
         )->write( gv_num ).
 

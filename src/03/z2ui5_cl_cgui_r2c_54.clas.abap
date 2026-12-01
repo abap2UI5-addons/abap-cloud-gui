@@ -1,5 +1,5 @@
 CLASS z2ui5_cl_cgui_r2c_54 DEFINITION PUBLIC
-  INHERITING FROM z2ui5_cl_cgui_report
+  INHERITING FROM z2ui5_cl_cgui_classic
   FINAL
   CREATE PUBLIC.
 
@@ -58,9 +58,6 @@ CLASS z2ui5_cl_cgui_r2c_54 IMPLEMENTATION.
 
   METHOD initialization.
 
-    " the command field of the SAP GUI: transactions, /n, /o and OK codes
-    set_command_field( ).
-
     p_cb = abap_true.
     p_total = abap_true.
 
@@ -90,7 +87,7 @@ CLASS z2ui5_cl_cgui_r2c_54 IMPLEMENTATION.
     list( )->format( reset = abap_true ).
 
     LOOP AT gt_item INTO wa_gt_item.
-      list( )->new_line(
+      new_line(
           )->write( wa_gt_item-name
           )->write( val      = wa_gt_item-amount
                     currency = wa_gt_item-curr
@@ -99,7 +96,10 @@ CLASS z2ui5_cl_cgui_r2c_54 IMPLEMENTATION.
           )->write( val         = wa_gt_item-due
                     date_format = z2ui5_cl_cgui_list=>cs_date_format-dd_mm_yyyy
                     quickinfo   = 'Due date' ).
-      list( )->hide( |{ wa_gt_item-id }\t{ wa_gt_item-name }| ).
+      list( )->hide_field( name = `WA_GT_ITEM-ID`
+                           val  = wa_gt_item-id
+          )->hide_field( name = `WA_GT_ITEM-NAME`
+                         val  = wa_gt_item-name ).
     ENDLOOP.
 
     IF p_total = abap_true.
@@ -115,11 +115,6 @@ CLASS z2ui5_cl_cgui_r2c_54 IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD at_line_selection.
-
-    " HIDE - the fields the clicked line was written with
-    SPLIT hide AT |\t| INTO TABLE DATA(lt_hide).
-    wa_gt_item-id = VALUE #( lt_hide[ 1 ] OPTIONAL ).
-    wa_gt_item-name = VALUE #( lt_hide[ 2 ] OPTIONAL ).
 
     detail( ).
 
@@ -147,11 +142,11 @@ CLASS z2ui5_cl_cgui_r2c_54 IMPLEMENTATION.
 
   METHOD header.
 
-    list( )->new_line(
+    new_line(
         )->write( 'Name'
         )->write( 'Amount'
         )->write( 'Due' ).
-    list( )->uline( ).
+    uline( ).
 
   ENDMETHOD.
 
@@ -161,7 +156,7 @@ CLASS z2ui5_cl_cgui_r2c_54 IMPLEMENTATION.
 
     lv_lisel = lisel( ).
     gv_key = lv_lisel(4).
-    list( )->new_line(
+    new_line(
         )->write( 'Item'
         )->write( wa_gt_item-id
         )->write( wa_gt_item-name

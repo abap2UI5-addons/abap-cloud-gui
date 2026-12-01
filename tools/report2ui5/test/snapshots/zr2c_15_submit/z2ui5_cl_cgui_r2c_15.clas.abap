@@ -1,5 +1,5 @@
 CLASS z2ui5_cl_cgui_r2c_15 DEFINITION PUBLIC
-  INHERITING FROM z2ui5_cl_cgui_report
+  INHERITING FROM z2ui5_cl_cgui_classic
   FINAL
   CREATE PUBLIC.
 
@@ -42,9 +42,6 @@ CLASS z2ui5_cl_cgui_r2c_15 IMPLEMENTATION.
 
   METHOD initialization.
 
-    " the command field of the SAP GUI: transactions, /n, /o and OK codes
-    set_command_field( ).
-
     set_title( `Reports call reports` ).
     p_carrid = 'LH'.
     p_max = 20.
@@ -75,10 +72,10 @@ CLASS z2ui5_cl_cgui_r2c_15 IMPLEMENTATION.
 
   METHOD start_of_selection.
 
-    list( )->new_line(
+    new_line(
         )->write( 'Flights of'
         )->write( p_carrid ).
-    list( )->new_line(
+    new_line(
         )->write( 'Double-click for the flight list, F2 for the booking' ).
 
   ENDMETHOD.
@@ -130,11 +127,11 @@ CLASS z2ui5_cl_cgui_r2c_15 IMPLEMENTATION.
       WHEN `0100`.
         IF subrc = 0.
           gv_seats = p_seats.
-          list( )->new_line(
+          new_line(
               )->write( 'Seats booked:'
               )->write( gv_seats ).
         ELSE.
-          list( )->new_line(
+          new_line(
               )->write( 'Booking cancelled' ).
         ENDIF.
     ENDCASE.

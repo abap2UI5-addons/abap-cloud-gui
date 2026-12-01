@@ -1,5 +1,5 @@
 CLASS z2ui5_cl_cgui_r2c_36 DEFINITION PUBLIC
-  INHERITING FROM z2ui5_cl_cgui_report
+  INHERITING FROM z2ui5_cl_cgui_classic
   FINAL
   CREATE PUBLIC.
 
@@ -35,9 +35,6 @@ CLASS z2ui5_cl_cgui_r2c_36 IMPLEMENTATION.
   METHOD initialization.
 
     DATA ls_s_price LIKE LINE OF s_price.
-
-    " the command field of the SAP GUI: transactions, /n, /o and OK codes
-    set_command_field( ).
 
     set_title( `Products in a Selection` ).
     p_uniq = abap_true.
@@ -75,11 +72,11 @@ CLASS z2ui5_cl_cgui_r2c_36 IMPLEMENTATION.
       DELETE ADJACENT DUPLICATES FROM gt_product COMPARING name.
     ENDIF.
 
-    list( )->new_line(
+    new_line(
         )->write( |{ lines( gt_product ) } product(s) in the selection| ).
-    list( )->uline( ).
+    uline( ).
     LOOP AT gt_product INTO gs_product.
-      list( )->new_line(
+      new_line(
           )->write( gs_product-group
           )->write( gs_product-name
           )->write( gs_product-price ).

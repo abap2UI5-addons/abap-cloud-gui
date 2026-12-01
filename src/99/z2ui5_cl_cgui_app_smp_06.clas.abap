@@ -1,5 +1,5 @@
 CLASS z2ui5_cl_cgui_app_smp_06 DEFINITION PUBLIC
-  INHERITING FROM z2ui5_cl_cgui_report
+  INHERITING FROM z2ui5_cl_cgui_classic
   FINAL
   CREATE PUBLIC.
 

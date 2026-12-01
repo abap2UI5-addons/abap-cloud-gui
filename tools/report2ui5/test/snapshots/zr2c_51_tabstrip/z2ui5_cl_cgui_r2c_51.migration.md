@@ -12,7 +12,7 @@
 
 | Line | Classic | abap-cloud-gui |
 |---|---|---|
-| 9 | `REPORT zr2c_51_tabstrip` | the class, `INHERITING FROM z2ui5_cl_cgui_report` |
+| 9 | `REPORT zr2c_51_tabstrip` | the class, `INHERITING FROM z2ui5_cl_cgui_classic` - the classic layer of `z2ui5_cl_cgui_report` |
 | 11 | `CONTROLS tabstr TYPE TABSTRIP` | `TYPE z2ui5_cl_cgui_report=>ty_s_tabstrip` - `activetab` is the function code of the selected tab, as before |
 | 14 | `DATA gv_free TYPE c LENGTH 1` | `TYPE abap_bool` - a checkbox or radio button of the dynpro |
 | 17 | `START-OF-SELECTION` | `start_of_selection( )` |

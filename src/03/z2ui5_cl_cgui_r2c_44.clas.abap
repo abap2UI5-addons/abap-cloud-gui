@@ -1,5 +1,5 @@
 CLASS z2ui5_cl_cgui_r2c_44 DEFINITION PUBLIC
-  INHERITING FROM z2ui5_cl_cgui_report
+  INHERITING FROM z2ui5_cl_cgui_classic
   FINAL
   CREATE PUBLIC.
 
@@ -31,9 +31,6 @@ CLASS z2ui5_cl_cgui_r2c_44 IMPLEMENTATION.
 
   METHOD initialization.
 
-    " the command field of the SAP GUI: transactions, /n, /o and OK codes
-    set_command_field( ).
-
     set_title( `Peaks` ).
 
   ENDMETHOD.
@@ -44,7 +41,7 @@ CLASS z2ui5_cl_cgui_r2c_44 IMPLEMENTATION.
                        ( name = 'Watzmann'   height = 2713 )
                        ( name = 'Feldberg'   height = 1493 ) ).
     LOOP AT gt_peak INTO gs_peak.
-      list( )->new_line(
+      new_line(
           )->write( val     = gs_peak-name
                     name    = `GS_PEAK-NAME`
                     hotspot = abap_true
@@ -62,7 +59,7 @@ CLASS z2ui5_cl_cgui_r2c_44 IMPLEMENTATION.
                                                     line  = lv_line
                                          EXCEPTIONS not_on_field = 4 ).
     IF sy-subrc = 0.
-      list( )->new_line(
+      new_line(
           )->write( |Line { lv_line }: { lv_field } = { condense( lv_value ) }| ).
     ENDIF.
 

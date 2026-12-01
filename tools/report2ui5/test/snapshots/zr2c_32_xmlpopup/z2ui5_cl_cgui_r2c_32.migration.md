@@ -12,7 +12,7 @@
 
 | Line | Classic | abap-cloud-gui |
 |---|---|---|
-| 7 | `REPORT zr2c_32_xmlpopup` | the class, `INHERITING FROM z2ui5_cl_cgui_report` |
+| 7 | `REPORT zr2c_32_xmlpopup` | the class, `INHERITING FROM z2ui5_cl_cgui_classic` - the classic layer of `z2ui5_cl_cgui_report` |
 | 9 | `PARAMETERS p_order TYPE c LENGTH 10 DEFAULT '4711'` | attribute `p_order`, `screen->parameter( )` |
 | 10 | `PARAMETERS p_qty TYPE i DEFAULT 3` | attribute `p_qty`, `screen->parameter( )` |
 | 12 | `START-OF-SELECTION` | `start_of_selection( )` |

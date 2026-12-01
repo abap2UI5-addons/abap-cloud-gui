@@ -26,7 +26,7 @@ These statements have no counterpart in an abap-cloud-gui report. Rewrite them i
 
 | Line | Classic | abap-cloud-gui |
 |---|---|---|
-| 7 | `REPORT zr2c_10_refused` | the class, `INHERITING FROM z2ui5_cl_cgui_report` |
+| 7 | `REPORT zr2c_10_refused` | the class, `INHERITING FROM z2ui5_cl_cgui_classic` - the classic layer of `z2ui5_cl_cgui_report` |
 | 21 | `FIELD-SYMBOLS <gv_vbeln> TYPE any` | declared in each method that uses it |
 | 23 | `PARAMETERS p_vbeln TYPE c LENGTH 10` | attribute `p_vbeln`, `screen->parameter( )` |
 | 25 | `START-OF-SELECTION` | `start_of_selection( )` |

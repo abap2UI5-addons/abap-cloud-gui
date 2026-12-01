@@ -22,7 +22,7 @@ Layout, formatting and behaviour of the classic report that the list, the ALV or
 
 | Line | Classic | abap-cloud-gui |
 |---|---|---|
-| 11 | `REPORT zr2c_54_listdetails NO STANDARD PAGE HEADING` | the class, `INHERITING FROM z2ui5_cl_cgui_report` |
+| 11 | `REPORT zr2c_54_listdetails NO STANDARD PAGE HEADING` | the class, `INHERITING FROM z2ui5_cl_cgui_classic` - the classic layer of `z2ui5_cl_cgui_report` |
 | 27 | `DATA gt_item TYPE ty_item OCCURS 0 WITH HEADER LINE` | `DATA gt_item ... STANDARD TABLE OF` and the work area `wa_gt_item` - the header line is a work area |
 | 33 | `PARAMETERS p_id TYPE c LENGTH 3` | attribute `p_id`, `screen->parameter( )` |
 | 34 | `PARAMETERS p_cb AS CHECKBOX DEFAULT abap_true` | attribute `p_cb`, `screen->checkbox( )` |
@@ -41,16 +41,16 @@ Layout, formatting and behaviour of the classic report that the list, the ALV or
 | 70 | `WRITE / gt_item-name` | `write( )` |
 | 71 | `WRITE gt_item-amount CURRENCY gt_item-curr NO-ZERO RIGHT-JUSTIFIED` | `write( )` |
 | 72 | `WRITE gt_item-due DD/MM/YYYY QUICKINFO 'Due date'` | `write( )` |
-| 73 | `HIDE gt_item-id` | `list( )->hide( )` - the value of the current line, its texts hotspots; restored in `at_line_selection( )` |
-| 73 | `HIDE gt_item-name` | `list( )->hide( )` - the value of the current line, its texts hotspots; restored in `at_line_selection( )` |
+| 73 | `HIDE gt_item-id` | `list( )->hide_field( )` - the value of the current line under the name of the field, its texts hotspots; the runtime restores the field before `at_line_selection( )` |
+| 73 | `HIDE gt_item-name` | `list( )->hide_field( )` - the value of the current line under the name of the field, its texts hotspots; the runtime restores the field before `at_line_selection( )` |
 | 80 | `MESSAGE 'List written' TYPE gv_type` | `message( )` |
-| 82 | `AT LINE-SELECTION` | `at_line_selection( row hide )` - HIDE fields restored from `hide` |
+| 82 | `AT LINE-SELECTION` | `at_line_selection( row hide )` - the runtime restores the HIDE fields before it runs |
 | 83 | `PERFORM detail` | `detail( )` |
 | 85 | `FORM header` | private method `header( )` |
 | 86 | `WRITE / 'Name'` | `write( )` |
 | 86 | `WRITE 'Amount'` | `write( )` |
 | 86 | `WRITE 'Due'` | `write( )` |
-| 87 | `ULINE` | `list( )->uline( )` |
+| 87 | `ULINE` | `uline( )` |
 | 90 | `FORM detail` | private method `detail( )` |
 | 92 | `WRITE / 'Item'` | `write( )` |
 | 92 | `WRITE gt_item-id` | `write( )` |
@@ -62,11 +62,11 @@ Layout, formatting and behaviour of the classic report that the list, the ALV or
 | 95 | `FORM mark_due USING ut_item TYPE ty_t_item` | private method `mark_due( )` |
 | 105 | `CLASS lcl_lines IMPLEMENTATION` | locals_imp |
 | 109 | `LOOP AT gt_item` | `INTO lcl_r2c=>app->wa_gt_item` - the header line is a work area |
-| 112 | `SKIP` | `list( )->skip( )` |
+| 112 | `SKIP` | `skip( )` |
 | 115 | `WRITE / 'Total'` | `write( )` |
 | 115 | `WRITE lv_total INTENSIFIED` | `write( )` |
-| 116 | `HIDE gt_item-id` | `list( )->hide( )` - the value of the current line, its texts hotspots; restored in `at_line_selection( )` |
-| 116 | `HIDE gt_item-name` | `list( )->hide( )` - the value of the current line, its texts hotspots; restored in `at_line_selection( )` |
+| 116 | `HIDE gt_item-id` | `list( )->hide_field( )` - the value of the current line under the name of the field, its texts hotspots; the runtime restores the field before `at_line_selection( )` |
+| 116 | `HIDE gt_item-name` | `list( )->hide_field( )` - the value of the current line under the name of the field, its texts hotspots; the runtime restores the field before `at_line_selection( )` |
 
 ## Launchpad tile
 

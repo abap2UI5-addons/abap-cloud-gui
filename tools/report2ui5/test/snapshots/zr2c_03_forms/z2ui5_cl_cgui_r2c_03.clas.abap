@@ -1,5 +1,5 @@
 CLASS z2ui5_cl_cgui_r2c_03 DEFINITION PUBLIC
-  INHERITING FROM z2ui5_cl_cgui_report
+  INHERITING FROM z2ui5_cl_cgui_classic
   FINAL
   CREATE PUBLIC.
 
@@ -60,9 +60,6 @@ ENDCLASS.
 CLASS z2ui5_cl_cgui_r2c_03 IMPLEMENTATION.
 
   METHOD initialization.
-
-    " the command field of the SAP GUI: transactions, /n, /o and OK codes
-    set_command_field( ).
 
     p_items = 5.
     p_disc = '0.05'.
@@ -155,8 +152,8 @@ CLASS z2ui5_cl_cgui_r2c_03 IMPLEMENTATION.
     LOOP AT gt_items INTO ls_item.
       write_item( ls_item ).
     ENDLOOP.
-    list( )->uline( ).
-    list( )->new_line(
+    uline( ).
+    new_line(
         )->write( 'Net:'
         )->write( gv_net
         )->new_line(
@@ -167,7 +164,7 @@ CLASS z2ui5_cl_cgui_r2c_03 IMPLEMENTATION.
 
   METHOD write_item.
 
-    list( )->new_line(
+    new_line(
         )->write( is_item-pos
         )->write( is_item-product
         )->write( is_item-quantity

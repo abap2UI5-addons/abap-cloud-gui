@@ -12,7 +12,7 @@
 
 | Line | Classic | abap-cloud-gui |
 |---|---|---|
-| 8 | `REPORT zr2c_42_demoget` | the class, `INHERITING FROM z2ui5_cl_cgui_report` |
+| 8 | `REPORT zr2c_42_demoget` | the class, `INHERITING FROM z2ui5_cl_cgui_classic` - the classic layer of `z2ui5_cl_cgui_report` |
 | 18 | `PARAMETERS p_min TYPE i DEFAULT 6` | attribute `p_min`, `screen->parameter( )` |
 | 20 | `START-OF-SELECTION` | `start_of_selection( )` |
 | 36 | `WRITE / \|{ lv_total } bottles in the cellar\|` | `write( )` |

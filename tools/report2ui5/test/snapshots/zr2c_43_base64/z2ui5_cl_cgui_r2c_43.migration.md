@@ -18,7 +18,7 @@ Layout, formatting and behaviour of the classic report that the list, the ALV or
 
 | Line | Classic | abap-cloud-gui |
 |---|---|---|
-| 8 | `REPORT zr2c_43_base64` | the class, `INHERITING FROM z2ui5_cl_cgui_report` |
+| 8 | `REPORT zr2c_43_base64` | the class, `INHERITING FROM z2ui5_cl_cgui_classic` - the classic layer of `z2ui5_cl_cgui_report` |
 | 14 | `PARAMETERS p_text TYPE string LOWER CASE DEFAULT 'See you at noon'` | attribute `p_text`, `screen->parameter( )` |
 | 16 | `START-OF-SELECTION` | `start_of_selection( )` |
 | 23 | `CALL FUNCTION 'SCMS_STRING_TO_XSTRING' EXPORTING text = p_text IMPO...` | `z2ui5_cl_cgui_frontend=>scms_string_to_xstring( )` - the function module as the method of the frontend services, its EXCEPTIONS kept |

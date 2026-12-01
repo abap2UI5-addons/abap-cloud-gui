@@ -22,15 +22,15 @@ Layout, formatting and behaviour of the classic report that the list, the ALV or
 
 | Line | Classic | abap-cloud-gui |
 |---|---|---|
-| 7 | `REPORT zr2c_08_listformat NO STANDARD PAGE HEADING LINE-SIZE 80` | the class, `INHERITING FROM z2ui5_cl_cgui_report` |
+| 7 | `REPORT zr2c_08_listformat NO STANDARD PAGE HEADING LINE-SIZE 80` | the class, `INHERITING FROM z2ui5_cl_cgui_classic` - the classic layer of `z2ui5_cl_cgui_report` |
 | 20 | `PARAMETERS p_pages AS CHECKBOX DEFAULT 'X'` | attribute `p_pages`, `screen->checkbox( )` |
 | 22 | `START-OF-SELECTION` | `start_of_selection( )` |
 | 27 | `FORMAT COLOR COL_HEADING INTENSIFIED ON` | `lv_color`, passed to every `write( )` of the method |
 | 28 | `WRITE /1 'Tasks'` | `write( )`, color |
 | 28 | `WRITE 40 sy-datum DD/MM/YYYY` | `write( )`, color |
 | 29 | `FORMAT RESET` | `lv_color`, passed to every `write( )` of the method |
-| 30 | `ULINE AT /1(60)` | `list( )->uline( )` |
-| 33 | `NEW-LINE` | `list( )->new_line( )` |
+| 30 | `ULINE AT /1(60)` | `uline( )` |
+| 33 | `NEW-LINE` | `new_line( )` |
 | 34 | `WRITE gs_task-done AS CHECKBOX` | `list( )->write_as_checkbox( )` |
 | 36 | `WRITE icon_okay AS ICON` | `list( )->write_as_icon( )` |
 | 37 | `FORMAT COLOR COL_POSITIVE` | `lv_color`, passed to every `write( )` of the method |
@@ -40,14 +40,14 @@ Layout, formatting and behaviour of the classic report that the list, the ALV or
 | 44 | `WRITE 12 gs_task-title HOTSPOT ON` | `write( )`, color, hotspot |
 | 45 | `WRITE 45 gs_task-due` | `write( )`, color |
 | 46 | `FORMAT COLOR OFF` | `lv_color`, passed to every `write( )` of the method |
-| 47 | `HIDE gs_task-id` | `list( )->hide( )` - the value of the current line, its texts hotspots; restored in `at_line_selection( )` |
-| 50 | `SKIP 2` | `list( )->skip( )` |
+| 47 | `HIDE gs_task-id` | `list( )->hide_field( )` - the value of the current line under the name of the field, its texts hotspots; the runtime restores the field before `at_line_selection( )` |
+| 50 | `SKIP 2` | `skip( )` |
 | 51 | `FORMAT HOTSPOT OFF` | `lv_color`, passed to every `write( )` of the method |
 | 52 | `WRITE / 'Open tasks:'` | `write( )` |
 | 52 | `WRITE gv_open COLOR 3` | `write( )`, color |
 | 55 | `NEW-PAGE` | `list( )->new_page( )` |
 | 56 | `WRITE / 'Second page'` | `write( )` |
-| 59 | `AT LINE-SELECTION` | `at_line_selection( row hide )` - HIDE fields restored from `hide` |
+| 59 | `AT LINE-SELECTION` | `at_line_selection( row hide )` - the runtime restores the HIDE fields before it runs |
 | 62 | `MESSAGE \|Task { gs_task-id }: { gs_task-title }\| TYPE 'I'` | `message( )` |
 
 ## Launchpad tile

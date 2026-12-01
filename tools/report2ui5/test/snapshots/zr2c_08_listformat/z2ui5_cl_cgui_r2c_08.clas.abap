@@ -1,5 +1,5 @@
 CLASS z2ui5_cl_cgui_r2c_08 DEFINITION PUBLIC
-  INHERITING FROM z2ui5_cl_cgui_report
+  INHERITING FROM z2ui5_cl_cgui_classic
   FINAL
   CREATE PUBLIC.
 
@@ -36,9 +36,6 @@ CLASS z2ui5_cl_cgui_r2c_08 IMPLEMENTATION.
 
   METHOD initialization.
 
-    " the command field of the SAP GUI: transactions, /n, /o and OK codes
-    set_command_field( ).
-
     p_pages = abap_true.
 
   ENDMETHOD.
@@ -58,7 +55,7 @@ CLASS z2ui5_cl_cgui_r2c_08 IMPLEMENTATION.
                        ( id = 3 title = 'Test the class'     done = abap_false due = '20260130' ) ).
 
     lv_color = z2ui5_cl_cgui_list=>cs_color-key.
-    list( )->new_line(
+    new_line(
         )->write( val         = 'Tasks'
                   pos         = 1
                   color       = lv_color
@@ -69,10 +66,10 @@ CLASS z2ui5_cl_cgui_r2c_08 IMPLEMENTATION.
                   intensified = abap_true
                   date_format = z2ui5_cl_cgui_list=>cs_date_format-dd_mm_yyyy ).
     CLEAR lv_color.
-    list( )->uline( ).
+    uline( ).
 
     LOOP AT gt_task INTO gs_task.
-      list( )->new_line( ).
+      new_line( ).
       list( )->write_as_checkbox( gs_task-done ).
       IF gs_task-done = abap_true.
         list( )->write_as_icon( `sap-icon://accept` ).
@@ -95,11 +92,12 @@ CLASS z2ui5_cl_cgui_r2c_08 IMPLEMENTATION.
                     pos   = 45
                     color = lv_color ).
       CLEAR lv_color.
-      list( )->hide( gs_task-id ).
+      list( )->hide_field( name = `GS_TASK-ID`
+                           val  = gs_task-id ).
     ENDLOOP.
 
-    list( )->skip( 2 ).
-    list( )->new_line(
+    skip( 2 ).
+    new_line(
         )->write( val   = 'Open tasks:'
                   color = lv_color
         )->write( val   = gv_open
@@ -107,7 +105,7 @@ CLASS z2ui5_cl_cgui_r2c_08 IMPLEMENTATION.
 
     IF p_pages = abap_true.
       list( )->new_page( ).
-      list( )->new_line(
+      new_line(
           )->write( val   = 'Second page'
                     color = lv_color ).
     ENDIF.
@@ -115,10 +113,6 @@ CLASS z2ui5_cl_cgui_r2c_08 IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD at_line_selection.
-
-    " HIDE - the field the clicked line was written with
-    z2ui5_cl_cgui_list=>hide_restore( EXPORTING hide = hide
-                                      CHANGING  val  = gs_task-id ).
 
     READ TABLE gt_task INTO gs_task WITH KEY id = gs_task-id.
     IF sy-subrc = 0.

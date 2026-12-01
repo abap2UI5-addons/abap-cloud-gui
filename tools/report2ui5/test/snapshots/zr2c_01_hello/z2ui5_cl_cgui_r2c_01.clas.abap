@@ -1,5 +1,5 @@
 CLASS z2ui5_cl_cgui_r2c_01 DEFINITION PUBLIC
-  INHERITING FROM z2ui5_cl_cgui_report
+  INHERITING FROM z2ui5_cl_cgui_classic
   FINAL
   CREATE PUBLIC.
 
@@ -21,9 +21,6 @@ CLASS z2ui5_cl_cgui_r2c_01 IMPLEMENTATION.
 
   METHOD initialization.
 
-    " the command field of the SAP GUI: transactions, /n, /o and OK codes
-    set_command_field( ).
-
     set_title( `Hello World` ).
     p_times = 3.
 
@@ -42,17 +39,17 @@ CLASS z2ui5_cl_cgui_r2c_01 IMPLEMENTATION.
 
   METHOD start_of_selection.
 
-    list( )->new_line(
+    new_line(
         )->write( 'Hello'
         )->write( p_name ).
-    list( )->uline( ).
+    uline( ).
     DO p_times TIMES.
-      list( )->new_line(
+      new_line(
           )->write( 'Line'
           )->write( sy-index ).
     ENDDO.
-    list( )->skip( ).
-    list( )->new_line(
+    skip( ).
+    new_line(
         )->write( 'Done.' ).
 
   ENDMETHOD.

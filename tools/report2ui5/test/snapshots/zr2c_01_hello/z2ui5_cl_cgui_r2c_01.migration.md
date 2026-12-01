@@ -12,16 +12,16 @@
 
 | Line | Classic | abap-cloud-gui |
 |---|---|---|
-| 6 | `REPORT zr2c_01_hello` | the class, `INHERITING FROM z2ui5_cl_cgui_report` |
+| 6 | `REPORT zr2c_01_hello` | the class, `INHERITING FROM z2ui5_cl_cgui_classic` - the classic layer of `z2ui5_cl_cgui_report` |
 | 8 | `PARAMETERS p_name TYPE string LOWER CASE OBLIGATORY` | attribute `p_name`, `screen->parameter( )` |
 | 9 | `PARAMETERS p_times TYPE i DEFAULT 3` | attribute `p_times`, `screen->parameter( )` |
 | 11 | `START-OF-SELECTION` | `start_of_selection( )` |
 | 12 | `WRITE / 'Hello'` | `write( )` |
 | 12 | `WRITE p_name` | `write( )` |
-| 13 | `ULINE` | `list( )->uline( )` |
+| 13 | `ULINE` | `uline( )` |
 | 15 | `WRITE / 'Line'` | `write( )` |
 | 15 | `WRITE sy-index` | `write( )` |
-| 17 | `SKIP` | `list( )->skip( )` |
+| 17 | `SKIP` | `skip( )` |
 | 18 | `WRITE / 'Done.'` | `write( )` |
 
 ## Launchpad tile

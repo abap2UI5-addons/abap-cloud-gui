@@ -12,7 +12,7 @@
 
 | Line | Classic | abap-cloud-gui |
 |---|---|---|
-| 8 | `REPORT zr2c_36_ranges` | the class, `INHERITING FROM z2ui5_cl_cgui_report` |
+| 8 | `REPORT zr2c_36_ranges` | the class, `INHERITING FROM z2ui5_cl_cgui_classic` - the classic layer of `z2ui5_cl_cgui_report` |
 | 20 | `SELECT-OPTIONS s_name FOR gs_product-name` | range attribute `s_name`, `screen->select_option( )` |
 | 21 | `SELECT-OPTIONS s_price FOR gs_product-price` | range attribute `s_price`, `screen->select_option( )` |
 | 22 | `PARAMETERS p_uniq AS CHECKBOX DEFAULT 'X'` | attribute `p_uniq`, `screen->checkbox( )` |
@@ -20,7 +20,7 @@
 | 26 | `APPEND s_price` | `APPEND ls_s_price TO s_price` - the header line is a work area |
 | 28 | `START-OF-SELECTION` | `start_of_selection( )` |
 | 41 | `WRITE / \|{ lines( gt_product ) } product(s) in the selection\|` | `write( )` |
-| 42 | `ULINE` | `list( )->uline( )` |
+| 42 | `ULINE` | `uline( )` |
 | 44 | `WRITE / gs_product-group` | `write( )` |
 | 44 | `WRITE gs_product-name` | `write( )` |
 | 44 | `WRITE gs_product-price` | `write( )` |

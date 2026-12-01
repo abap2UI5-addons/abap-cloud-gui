@@ -21,7 +21,7 @@ Layout, formatting and behaviour of the classic report that the list, the ALV or
 
 | Line | Classic | abap-cloud-gui |
 |---|---|---|
-| 10 | `REPORT zr2c_53_salvstatus` | the class, `INHERITING FROM z2ui5_cl_cgui_report` |
+| 10 | `REPORT zr2c_53_salvstatus` | the class, `INHERITING FROM z2ui5_cl_cgui_classic` - the classic layer of `z2ui5_cl_cgui_report` |
 | 24 | `CLASS lcl_events DEFINITION FINAL` | locals_def |
 | 34 | `CLASS lcl_events IMPLEMENTATION` | locals_imp |
 | 36 | `PERFORM handle_user_command USING e_salv_function` | `handle_user_command( )` |

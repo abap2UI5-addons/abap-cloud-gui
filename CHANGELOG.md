@@ -6,6 +6,38 @@ release.
 
 ## Unreleased
 
+**The report runtime in two layers** (breaking)
+
+- `z2ui5_cl_cgui_classic` is new: it inherits from `z2ui5_cl_cgui_report`
+  and carries what only a classic report has - the dynpros (`call_screen( )`,
+  `dynpro_screen / _pbo / _pai( )`, `leave_to_screen( )`, subscreens, table
+  controls), `call_selection_screen( )`, the list read back (`read_list( )`,
+  `get_cursor( )`, `lisel( )`, `lsind( )`, `format( )`), `set_pf_status( )`,
+  `window( )`, SAP memory (`set_parameter_id( )`, `get_parameter_id( )`), the
+  command field, the application log and the event blocks `end_of_page`,
+  `top_of_page_line_selection`, `at_selection_screen_on_block / _radio /
+  _end_of / _exit`, `at_gui_event`, `at_roundtrip_start`. These methods left
+  `z2ui5_cl_cgui_report`: a report that calls or redefines one of them
+  inherits from `z2ui5_cl_cgui_classic` now - nothing else changes in it.
+  A report that uses none of them stays as it is. `report2UI5` writes its
+  classes against `z2ui5_cl_cgui_classic`; convert a report again or change
+  the `INHERITING FROM` of a class converted before.
+- The command field is on in `z2ui5_cl_cgui_classic`; `set_command_field(
+  abap_false )` in `initialization( )` takes it away. `report2UI5` no longer
+  writes `set_command_field( )` into every `initialization( )`.
+- `HIDE` by name: `z2ui5_cl_cgui_list=>hide_field( name val )` keeps a value
+  with the line under the name of its field, and the runtime writes the
+  fields back into the PUBLIC attributes of these names before
+  `at_line_selection( )` runs. `report2UI5` writes it for every `HIDE` - the
+  `SPLIT hide ...` it wrote into `at_line_selection( )` is gone, and so are
+  the refusals "one set of hidden fields per report" and "HIDE apart from
+  the HIDE before it". `hide( )` and the `hide` of `write( )` are as before.
+- `new_line( )`, `skip( )` and `uline( )` are methods of the report beside
+  `write( )`; `report2UI5` writes them instead of `list( )->new_line( )`.
+- `cgui_report_new( name )` creates the report of `submit( )` and
+  `call_transaction( )` - redefine it for a report that is a local class.
+- The unit tests of the report runtime are those of `z2ui5_cl_cgui_classic`.
+
 **Every utility is ui-kit's** (breaking)
 
 - `z2ui5_cl_cgui_context` and `z2ui5_cx_cgui_error` are gone: every helper is

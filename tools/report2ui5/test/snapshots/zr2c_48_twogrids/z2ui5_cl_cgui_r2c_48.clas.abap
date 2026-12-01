@@ -1,5 +1,5 @@
 CLASS z2ui5_cl_cgui_r2c_48 DEFINITION PUBLIC
-  INHERITING FROM z2ui5_cl_cgui_report
+  INHERITING FROM z2ui5_cl_cgui_classic
   FINAL
   CREATE PUBLIC.
 
@@ -29,9 +29,6 @@ ENDCLASS.
 CLASS z2ui5_cl_cgui_r2c_48 IMPLEMENTATION.
 
   METHOD initialization.
-
-    " the command field of the SAP GUI: transactions, /n, /o and OK codes
-    set_command_field( ).
 
     set_title( `Two grids in a splitter` ).
 

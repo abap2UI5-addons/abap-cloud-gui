@@ -12,14 +12,14 @@
 
 | Line | Classic | abap-cloud-gui |
 |---|---|---|
-| 8 | `REPORT zr2c_38_confirm` | the class, `INHERITING FROM z2ui5_cl_cgui_report` |
+| 8 | `REPORT zr2c_38_confirm` | the class, `INHERITING FROM z2ui5_cl_cgui_classic` - the classic layer of `z2ui5_cl_cgui_report` |
 | 18 | `PARAMETERS p_keep AS CHECKBOX` | attribute `p_keep`, `screen->checkbox( )` |
 | 20 | `START-OF-SELECTION` | `start_of_selection( )` |
 | 26 | `CALL FUNCTION 'POPUP_TO_CONFIRM' EXPORTING titlebar = 'Clean up' te...` | `popup_to_decide( )` - the answer arrives in `on_popup_1( answer )`, where the statements after the call go on |
 | 38 | `IF lv_answer = '1' AND p_keep = abap_false` | `on_popup_1( answer )` - the statements after CALL FUNCTION 'POPUP_TO_CONFIRM' |
 | 40 | `WRITE / 'The tasks that are done were deleted.'` | `write( )` |
 | 42 | `WRITE / 'Nothing was deleted.'` | `write( )` |
-| 44 | `ULINE` | `list( )->uline( )` |
+| 44 | `ULINE` | `uline( )` |
 | 46 | `WRITE / ls_todo-done AS CHECKBOX` | `list( )->write_as_checkbox( )` |
 | 46 | `WRITE ls_todo-task` | `write( )` |
 

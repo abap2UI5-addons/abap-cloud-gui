@@ -1,5 +1,5 @@
 CLASS z2ui5_cl_cgui_r2c_09 DEFINITION PUBLIC
-  INHERITING FROM z2ui5_cl_cgui_report
+  INHERITING FROM z2ui5_cl_cgui_classic
   FINAL
   CREATE PUBLIC.
 
@@ -26,9 +26,6 @@ CLASS z2ui5_cl_cgui_r2c_09 IMPLEMENTATION.
 
   METHOD initialization.
 
-    " the command field of the SAP GUI: transactions, /n, /o and OK codes
-    set_command_field( ).
-
     p_a = '1.005'.
     p_b = '2.5'.
     p_dec = 2.
@@ -47,10 +44,10 @@ CLASS z2ui5_cl_cgui_r2c_09 IMPLEMENTATION.
 
     DATA(lo_calc) = NEW lcl_calculator( p_dec ).
     go_calc = lo_calc.
-    list( )->new_line(
+    new_line(
         )->write( 'Sum:'
         )->write( lo_calc->add( iv_a = p_a iv_b = p_b ) ).
-    list( )->new_line(
+    new_line(
         )->write( 'Rounded A:'
         )->write( go_calc->round( p_a ) ).
 

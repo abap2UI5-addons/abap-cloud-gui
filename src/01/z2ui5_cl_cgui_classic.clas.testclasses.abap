@@ -1,5 +1,5 @@
 CLASS ltcl_test DEFINITION DEFERRED.
-CLASS z2ui5_cl_cgui_report DEFINITION LOCAL FRIENDS ltcl_test.
+CLASS z2ui5_cl_cgui_classic DEFINITION LOCAL FRIENDS ltcl_test.
 
 " a variant store of a customer - in memory, plugged in with
 " set_variant_store( ); it travels in the draft with the report
@@ -69,10 +69,12 @@ ENDCLASS.
 
 " a report as the tests drive it - every kind of field, a list or an ALV
 " the report the tests run: ltcl_test reaches the protected members of
-" z2ui5_cl_cgui_report through a reference typed with this class, so the
-" friendship has to come from this class too - the one z2ui5_cl_cgui_report
-" grants applies to references typed with it only
-CLASS ltcl_report DEFINITION INHERITING FROM z2ui5_cl_cgui_report FINAL FRIENDS ltcl_test.
+" z2ui5_cl_cgui_report and of its classic layer through a reference typed
+" with this class, so the friendship has to come from this class too. The
+" tests of the report runtime live here, in z2ui5_cl_cgui_classic: a test
+" class in z2ui5_cl_cgui_report that inherits from its subclass is a cycle
+" the transpiled runtime does not load
+CLASS ltcl_report DEFINITION INHERITING FROM z2ui5_cl_cgui_classic FINAL FRIENDS ltcl_test.
 
   PUBLIC SECTION.
     TYPES ty_c4 TYPE c LENGTH 4.
@@ -164,6 +166,7 @@ CLASS ltcl_report DEFINITION INHERITING FROM z2ui5_cl_cgui_report FINAL FRIENDS 
         sender.
 
   PROTECTED SECTION.
+    METHODS cgui_report_new REDEFINITION.
     METHODS selection_screen REDEFINITION.
     METHODS start_of_selection REDEFINITION.
     METHODS end_of_selection REDEFINITION.
@@ -216,7 +219,8 @@ CLASS ltcl_catalog IMPLEMENTATION.
                       ( code = `ZGONE` report = `ZCL_NOT_THERE`           text = `Gone` )
                       ( code = `ZAIR`  report = `LTCL_REPORT`             text = `Airline`
                         semantic_object = `Airline` action = `display` )
-                      ( code = `zlow`  report = `z2ui5_cl_cgui_app_smp_04` text = `Lower case` ) ).
+                      ( code = `zlow`  report = `z2ui5_cl_cgui_app_smp_04` text = `Lower case` )
+                      ( code = `ZOWN`  report = `LTCL_REPORT`             text = `Own` variant = `MINE` ) ).
   ENDMETHOD.
 ENDCLASS.
 
@@ -259,7 +263,7 @@ CLASS ltcl_test DEFINITION FINAL FOR TESTING
 
   PRIVATE SECTION.
     DATA mo_report TYPE REF TO ltcl_report.
-    DATA mo_cut    TYPE REF TO z2ui5_cl_cgui_report.
+    DATA mo_cut    TYPE REF TO ltcl_report.
     DATA mo_client TYPE REF TO ltcl_client.
 
     METHODS setup.
@@ -314,6 +318,8 @@ CLASS ltcl_test DEFINITION FINAL FOR TESTING
     METHODS input_history FOR TESTING.
     METHODS execute_in_background FOR TESTING.
     METHODS command_field FOR TESTING.
+    METHODS command_field_off FOR TESTING.
+    METHODS hide_fields_restored FOR TESTING.
     METHODS user_parameters FOR TESTING.
     METHODS parameter_levels FOR TESTING.
     METHODS value_help_entity FOR TESTING.
@@ -385,6 +391,17 @@ ENDCLASS.
 
 
 CLASS ltcl_report IMPLEMENTATION.
+
+  METHOD cgui_report_new.
+
+    " this report by its name: a local class of this class pool
+    IF name = `LTCL_REPORT`.
+      result = NEW ltcl_report( ).
+    ELSE.
+      result = super->cgui_report_new( name ).
+    ENDIF.
+
+  ENDMETHOD.
 
   METHOD selection_screen.
 
@@ -1735,7 +1752,7 @@ CLASS ltcl_test IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = mo_cut->get_selected_rows( )
                                         exp = VALUE z2ui5_cl_cgui_alv=>ty_t_row( ( 2 ) ) ).
     " and a line selection that wrote nothing, or Back from a secondary list
-    mo_cut->level_push( ).
+    mo_cut->cgui_level_push( ).
     mo_cut->level_pop( ).
     cl_abap_unit_assert=>assert_equals( act = mo_cut->get_selected_rows( )
                                         exp = VALUE z2ui5_cl_cgui_alv=>ty_t_row( ( 2 ) ) ).
@@ -1893,7 +1910,7 @@ CLASS ltcl_test IMPLEMENTATION.
     mo_cut->submit( report = `LTCL_REPORT`
                     values = VALUE #( ( name = `P_CARRID` kind = `P` low = `UA` ) ) ).
 
-    DATA(lo_called) = CAST z2ui5_cl_cgui_report( mo_client->mo_called ).
+    DATA(lo_called) = CAST ltcl_report( mo_client->mo_called ).
     cl_abap_unit_assert=>assert_true( lo_called->mv_cgui_called ).
     cl_abap_unit_assert=>assert_true( lo_called->mv_cgui_skip ).
     cl_abap_unit_assert=>assert_equals( act = lo_called->mt_cgui_submit[ 1 ]-low
@@ -1906,7 +1923,7 @@ CLASS ltcl_test IMPLEMENTATION.
     lo_called->z2ui5_if_app~main( lo_client ).
     cl_abap_unit_assert=>assert_equals( act = lo_called->mv_cgui_screen
                                         exp = `OUTPUT` ).
-    cl_abap_unit_assert=>assert_equals( act = CAST ltcl_report( lo_called )->p_carrid
+    cl_abap_unit_assert=>assert_equals( act = lo_called->p_carrid
                                         exp = `UA` ).
 
     " Back on its output returns to the caller
@@ -2035,7 +2052,7 @@ CLASS ltcl_test IMPLEMENTATION.
     cl_abap_unit_assert=>assert_true( xsdbool( mo_cut->read_list( ) = lo_list ) ).
 
     " in at_line_selection( ): the list clicked, not the next level
-    mo_cut->level_push( ).
+    mo_cut->cgui_level_push( ).
     mo_cut->mv_cgui_on_line = abap_true.
     DATA(lo_next) = mo_cut->list( ).
     cl_abap_unit_assert=>assert_true( xsdbool( mo_cut->read_list( ) = lo_list ) ).
@@ -2050,9 +2067,13 @@ CLASS ltcl_test IMPLEMENTATION.
     " a transaction of the catalog: its class with its variant
     mo_cut->set_catalog( NEW ltcl_catalog( ) ).
     mo_cut->call_transaction( `zfly` ).
-    DATA(lo_called) = CAST z2ui5_cl_cgui_report( mo_client->mo_called ).
-    cl_abap_unit_assert=>assert_equals( act = cl_abap_typedescr=>describe_by_object_ref( lo_called )->get_relative_name( )
-                                        exp = `Z2UI5_CL_CGUI_APP_SMP_04` ).
+    cl_abap_unit_assert=>assert_equals(
+        act = cl_abap_typedescr=>describe_by_object_ref( mo_client->mo_called )->get_relative_name( )
+        exp = `Z2UI5_CL_CGUI_APP_SMP_04` ).
+    " the variant of the catalog - read at this report, whose members the
+    " tests reach
+    mo_cut->call_transaction( `zown` ).
+    DATA(lo_called) = CAST ltcl_report( mo_client->mo_called ).
     cl_abap_unit_assert=>assert_equals( act = lo_called->mv_cgui_variant_start
                                         exp = `MINE` ).
     cl_abap_unit_assert=>assert_false( lo_called->mv_cgui_skip ).
@@ -2060,7 +2081,7 @@ CLASS ltcl_test IMPLEMENTATION.
     " no transaction of the catalog: the class; AND SKIP FIRST SCREEN
     mo_cut->call_transaction( code       = `LTCL_REPORT`
                               skip_first = abap_true ).
-    lo_called = CAST z2ui5_cl_cgui_report( mo_client->mo_called ).
+    lo_called = CAST ltcl_report( mo_client->mo_called ).
     cl_abap_unit_assert=>assert_true( lo_called->mv_cgui_called ).
     cl_abap_unit_assert=>assert_true( lo_called->mv_cgui_skip ).
 
@@ -2316,8 +2337,7 @@ CLASS ltcl_test IMPLEMENTATION.
                                         exp = `0017` ).
     cl_abap_unit_assert=>assert_initial( mo_cut->get_parameter_id( `ZCGUI_DEL` ) ).
     " and on the server
-    " memory_ctx( ) is private to z2ui5_cl_cgui_report - reached through its own type
-    z2ui5_cl_cgui_memory=>spa_load( CAST z2ui5_cl_cgui_report( lo_next )->memory_ctx( ) ).
+    z2ui5_cl_cgui_memory=>spa_load( lo_next->cgui_memory_ctx( ) ).
     cl_abap_unit_assert=>assert_equals( act = lo_next->get_parameter_id( `ZCGUI_ADD` )
                                         exp = `0017` ).
 
@@ -2331,7 +2351,7 @@ CLASS ltcl_test IMPLEMENTATION.
     init( ).
     mo_report->p_carrid = `LH`.
     event( z2ui5_cl_cgui_report=>cs_ucomm-enter ).
-    DATA(lt_variant) = mo_cut->mo_cgui_store->load( mo_cut->variant_key( ) ).
+    DATA(lt_variant) = mo_cut->mo_cgui_store->load( mo_cut->cgui_variant_key( ) ).
     cl_abap_unit_assert=>assert_true( xsdbool( line_exists( lt_variant[ name = z2ui5_cl_cgui_memory=>draft_name( ) ] ) ) ).
 
     " the next start brings it back, with Discard Draft
@@ -2353,7 +2373,7 @@ CLASS ltcl_test IMPLEMENTATION.
     lo_next_client->mv_init = abap_false.
     lo_next_client->mv_event = z2ui5_cl_cgui_report=>cs_ucomm-execute.
     lo_next->z2ui5_if_app~main( lo_next_client ).
-    lt_variant = mo_cut->mo_cgui_store->load( mo_cut->variant_key( ) ).
+    lt_variant = mo_cut->mo_cgui_store->load( mo_cut->cgui_variant_key( ) ).
     cl_abap_unit_assert=>assert_false( xsdbool( line_exists( lt_variant[ name = z2ui5_cl_cgui_memory=>draft_name( ) ] ) ) ).
 
   ENDMETHOD.
@@ -2481,12 +2501,41 @@ CLASS ltcl_test IMPLEMENTATION.
 
   ENDMETHOD.
 
+  METHOD command_field_off.
+
+    mo_cut->set_command_field( abap_false ).
+    init( ).
+    cl_abap_unit_assert=>assert_false( xsdbool( mo_client->mv_view CS `CGUI_OKCODE` ) ).
+
+  ENDMETHOD.
+
+  METHOD hide_fields_restored.
+
+    " HIDE by name: the fields of the clicked line are back in the PUBLIC
+    " attributes before at_line_selection( ) runs; a name that is no
+    " attribute is passed over
+    init( ).
+    mo_report->p_carrid = `LH`.
+    event( z2ui5_cl_cgui_report=>cs_ucomm-execute ).
+
+    DATA(lv_hide) = |{ z2ui5_cl_cgui_list=>cv_hide_fields }P_CARRID:2:UANOPE:1:xMV_SECRET:3:a:b|.
+    event( name = z2ui5_cl_cgui_list=>cs_event-line_selection
+           args = VALUE #( ( `2` ) ( lv_hide ) ) ).
+    cl_abap_unit_assert=>assert_equals( act = mo_report->mv_lsel_row
+                                        exp = 2 ).
+    cl_abap_unit_assert=>assert_equals( act = mo_report->p_carrid
+                                        exp = `UA` ).
+    cl_abap_unit_assert=>assert_equals( act = mo_report->mv_secret
+                                        exp = `a:b` ).
+
+  ENDMETHOD.
+
   METHOD command_field.
 
     mo_client->ms_get-s_config-origin = `https://host`.
     mo_client->ms_get-s_config-pathname = `/sap/bc/z2ui5`.
     mo_client->ms_get-s_config-search = `?sap-client=100&app_start=ltcl_report`.
-    mo_cut->set_command_field( ).
+    " on without a call: the command field is part of a classic report
     mo_cut->set_catalog( NEW ltcl_catalog( ) ).
     init( ).
     cl_abap_unit_assert=>assert_true( xsdbool( mo_client->mv_view CS `CGUI_OKCODE` ) ).
@@ -2962,7 +3011,7 @@ CLASS ltcl_test IMPLEMENTATION.
     cl_abap_unit_assert=>assert_true( lo_store->mt_layout[ name = `MINE` ]-is_default ).
     cl_abap_unit_assert=>assert_equals( act = mo_cut->layout_handle( )
                                         exp = `MT_ROW` ).
-    DATA(lt_catalog) = z2ui5_cl_cgui_memory=>variant_catalog( mo_cut->memory_ctx( ) ).
+    DATA(lt_catalog) = z2ui5_cl_cgui_memory=>variant_catalog( mo_cut->cgui_memory_ctx( ) ).
     cl_abap_unit_assert=>assert_false( xsdbool( line_exists( lt_catalog[ name = `#L#MINE` ] ) ) ).
 
     " the next run starts with the default layout - the switch of the test
@@ -3003,7 +3052,7 @@ CLASS ltcl_test IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = mo_cut->mv_cgui_layout
                                         exp = `MINE` ).
     " kept as a variant - but none the variant popup offers
-    DATA(lt_catalog) = z2ui5_cl_cgui_memory=>variant_catalog( mo_cut->memory_ctx( ) ).
+    DATA(lt_catalog) = z2ui5_cl_cgui_memory=>variant_catalog( mo_cut->cgui_memory_ctx( ) ).
     cl_abap_unit_assert=>assert_true( xsdbool( line_exists( lt_catalog[ name = `#L#MINE` ] ) ) ).
 
   ENDMETHOD.
@@ -3448,7 +3497,7 @@ CLASS ltcl_test IMPLEMENTATION.
     " the roundtrip of abap2UI5 between two requests: the app in its
     " container to the draft and back - what is not serializable is dropped
     " there without a word
-    DATA(lo_app) = CAST z2ui5_cl_cgui_report( roundtrip( app  = mo_cut
+    DATA(lo_app) = CAST ltcl_report( roundtrip( app  = mo_cut
                                                          step = step ) ).
 
     cl_abap_unit_assert=>assert_equals( act = lo_app->mv_cgui_screen
@@ -3551,9 +3600,9 @@ CLASS ltcl_test IMPLEMENTATION.
     mo_report->mv_alv = abap_true.
     event( z2ui5_cl_cgui_report=>cs_ucomm-execute ).
     " a public attribute: the ALV keeps its name
-    DATA(lo_app) = CAST z2ui5_cl_cgui_report( roundtrip( app  = mo_cut
+    DATA(lo_app) = CAST ltcl_report( roundtrip( app  = mo_cut
                                                          step = `ALV of an attribute` ) ).
-    DATA(lr_rows) = lo_app->alv_source( ).
+    DATA(lr_rows) = lo_app->cgui_alv_source( ).
     cl_abap_unit_assert=>assert_bound( act = lr_rows
                                        msg = `the rows of the ALV after the roundtrip` ).
     ASSIGN lr_rows->* TO <tab>.
@@ -3565,7 +3614,7 @@ CLASS ltcl_test IMPLEMENTATION.
     mo_cut->alv( VALUE ltcl_report=>ty_t_row( ( carrid = `LH` seats = 1 )
                                               ( carrid = `AA` seats = 2 )
                                               ( carrid = `UA` seats = 3 ) ) ).
-    lo_app = CAST z2ui5_cl_cgui_report( roundtrip( app  = mo_cut
+    lo_app = CAST ltcl_report( roundtrip( app  = mo_cut
                                                    step = `ALV of a copy` ) ).
     cl_abap_unit_assert=>assert_bound( act = lo_app->mr_cgui_alv
                                        msg = `the copy of the ALV after the roundtrip` ).

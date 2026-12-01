@@ -19,7 +19,7 @@ Layout, formatting and behaviour of the classic report that the list, the ALV or
 
 | Line | Classic | abap-cloud-gui |
 |---|---|---|
-| 10 | `REPORT zr2c_27_gridlocal` | the class, `INHERITING FROM z2ui5_cl_cgui_report` |
+| 10 | `REPORT zr2c_27_gridlocal` | the class, `INHERITING FROM z2ui5_cl_cgui_classic` - the classic layer of `z2ui5_cl_cgui_report` |
 | 12 | `CLASS lcl_alv DEFINITION FINAL` | locals_def |
 | 33 | `CLASS lcl_alv IMPLEMENTATION` | locals_imp |
 | 45 | `SET HANDLER on_toolbar FOR grid` | `grid->set_handler( )` - the stand-in keeps the handler and calls it for the event of the browser |

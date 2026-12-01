@@ -1,5 +1,5 @@
 CLASS z2ui5_cl_cgui_r2c_38 DEFINITION PUBLIC
-  INHERITING FROM z2ui5_cl_cgui_report
+  INHERITING FROM z2ui5_cl_cgui_classic
   FINAL
   CREATE PUBLIC.
 
@@ -36,9 +36,6 @@ CLASS z2ui5_cl_cgui_r2c_38 IMPLEMENTATION.
 
   METHOD initialization.
 
-    " the command field of the SAP GUI: transactions, /n, /o and OK codes
-    set_command_field( ).
-
     set_title( `Clean up a To-Do List` ).
 
   ENDMETHOD.
@@ -68,15 +65,15 @@ CLASS z2ui5_cl_cgui_r2c_38 IMPLEMENTATION.
     lv_answer = answer.
     IF lv_answer = '1' AND p_keep = abap_false.
       DELETE gt_todo WHERE done = abap_true.
-      list( )->new_line(
+      new_line(
           )->write( 'The tasks that are done were deleted.' ).
     ELSE.
-      list( )->new_line(
+      new_line(
           )->write( 'Nothing was deleted.' ).
     ENDIF.
-    list( )->uline( ).
+    uline( ).
     LOOP AT gt_todo INTO DATA(ls_todo).
-      list( )->new_line(
+      new_line(
           )->write_as_checkbox( ls_todo-done
           )->write( ls_todo-task ).
     ENDLOOP.

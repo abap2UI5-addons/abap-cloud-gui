@@ -1,5 +1,5 @@
 CLASS z2ui5_cl_cgui_r2c_20 DEFINITION PUBLIC
-  INHERITING FROM z2ui5_cl_cgui_report
+  INHERITING FROM z2ui5_cl_cgui_classic
   FINAL
   CREATE PUBLIC.
 
@@ -30,9 +30,6 @@ ENDCLASS.
 CLASS z2ui5_cl_cgui_r2c_20 IMPLEMENTATION.
 
   METHOD initialization.
-
-    " the command field of the SAP GUI: transactions, /n, /o and OK codes
-    set_command_field( ).
 
     set_title( `Tabs, function keys and F1` ).
     p_carrid = 'LH'.
@@ -87,7 +84,7 @@ CLASS z2ui5_cl_cgui_r2c_20 IMPLEMENTATION.
 
   METHOD start_of_selection.
 
-    list( )->new_line(
+    new_line(
         )->write( 'Airline'
         )->write( p_carrid
         )->write( 'at most'

@@ -22,15 +22,15 @@ Layout, formatting and behaviour of the classic report that the list, the ALV or
 
 | Line | Classic | abap-cloud-gui |
 |---|---|---|
-| 9 | `REPORT zr2c_16_popups` | the class, `INHERITING FROM z2ui5_cl_cgui_report` |
+| 9 | `REPORT zr2c_16_popups` | the class, `INHERITING FROM z2ui5_cl_cgui_classic` - the classic layer of `z2ui5_cl_cgui_report` |
 | 24 | `PARAMETERS p_carrid TYPE sflight-carrid DEFAULT 'LH'` | attribute `p_carrid`, `screen->parameter( )` |
 | 26 | `START-OF-SELECTION` | `start_of_selection( )` |
 | 31 | `WRITE / gs_flight-carrid` | `write( )` |
 | 31 | `WRITE gs_flight-connid` | `write( )` |
 | 31 | `WRITE gs_flight-fldate` | `write( )` |
 | 31 | `WRITE gs_flight-seatsocc` | `write( )` |
-| 32 | `HIDE gs_flight` | `list( )->hide( )` - the value of the current line, its texts hotspots; restored in `at_line_selection( )` |
-| 35 | `AT LINE-SELECTION` | `at_line_selection( row hide )` - HIDE fields restored from `hide` |
+| 32 | `HIDE gs_flight` | `list( )->hide_field( )` - the value of the current line under the name of the field, its texts hotspots; the runtime restores the field before `at_line_selection( )` |
+| 35 | `AT LINE-SELECTION` | `at_line_selection( row hide )` - the runtime restores the HIDE fields before it runs |
 | 37 | `CALL FUNCTION 'POPUP_TO_DECIDE' EXPORTING textline1 = 'Book the fli...` | `popup_to_decide( )` - the answer arrives in `on_popup_1( answer )`, where the statements after the call go on |
 | 46 | `CASE lv_answer` | `on_popup_1( answer )` - the statements after CALL FUNCTION 'POPUP_TO_DECIDE' |
 | 48 | `PERFORM book USING gs_flight` | `book( )` |

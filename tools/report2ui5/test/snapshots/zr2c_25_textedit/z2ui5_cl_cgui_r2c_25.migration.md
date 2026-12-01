@@ -12,7 +12,7 @@
 
 | Line | Classic | abap-cloud-gui |
 |---|---|---|
-| 10 | `REPORT zr2c_25_textedit` | the class, `INHERITING FROM z2ui5_cl_cgui_report` |
+| 10 | `REPORT zr2c_25_textedit` | the class, `INHERITING FROM z2ui5_cl_cgui_classic` - the classic layer of `z2ui5_cl_cgui_report` |
 | 14 | `PARAMETERS p_carrid TYPE c LENGTH 3 DEFAULT 'LH'` | attribute `p_carrid`, `screen->parameter( )` |
 | 24 | `START-OF-SELECTION` | `start_of_selection( )` |
 | 27 | `CALL SCREEN 100` | `call_screen( dynnr )` - the dynpro shows when the event block is done, what follows goes on in `after_call_screen( dynnr )` |

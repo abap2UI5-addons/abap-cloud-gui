@@ -1,5 +1,5 @@
 CLASS z2ui5_cl_cgui_r2c_33 DEFINITION PUBLIC
-  INHERITING FROM z2ui5_cl_cgui_report
+  INHERITING FROM z2ui5_cl_cgui_classic
   FINAL
   CREATE PUBLIC.
 
@@ -24,9 +24,6 @@ CLASS z2ui5_cl_cgui_r2c_33 IMPLEMENTATION.
 
   METHOD initialization.
 
-    " the command field of the SAP GUI: transactions, /n, /o and OK codes
-    set_command_field( ).
-
     set_title( `Working with Strings` ).
     p_name = 'ada   augusta  lovelace'.
 
@@ -45,26 +42,26 @@ CLASS z2ui5_cl_cgui_r2c_33 IMPLEMENTATION.
     DATA(lv_clean) = condense( p_name ).
     SPLIT lv_clean AT space INTO TABLE lt_part.
 
-    list( )->new_line(
+    new_line(
         )->write( 'Input:'
         )->write( p_name ).
-    list( )->new_line(
+    new_line(
         )->write( 'Condensed:'
         )->write( lv_clean ).
-    list( )->new_line(
+    new_line(
         )->write( 'Parts:'
         )->write( lines( lt_part ) ).
-    list( )->uline( ).
+    uline( ).
 
     LOOP AT lt_part INTO DATA(lv_part).
       DATA(lv_word) = to_upper( substring( val = lv_part len = 1 ) ) && substring( val = lv_part off = 1 ).
-      list( )->new_line(
+      new_line(
           )->write( sy-tabix
           )->write( lv_word
           )->write( strlen( lv_part ) ).
       CONCATENATE lv_initials lv_word(1) '.' INTO lv_initials.
     ENDLOOP.
-    list( )->uline( ).
+    uline( ).
 
     DATA(lv_upper) = to_upper( lv_clean ).
     DATA(lv_dashed) = lv_clean.
@@ -72,19 +69,19 @@ CLASS z2ui5_cl_cgui_r2c_33 IMPLEMENTATION.
     DATA(lv_vowels) = lv_clean.
     TRANSLATE lv_vowels USING 'aAeEiIoOuU'.
 
-    list( )->new_line(
+    new_line(
         )->write( 'Initials:'
         )->write( lv_initials ).
-    list( )->new_line(
+    new_line(
         )->write( 'Upper case:'
         )->write( lv_upper ).
-    list( )->new_line(
+    new_line(
         )->write( 'With dashes:'
         )->write( lv_dashed ).
-    list( )->new_line(
+    new_line(
         )->write( 'Vowels raised:'
         )->write( lv_vowels ).
-    list( )->new_line(
+    new_line(
         )->write( 'Reversed:'
         )->write( reverse( lv_clean ) ).
 

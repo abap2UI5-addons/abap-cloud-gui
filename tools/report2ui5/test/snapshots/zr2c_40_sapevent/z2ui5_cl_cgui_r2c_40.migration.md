@@ -19,7 +19,7 @@ Layout, formatting and behaviour of the classic report that the list, the ALV or
 
 | Line | Classic | abap-cloud-gui |
 |---|---|---|
-| 8 | `REPORT zr2c_40_sapevent` | the class, `INHERITING FROM z2ui5_cl_cgui_report` |
+| 8 | `REPORT zr2c_40_sapevent` | the class, `INHERITING FROM z2ui5_cl_cgui_classic` - the classic layer of `z2ui5_cl_cgui_report` |
 | 10 | `CLASS lcl_menu DEFINITION` | locals_def |
 | 16 | `CLASS lcl_menu IMPLEMENTATION` | locals_imp |
 | 18 | `MESSAGE \|You picked { action }\| TYPE 'S'` | `message( )` |

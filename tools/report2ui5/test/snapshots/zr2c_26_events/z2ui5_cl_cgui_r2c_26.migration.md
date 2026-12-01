@@ -19,7 +19,7 @@ Layout, formatting and behaviour of the classic report that the list, the ALV or
 
 | Line | Classic | abap-cloud-gui |
 |---|---|---|
-| 9 | `REPORT zr2c_26_events` | the class, `INHERITING FROM z2ui5_cl_cgui_report` |
+| 9 | `REPORT zr2c_26_events` | the class, `INHERITING FROM z2ui5_cl_cgui_classic` - the classic layer of `z2ui5_cl_cgui_report` |
 | 13 | `CLASS lcl_app DEFINITION` | locals_def |
 | 34 | `CLASS lcl_app IMPLEMENTATION` | locals_imp |
 | 37 | `CREATE OBJECT mo_cont EXPORTING container_name = 'CC'` | `mo_cont = NEW #( )` - the stand-in z2ui5_cl_cgui_container |

@@ -1,5 +1,5 @@
 CLASS z2ui5_cl_cgui_r2c_52 DEFINITION PUBLIC
-  INHERITING FROM z2ui5_cl_cgui_report
+  INHERITING FROM z2ui5_cl_cgui_classic
   FINAL
   CREATE PUBLIC.
 
@@ -39,9 +39,6 @@ ENDCLASS.
 CLASS z2ui5_cl_cgui_r2c_52 IMPLEMENTATION.
 
   METHOD initialization.
-
-    " the command field of the SAP GUI: transactions, /n, /o and OK codes
-    set_command_field( ).
 
     set_title( `A table control on a dynpro` ).
 
@@ -110,7 +107,7 @@ CLASS z2ui5_cl_cgui_r2c_52 IMPLEMENTATION.
     CASE dynnr.
       WHEN `0100`.
         LOOP AT gt_seat INTO gs_seat.
-          list( )->new_line(
+          new_line(
               )->write( gs_seat-connid
               )->write( gs_seat-seats ).
         ENDLOOP.

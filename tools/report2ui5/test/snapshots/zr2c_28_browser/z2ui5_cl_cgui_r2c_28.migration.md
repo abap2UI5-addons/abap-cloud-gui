@@ -12,7 +12,7 @@
 
 | Line | Classic | abap-cloud-gui |
 |---|---|---|
-| 8 | `REPORT zr2c_28_browser` | the class, `INHERITING FROM z2ui5_cl_cgui_report` |
+| 8 | `REPORT zr2c_28_browser` | the class, `INHERITING FROM z2ui5_cl_cgui_classic` - the classic layer of `z2ui5_cl_cgui_report` |
 | 17 | `PARAMETERS p_title TYPE string LOWER CASE DEFAULT 'Price list'` | attribute `p_title`, `screen->parameter( )` |
 | 18 | `PARAMETERS p_disc TYPE i DEFAULT 10` | attribute `p_disc`, `screen->parameter( )` |
 | 20 | `START-OF-SELECTION` | `start_of_selection( )` |

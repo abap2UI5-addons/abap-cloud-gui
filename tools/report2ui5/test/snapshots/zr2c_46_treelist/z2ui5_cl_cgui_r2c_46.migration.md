@@ -18,7 +18,7 @@ Layout, formatting and behaviour of the classic report that the list, the ALV or
 
 | Line | Classic | abap-cloud-gui |
 |---|---|---|
-| 7 | `REPORT zr2c_46_treelist` | the class, `INHERITING FROM z2ui5_cl_cgui_report` |
+| 7 | `REPORT zr2c_46_treelist` | the class, `INHERITING FROM z2ui5_cl_cgui_classic` - the classic layer of `z2ui5_cl_cgui_report` |
 | 12 | `START-OF-SELECTION` | `start_of_selection( )` |
 | 13 | `PERFORM add USING 1 'Airlines' ''` | `add( )` |
 | 14 | `PERFORM add USING 2 'LH' 'Lufthansa'` | `add( )` |

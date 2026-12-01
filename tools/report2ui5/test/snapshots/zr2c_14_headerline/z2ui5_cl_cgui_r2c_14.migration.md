@@ -17,7 +17,7 @@
 
 | Line | Classic | abap-cloud-gui |
 |---|---|---|
-| 9 | `REPORT zr2c_14_headerline` | the class, `INHERITING FROM z2ui5_cl_cgui_report` |
+| 9 | `REPORT zr2c_14_headerline` | the class, `INHERITING FROM z2ui5_cl_cgui_classic` - the classic layer of `z2ui5_cl_cgui_report` |
 | 11 | `TABLES sflight` | typed work area `DATA sflight TYPE sflight` |
 | 13 | `DATA BEGIN OF gt_sum OCCURS 0` | `BEGIN OF wa_gt_sum` - the structure is the work area; the table `gt_sum` is declared LIKE a table of it |
 | 19 | `DATA gt_flight TYPE sflight OCCURS 0 WITH HEADER LINE` | `DATA gt_flight ... STANDARD TABLE OF` and the work area `wa_gt_flight` - the header line is a work area |

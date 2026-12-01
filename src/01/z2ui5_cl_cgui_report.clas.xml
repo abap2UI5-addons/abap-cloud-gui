@@ -10,7 +10,6 @@
     <CLSCCINCL>X</CLSCCINCL>
     <FIXPT>X</FIXPT>
     <UNICODE>X</UNICODE>
-    <WITH_UNIT_TESTS>X</WITH_UNIT_TESTS>
    </VSEOCLASS>
    <TPOOL>
     <item>
@@ -324,12 +323,6 @@
      <KEY>059</KEY>
      <ENTRY>User parameters saved</ENTRY>
      <LENGTH>42</LENGTH>
-    </item>
-    <item>
-     <ID>I</ID>
-     <KEY>060</KEY>
-     <ENTRY>Application Log</ENTRY>
-     <LENGTH>30</LENGTH>
     </item>
     <item>
      <ID>I</ID>

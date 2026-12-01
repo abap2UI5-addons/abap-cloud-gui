@@ -22,7 +22,7 @@ Layout, formatting and behaviour of the classic report that the list, the ALV or
 
 | Line | Classic | abap-cloud-gui |
 |---|---|---|
-| 8 | `REPORT zr2c_20_tabs` | the class, `INHERITING FROM z2ui5_cl_cgui_report` |
+| 8 | `REPORT zr2c_20_tabs` | the class, `INHERITING FROM z2ui5_cl_cgui_classic` - the classic layer of `z2ui5_cl_cgui_report` |
 | 10 | `TABLES sscrfields` | dropped - sscrfields-ucomm is the ucomm of at_selection_screen_ucomm( ) |
 | 12 | `SELECTION-SCREEN FUNCTION KEY 1` | `screen->function_key( )` - a button of the toolbar raising FC01, which arrives in `at_user_command( )` (and AT SELECTION-SCREEN as sscrfields-ucomm) |
 | 13 | `SELECTION-SCREEN FUNCTION KEY 2` | `screen->function_key( )` - a button of the toolbar raising FC02, which arrives in `at_user_command( )` (and AT SELECTION-SCREEN as sscrfields-ucomm) |

@@ -1,5 +1,5 @@
 CLASS z2ui5_cl_cgui_r2c_22 DEFINITION PUBLIC
-  INHERITING FROM z2ui5_cl_cgui_report
+  INHERITING FROM z2ui5_cl_cgui_classic
   FINAL
   CREATE PUBLIC.
 
@@ -39,9 +39,6 @@ CLASS z2ui5_cl_cgui_r2c_22 IMPLEMENTATION.
 
   METHOD initialization.
 
-    " the command field of the SAP GUI: transactions, /n, /o and OK codes
-    set_command_field( ).
-
     set_title( `Upload and download` ).
 
   ENDMETHOD.
@@ -72,17 +69,17 @@ CLASS z2ui5_cl_cgui_r2c_22 IMPLEMENTATION.
       RETURN.
     ENDIF.
 
-    list( )->new_line(
+    new_line(
         )->write( 'Seats per airline' ).
-    list( )->uline( ).
+    uline( ).
     LOOP AT gt_seats INTO DATA(ls_seats).
-      list( )->new_line(
+      new_line(
           )->write( ls_seats-carrid
           )->write( ls_seats-seats ).
       gv_total = gv_total + ls_seats-seats.
     ENDLOOP.
-    list( )->uline( ).
-    list( )->new_line(
+    uline( ).
+    new_line(
         )->write( 'Total'
         )->write( gv_total ).
 

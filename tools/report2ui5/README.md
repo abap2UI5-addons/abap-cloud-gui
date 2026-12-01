@@ -202,7 +202,7 @@ becomes (abbreviated - the full class is
 
 ```abap
 CLASS z2ui5_cl_cgui_r2c_02 DEFINITION PUBLIC
-  INHERITING FROM z2ui5_cl_cgui_report
+  INHERITING FROM z2ui5_cl_cgui_classic
   FINAL
   CREATE PUBLIC.
 
@@ -248,22 +248,20 @@ CLASS z2ui5_cl_cgui_r2c_02 DEFINITION PUBLIC
         AND fldate IN @s_fldate
       INTO TABLE @gt_flight.
     LOOP AT gt_flight INTO gs_flight.
-      list( )->new_line(
+      new_line(
           )->write( val     = gs_flight-carrid
                     hotspot = abap_true
           )->write( gs_flight-connid
           )->write( gs_flight-fldate ).
-      list( )->hide( |{ gs_flight-carrid }\t{ gs_flight-connid }| ).
+      list( )->hide_field( name = `GS_FLIGHT-CARRID`
+                           val  = gs_flight-carrid
+          )->hide_field( name = `GS_FLIGHT-CONNID`
+                         val  = gs_flight-connid ).
     ENDLOOP.
 
   ENDMETHOD.
 
   METHOD at_line_selection.
-
-    " HIDE - the fields the clicked line was written with
-    SPLIT hide AT |\t| INTO TABLE DATA(lt_hide).
-    gs_flight-carrid = VALUE #( lt_hide[ 1 ] OPTIONAL ).
-    gs_flight-connid = VALUE #( lt_hide[ 2 ] OPTIONAL ).
 
     MESSAGE i003(zr2c) WITH gs_flight-carrid gs_flight-connid INTO DATA(lv_message).
     message( text = lv_message
@@ -282,7 +280,7 @@ they exist on the target system is the user's to check.
 |---|---|
 | `INCLUDE x`, `INCLUDE: x, y` | the include's source, inlined before the parse from `x.prog.abap` beside the report (or `--includes`), recursively, a chain include by include; `IF FOUND` without a file is dropped |
 | `DEFINE` ... `END-OF-DEFINITION`, a macro call | the statements of the macro at every call, with the spacing of its body; the definition and the call are not carried over |
-| `REPORT` / `PROGRAM` | the class, `INHERITING FROM z2ui5_cl_cgui_report`; `MESSAGE-ID` is the class of every short `MESSAGE e001`; the title of the text pool is `set_title( )`; `LINE-COUNT n` is `set_line_count( n )` in `initialization( )` - the runtime counts the lines of the list without header and footer, the classic `n` counted them too (noted) |
+| `REPORT` / `PROGRAM` | the class, `INHERITING FROM z2ui5_cl_cgui_classic` - the classic layer of `z2ui5_cl_cgui_report`; `MESSAGE-ID` is the class of every short `MESSAGE e001`; the title of the text pool is `set_title( )`; `LINE-COUNT n` is `set_line_count( n )` in `initialization( )` - the runtime counts the lines of the list without header and footer, the classic `n` counted them too (noted) |
 | `PARAMETERS p TYPE/LIKE ...` | a PUBLIC attribute and `screen->parameter( )`; `LIKE` a DDIC field becomes `TYPE`, `p(10)` / `TYPE c LENGTH 10` / `DECIMALS` are kept; `TYPE (name)` / `FOR (name)` of a fixed name - a literal, or a DATA with a literal VALUE nothing else names - is typed with it (`FOR` through a `DATA s_type TYPE name`) |
 | `... DEFAULT v` | `p = v.` at the top of `initialization( )` |
 | `... OBLIGATORY`, `MODIF ID m`, `NO-DISPLAY` | `obligatory`, `modif_id`, `no_display` |
@@ -336,7 +334,7 @@ they exist on the target system is the user's to check.
 | `TOP-OF-PAGE DURING LINE-SELECTION` (only output) | `top_of_page_line_selection( )` - the header of every secondary list |
 | `END-OF-PAGE` (only output) | with `LINE-COUNT n(m)`: `end_of_page( )`, the footer the runtime writes at the end of every page - the last one too, a TODO (the classic event ran when a page was full). Without footer lines the classic event never ran: dropped with a TODO |
 | `AT LINE-SELECTION` | `at_line_selection( row hide )`; `sy-lilli` / `sy-curow` become `row` |
-| `HIDE f` | `list( )->hide( f )` where the `HIDE` stands - the value as it is then, kept with the current line, whose texts become hotspots; `HIDE: a, b.` and `HIDE` statements one after the other are one call, the fields joined with a tab. A field of a table with a header line is its work area, in a method of a local class the instance's. `at_line_selection( )` restores them into their fields first, as the classic HIDE does. One set of fields per report (compared field by field), and the `HIDE` statements of a line together - else refused |
+| `HIDE f` | `list( )->hide_field( name = \`F\` val = f )` where the `HIDE` stands - the value as it is then, kept with the current line under the name of the field, whose texts become hotspots; `HIDE: a, b.` and `HIDE` statements one after the other are one chain. A field of a table with a header line is its work area, in a method of a local class the instance's. The runtime writes the fields back into the attributes of these names before `at_line_selection( )` runs, as the classic HIDE does - nothing is written for it, any fields on any line. A field that is no global of the report is refused |
 | `AT USER-COMMAND` | `at_user_command( ucomm )`; `sy-ucomm` becomes `ucomm` |
 | `WRITE [AT] [/][pos][(len)] f [COLOR c] [HOTSPOT / INTENSIFIED / INVERSE / INPUT [ON/OFF]] [NO-GAP] [UNDER g]` and the format additions `CURRENCY`, `UNIT`, `DECIMALS`, `ROUND`, `NO-ZERO`, `NO-SIGN`, `NO-GROUPING`, `LEFT-JUSTIFIED` / `CENTERED` / `RIGHT-JUSTIFIED`, `USING EDIT MASK`, `DD/MM/YYYY` and the other date formats, `TIME ZONE`, `QUICKINFO` | `write( val pos len no_gap under color hotspot intensified inverse input currency unit decimals round no_zero no_sign no_grouping justify edit_mask date_format time_zone quickinfo )` on the list (`EXPONENT` and `ENVIRONMENT TIME FORMAT` are dropped with a note), `/` is `new_line( )`; a chained `WRITE:` is one call chain. `pos` and `len` may be fields; `(*)` and `(**)` are dropped with a note. `UNDER g` takes the column `g` was written at - the `WRITE` of `g` gets `name = \`G\`` (the text of a literal). In a line with a position every item stands in a box of its width in characters, so the columns line up whatever the font |
 | `WRITE f AS CHECKBOX`, `WRITE i AS ICON` | `write_as_checkbox( )`, `write_as_icon( )`; `icon_okay`, `icon_red_light`, ... become the UI5 icon (`sap-icon://accept`, ...) |

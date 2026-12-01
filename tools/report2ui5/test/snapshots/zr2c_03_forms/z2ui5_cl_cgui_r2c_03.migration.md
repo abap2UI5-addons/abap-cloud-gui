@@ -19,7 +19,7 @@
 
 | Line | Classic | abap-cloud-gui |
 |---|---|---|
-| 7 | `REPORT zr2c_03_forms` | the class, `INHERITING FROM z2ui5_cl_cgui_report` |
+| 7 | `REPORT zr2c_03_forms` | the class, `INHERITING FROM z2ui5_cl_cgui_classic` - the classic layer of `z2ui5_cl_cgui_report` |
 | 24 | `PARAMETERS p_items TYPE i DEFAULT 5 OBLIGATORY` | attribute `p_items`, `screen->parameter( )` |
 | 25 | `PARAMETERS p_disc TYPE p LENGTH 3 DECIMALS 2 DEFAULT '0.05'` | attribute `p_disc`, `screen->parameter( )` |
 | 26 | `PARAMETERS p_vat AS CHECKBOX DEFAULT 'X'` | attribute `p_vat`, `screen->checkbox( )` |
@@ -36,7 +36,7 @@
 | 73 | `IF ls_item-quantity IN lr_big` | `z2ui5_cl_utk_util_context=>range_check( val range )` - IN outside ABAP SQL |
 | 84 | `FORM output` | private method `output( )` |
 | 87 | `PERFORM write_item USING ls_item` | `write_item( )` |
-| 89 | `ULINE` | `list( )->uline( )` |
+| 89 | `ULINE` | `uline( )` |
 | 90 | `WRITE / 'Net:'` | `write( )` |
 | 90 | `WRITE gv_net` | `write( )` |
 | 91 | `WRITE / 'Gross:'` | `write( )` |
