@@ -502,13 +502,6 @@ CLASS z2ui5_cl_cgui_frontend DEFINITION PUBLIC FINAL CREATE PRIVATE.
       RETURNING
         VALUE(result) TYPE d.
 
-    "! a time as HH:MM:SS (AM/PM too) or HHMMSS - initial when it is none
-    CLASS-METHODS text_to_time
-      IMPORTING
-        text          TYPE string
-      RETURNING
-        VALUE(result) TYPE t.
-
     "! the runs of digits of text, in their order
     CLASS-METHODS digit_groups
       IMPORTING
@@ -911,7 +904,7 @@ CLASS z2ui5_cl_cgui_frontend IMPLEMENTATION.
       WHEN cl_abap_typedescr=>typekind_date.
         cell = text_to_date( text ).
       WHEN cl_abap_typedescr=>typekind_time.
-        cell = text_to_time( text ).
+        cell = z2ui5_cl_utk_util_context=>conv_string_to_time( text ).
       WHEN OTHERS.
         TRY.
             cell = text.
@@ -967,53 +960,6 @@ CLASS z2ui5_cl_cgui_frontend IMPLEMENTATION.
     lv_n2_month = lv_month.
     lv_n2_day = lv_day.
     result = |{ lv_year }{ lv_n2_month }{ lv_n2_day }|.
-
-  ENDMETHOD.
-
-  METHOD text_to_time.
-
-    DATA lv_hour      TYPE i.
-    DATA lv_minute    TYPE i.
-    DATA lv_second    TYPE i.
-    DATA lv_n2_hour   TYPE n LENGTH 2.
-    DATA lv_n2_minute TYPE n LENGTH 2.
-    DATA lv_n2_second TYPE n LENGTH 2.
-
-    DATA(lt_group) = digit_groups( text ).
-    DATA(lv_first) = VALUE string( lt_group[ 1 ] OPTIONAL ).
-    IF lines( lt_group ) = 1 AND strlen( lv_first ) = 6.
-      lv_hour = substring( val = lv_first len = 2 ).
-      lv_minute = substring( val = lv_first off = 2 len = 2 ).
-      lv_second = substring( val = lv_first off = 4 len = 2 ).
-    ELSEIF lines( lt_group ) = 2 OR lines( lt_group ) = 3.
-      LOOP AT lt_group INTO DATA(lv_group).
-        IF strlen( lv_group ) > 2.
-          RETURN.
-        ENDIF.
-      ENDLOOP.
-      lv_hour = lt_group[ 1 ].
-      lv_minute = lt_group[ 2 ].
-      IF lines( lt_group ) = 3.
-        lv_second = lt_group[ 3 ].
-      ENDIF.
-      " a 12-hour format
-      DATA(lv_upper) = to_upper( text ).
-      IF lv_upper CS `PM` AND lv_hour < 12.
-        lv_hour = lv_hour + 12.
-      ELSEIF lv_upper CS `AM` AND lv_hour = 12.
-        lv_hour = 0.
-      ENDIF.
-    ELSE.
-      RETURN.
-    ENDIF.
-
-    IF lv_hour > 23 OR lv_minute > 59 OR lv_second > 59.
-      RETURN.
-    ENDIF.
-    lv_n2_hour = lv_hour.
-    lv_n2_minute = lv_minute.
-    lv_n2_second = lv_second.
-    result = |{ lv_n2_hour }{ lv_n2_minute }{ lv_n2_second }|.
 
   ENDMETHOD.
 

@@ -149,129 +149,23 @@ CLASS z2ui5_cl_cgui_variant IMPLEMENTATION.
 
   METHOD values_get.
 
-    FIELD-SYMBOLS <attri> TYPE any.
-    FIELD-SYMBOLS <range> TYPE ANY TABLE.
-
-    LOOP AT names INTO DATA(lv_name).
-      UNASSIGN <attri>.
-      ASSIGN app->(lv_name) TO <attri>.
-      IF <attri> IS NOT ASSIGNED.
-        CONTINUE.
-      ENDIF.
-
-      IF cl_abap_typedescr=>describe_by_data( <attri> )->kind = cl_abap_typedescr=>kind_table.
-        ASSIGN <attri> TO <range>.
-        INSERT LINES OF range_lines_get( name  = lv_name
-                                         range = <range> ) INTO TABLE result.
-      ELSE.
-        INSERT VALUE #( name = lv_name
-                        kind = cs_kind-parameter
-                        low  = <attri> ) INTO TABLE result.
-      ENDIF.
-    ENDLOOP.
+    result = z2ui5_cl_utk_var_store=>values_of_object( app   = app
+                                                       names = names ).
 
   ENDMETHOD.
 
   METHOD range_lines_get.
 
-    FIELD-SYMBOLS <line> TYPE any.
-    FIELD-SYMBOLS <comp> TYPE any.
-    DATA ls_value TYPE ty_s_value.
-
-    LOOP AT range ASSIGNING <line>.
-      CLEAR ls_value.
-      ls_value-name = name.
-      ls_value-kind = cs_kind-select_option.
-      UNASSIGN <comp>.
-      ASSIGN COMPONENT `SIGN` OF STRUCTURE <line> TO <comp>.
-      IF <comp> IS ASSIGNED.
-        ls_value-sign = <comp>.
-      ENDIF.
-      UNASSIGN <comp>.
-      ASSIGN COMPONENT `OPTION` OF STRUCTURE <line> TO <comp>.
-      IF <comp> IS ASSIGNED.
-        ls_value-option = <comp>.
-      ENDIF.
-      UNASSIGN <comp>.
-      ASSIGN COMPONENT `LOW` OF STRUCTURE <line> TO <comp>.
-      IF <comp> IS ASSIGNED.
-        ls_value-low = <comp>.
-      ENDIF.
-      UNASSIGN <comp>.
-      ASSIGN COMPONENT `HIGH` OF STRUCTURE <line> TO <comp>.
-      IF <comp> IS ASSIGNED.
-        ls_value-high = <comp>.
-      ENDIF.
-      UNASSIGN <comp>.
-      INSERT ls_value INTO TABLE result.
-    ENDLOOP.
-
-    IF result IS INITIAL.
-      INSERT VALUE #( name = name
-                      kind = cs_kind-select_option ) INTO TABLE result.
-    ENDIF.
+    result = z2ui5_cl_utk_var_store=>values_of_range( name  = name
+                                                      range = range ).
 
   ENDMETHOD.
 
   METHOD values_set.
 
-    FIELD-SYMBOLS <attri> TYPE any.
-    FIELD-SYMBOLS <range> TYPE STANDARD TABLE.
-    DATA lv_last   TYPE string.
-
-    DATA ls_value TYPE ty_s_value.
-
-    LOOP AT values INTO ls_value.
-      DATA(lr_value) = REF #( ls_value ).
-      IF ls_value-dynamic IS NOT INITIAL.
-        ls_value-low = dynamic_date( ls_value-dynamic ).
-      ENDIF.
-      IF ls_value-dynamic_high IS NOT INITIAL.
-        ls_value-high = dynamic_date( ls_value-dynamic_high ).
-      ENDIF.
-      UNASSIGN <attri>.
-      ASSIGN app->(lr_value->name) TO <attri>.
-      IF <attri> IS NOT ASSIGNED.
-        CONTINUE.
-      ENDIF.
-
-      TRY.
-          " the attribute decides whether the value is a parameter or a
-          " range line - SUBMIT ... WITH p = v names a select-option like a
-          " parameter, and a caller does not know the called report
-          IF cl_abap_typedescr=>describe_by_data( <attri> )->kind <> cl_abap_typedescr=>kind_table.
-            IF lr_value->kind = cs_kind-parameter OR lr_value->sign IS NOT INITIAL.
-              <attri> = lr_value->low.
-            ENDIF.
-            CONTINUE.
-          ENDIF.
-
-          ASSIGN <attri> TO <range>.
-          " the first line of a select-option clears it
-          IF lr_value->name <> lv_last.
-            CLEAR <range>.
-            lv_last = lr_value->name.
-          ENDIF.
-          IF lr_value->kind = cs_kind-parameter.
-            IF lr_value->sign IS INITIAL.
-              lr_value->sign = `I`.
-            ENDIF.
-            IF lr_value->option IS INITIAL.
-              lr_value->option = `EQ`.
-            ENDIF.
-          ENDIF.
-          IF lr_value->sign IS INITIAL.
-            CONTINUE.
-          ENDIF.
-
-          z2ui5_cl_utk_pop_range=>line_append( EXPORTING sign   = lr_value->sign
-                                                      option = lr_value->option
-                                                      low    = lr_value->low
-                                                      high   = lr_value->high
-                                            CHANGING  range  = <range> ).
-        CATCH cx_root ##NO_HANDLER.
-      ENDTRY.
-    ENDLOOP.
+    " the dynamic dates of the values resolved on today
+    z2ui5_cl_utk_var_store=>values_to_object( app    = app
+                                              values = values ).
 
   ENDMETHOD.
 
@@ -357,55 +251,13 @@ CLASS z2ui5_cl_cgui_variant IMPLEMENTATION.
 
   METHOD dynamic_date.
 
-    DATA lv_offset TYPE i.
-
-    DATA(lv_today) = today.
-    IF lv_today IS INITIAL.
-      lv_today = sy-datum.
+    " ui-kit resolves them - it knows a year (YEAR, YEAR-1) too, which is
+    " no date
+    DATA(lv_value) = z2ui5_cl_utk_var_store=>dynamic_value( dynamic = dynamic
+                                                            today   = today ).
+    IF strlen( lv_value ) = 8.
+      result = lv_value.
     ENDIF.
-    DATA(lv_dynamic) = to_upper( condense( dynamic ) ).
-
-    IF lv_dynamic CP |{ cs_dynamic-today }*|.
-      DATA(lv_rest) = substring( val = lv_dynamic
-                                 off = strlen( cs_dynamic-today ) ).
-      IF lv_rest IS INITIAL.
-        result = lv_today.
-        RETURN.
-      ENDIF.
-      TRY.
-          lv_offset = condense( substring( val = lv_rest off = 1 ) ).
-        CATCH cx_root.
-          RETURN.
-      ENDTRY.
-      CASE lv_rest(1).
-        WHEN `+`.
-          result = lv_today + lv_offset.
-        WHEN `-`.
-          result = lv_today - lv_offset.
-      ENDCASE.
-      RETURN.
-    ENDIF.
-
-    CASE lv_dynamic.
-      WHEN cs_dynamic-month_start.
-        result = |{ lv_today(6) }01|.
-      WHEN cs_dynamic-month_end.
-        result = |{ lv_today(6) }01|.
-        result = result + 31.
-        result = |{ result(6) }01|.
-        result = result - 1.
-      WHEN cs_dynamic-prev_month_start.
-        result = |{ lv_today(6) }01|.
-        result = result - 1.
-        result = |{ result(6) }01|.
-      WHEN cs_dynamic-prev_month_end.
-        result = |{ lv_today(6) }01|.
-        result = result - 1.
-      WHEN cs_dynamic-year_start.
-        result = |{ lv_today(4) }0101|.
-      WHEN cs_dynamic-year_end.
-        result = |{ lv_today(4) }1231|.
-    ENDCASE.
 
   ENDMETHOD.
 
@@ -451,12 +303,7 @@ CLASS z2ui5_cl_cgui_variant IMPLEMENTATION.
 
   METHOD json_escape.
 
-    " the backslash first, or it would escape the escapes added after it
-    result = replace( val = val    sub = `\`  with = `\\` occ = 0 ).
-    result = replace( val = result sub = |\n| with = `\n`  occ = 0 ).
-    result = replace( val = result sub = |\r| with = `\r`  occ = 0 ).
-    result = replace( val = result sub = |\t| with = `\t`  occ = 0 ).
-    result = replace( val = result sub = `"`  with = `\"`  occ = 0 ).
+    result = z2ui5_cl_utk_util_context=>c_escape_json( val ).
 
   ENDMETHOD.
 

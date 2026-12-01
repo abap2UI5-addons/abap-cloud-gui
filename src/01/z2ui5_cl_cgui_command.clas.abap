@@ -267,38 +267,8 @@ CLASS z2ui5_cl_cgui_command IMPLEMENTATION.
 
   METHOD url_decode.
 
-    DATA lv_hex  TYPE x LENGTH 1.
-    DATA lv_xstr TYPE xstring.
-    DATA lv_char TYPE xstring.
-
-    result = replace( val = val sub = `+` with = ` ` occ = 0 ).
-    IF result NA `%`.
-      RETURN.
-    ENDIF.
-
-    " %XX are the bytes of UTF-8
-    DATA(lv_in) = result.
-    DATA(lv_len) = strlen( lv_in ).
-    DATA(lv_pos) = 0.
-    WHILE lv_pos < lv_len.
-      IF lv_in+lv_pos(1) = `%` AND lv_pos + 3 <= lv_len.
-        DATA(lv_digits) = to_upper( substring( val = lv_in off = lv_pos + 1 len = 2 ) ).
-        IF lv_digits CO `0123456789ABCDEF`.
-          lv_hex = lv_digits.
-          CONCATENATE lv_xstr lv_hex INTO lv_xstr IN BYTE MODE.
-          lv_pos = lv_pos + 3.
-          CONTINUE.
-        ENDIF.
-      ENDIF.
-      lv_char = z2ui5_cl_utk_util_context=>conv_get_xstring_by_string( substring( val = lv_in off = lv_pos len = 1 ) ).
-      CONCATENATE lv_xstr lv_char INTO lv_xstr IN BYTE MODE.
-      lv_pos = lv_pos + 1.
-    ENDWHILE.
-
-    DATA(lv_text) = z2ui5_cl_utk_util_context=>conv_get_string_by_xstring( lv_xstr ).
-    IF lv_text IS NOT INITIAL.
-      result = lv_text.
-    ENDIF.
+    " %XX are the bytes of UTF-8, a plus is a blank
+    result = z2ui5_cl_utk_util_context=>url_decode( val ).
 
   ENDMETHOD.
 

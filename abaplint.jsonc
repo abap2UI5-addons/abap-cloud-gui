@@ -31,7 +31,7 @@
       "url": "https://github.com/abap2UI5-addons/ui-toolkit",
       "branch": "main",
       "folder": "/ui-kit",
-      "files": "/src/{00/**/*.*,03/z2ui5_{cl_utk_var_store,cl_utk_var_sel,cl_utk_var_pop_edit,if_utk_var_source,utk_s_var_head}.*,02/z2ui5_{cl_utk_layo_store,cl_utk_layo_db,utk1,utk_s_layo_pos}.*,01/z2ui5_{cl_utk_pop_confirm,cl_utk_pop_decide,cl_utk_pop_inform,cl_utk_pop_values,cl_utk_pop_show_tr,cl_utk_pop_file_ul,cl_utk_pop_select,cl_utk_pop_range}.*}"
+      "files": "/src/{00/**/*.*,03/z2ui5_{cl_utk_var_store,cl_utk_var_sel,cl_utk_var_pop_edit,if_utk_var_source,utk_s_var_head}.*,02/z2ui5_{cl_utk_layo_store,cl_utk_layo_db,utk1,utk_s_layo_pos}.*,01/z2ui5_{cl_utk_pop_confirm,cl_utk_pop_decide,cl_utk_pop_inform,cl_utk_pop_values,cl_utk_pop_show_tr,cl_utk_pop_file_ul,cl_utk_pop_select,cl_utk_pop_range,cl_utk_pop_messages,cl_utk_pop_popover}.*}"
     }
   ],
   "syntax": {

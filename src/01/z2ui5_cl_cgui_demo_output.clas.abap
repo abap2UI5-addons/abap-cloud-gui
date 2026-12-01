@@ -134,13 +134,6 @@ CLASS z2ui5_cl_cgui_demo_output DEFINITION PUBLIC FINAL CREATE PRIVATE.
       RETURNING
         VALUE(result) TYPE string.
 
-    "! the text of html - without its tags
-    CLASS-METHODS text_of_html
-      IMPORTING
-        html          TYPE csequence
-      RETURNING
-        VALUE(result) TYPE string.
-
     "! the names of the columns of a line: its components, or the line itself
     CLASS-METHODS columns_of
       IMPORTING
@@ -335,41 +328,7 @@ CLASS z2ui5_cl_cgui_demo_output IMPLEMENTATION.
 
   METHOD z2ui5_if_cgui_demo_output~write_html.
 
-    output = z2ui5_if_cgui_demo_output~write_text( text_of_html( html ) ).
-
-  ENDMETHOD.
-
-  METHOD text_of_html.
-
-    " the text between the tags - a line ends at a break, the end of a
-    " paragraph, a heading, a row or an item
-    DATA(lv_html) = CONV string( html ).
-    DATA(lv_at) = 0.
-    WHILE lv_at < strlen( lv_html ).
-      DATA(lv_open) = find( val = lv_html sub = `<` off = lv_at ).
-      IF lv_open < 0.
-        result = result && substring( val = lv_html off = lv_at ).
-        EXIT.
-      ENDIF.
-      result = result && substring( val = lv_html off = lv_at len = lv_open - lv_at ).
-      DATA(lv_close) = find( val = lv_html sub = `>` off = lv_open ).
-      IF lv_close < 0.
-        EXIT.
-      ENDIF.
-      DATA(lv_tag) = to_lower( substring( val = lv_html off = lv_open + 1 len = lv_close - lv_open - 1 ) ).
-      SPLIT lv_tag AT ` ` INTO lv_tag DATA(lv_rest) ##NEEDED.
-      CASE lv_tag.
-        WHEN `br` OR `br/` OR `/p` OR `/div` OR `/tr` OR `/li` OR `/h1` OR `/h2` OR `/h3` OR `/h4` OR `/h5` OR `/h6`.
-          result = result && cl_abap_char_utilities=>newline.
-        WHEN OTHERS.
-          result = result && ` `.
-      ENDCASE.
-      lv_at = lv_close + 1.
-    ENDWHILE.
-    result = replace( val  = result
-                      sub  = `&nbsp;`
-                      with = ` `
-                      occ  = 0 ).
+    output = z2ui5_if_cgui_demo_output~write_text( z2ui5_cl_utk_util_context=>c_html_to_text( html ) ).
 
   ENDMETHOD.
 
