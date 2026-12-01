@@ -639,9 +639,10 @@ Known limitations:
   `I CP` — use `z2ui5_cl_utk_util_context=>range_check( )` for internal tables if
   the report must also run there. On an SAP system `IN` and
   `SELECT ... WHERE ... IN` work as usual.
-- `WRITE ... CURRENCY` takes the decimals of the currency from ISO 4217,
-  `UNIT` formats the number as it is — `TCURX` and `T006` are not released on
-  ABAP Cloud. Print is a PDF in the browser, not a spool request.
+- `WRITE ... CURRENCY` takes the decimals of the currency from the system
+  (`TCURX` on premise, `I_Currency` on ABAP Cloud) and from ISO 4217 where
+  neither can be read; `UNIT` formats the number as it is — `T006` is not
+  released on ABAP Cloud. Print is a PDF in the browser, not a spool request.
 - Value tables are read on premise only — on ABAP Cloud the DDIC is not
   read, and the standard F4 is the domain's fixed values.
 - `alv( )` binds a PUBLIC attribute directly; any other table - a local of

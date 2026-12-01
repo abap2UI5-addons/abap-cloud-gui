@@ -21,6 +21,25 @@ release.
   table `Z2UI5_UTK1` (ui-kit dropped `Z2UI5_UTK2` and `Z2UI5_UTK3` on
   2026-11-29); the abaplint globs and the objects of `scripts/ui-kit.mjs` name
   what its stores need now (`z2ui5_cl_utk_layo_db`, `z2ui5_cl_utk_var_sel`, ...).
+- More of the runtime's own helpers are ui-kit's and abap-util's: the sort of
+  the grid over several columns (`itab_sort_index( )`, `itab_sort_by_order( )`),
+  the edit mask of `WRITE` (`text_edit_mask( )`), a time read from a text
+  (`conv_string_to_time( )`), the text of an HTML fragment
+  (`c_html_to_text( )`), a CSV cell (`csv_escape_cell( )`) and the URL and JSON
+  escapes (`url_decode( )`, `c_escape_json( )`). The values of a variant are
+  read from and written into the fields of the screen by
+  `z2ui5_cl_utk_var_store=>values_of_object( )` / `values_to_object( )`, a
+  dynamic date is resolved by its `dynamic_value( )`;
+  `z2ui5_cl_cgui_variant=>values_get( )`, `values_set( )`, `range_lines_get( )`,
+  `dynamic_date( )` and `json_escape( )` and `z2ui5_cl_cgui_command=>url_decode( )`
+  stay and call them.
+- `WRITE ... CURRENCY` takes the decimals of a currency from the system
+  (`currency_get_decimals( )`: `TCURX` on premise, `I_Currency` on ABAP Cloud)
+  and from ISO 4217 only where neither can be read. It was ISO 4217 everywhere:
+  a currency the system keeps with other decimals is written with those now.
+- `log_display( )` shows the log in ui-kit's message popup
+  (`z2ui5_cl_utk_pop_messages`): every message with the icon of its type. It
+  was a list to select from.
 
 **Popups, selection variants and ALV layouts are ui-kit's** (breaking)
 

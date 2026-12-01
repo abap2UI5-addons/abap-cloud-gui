@@ -2257,11 +2257,18 @@ CLASS ltcl_test IMPLEMENTATION.
                                         exp = 2 ).
     cl_abap_unit_assert=>assert_false( mo_cut->mv_cgui_stop ).
 
-    " the log as a popup
+    " the log as a popup - ui-kit's message popup, a message a row with
+    " its type as UI5 names it
     mo_cut->log_display( lo_bapi ).
-    DATA lo_popup TYPE REF TO z2ui5_cl_utk_pop_select.
+    DATA lo_popup TYPE REF TO z2ui5_cl_utk_pop_messages.
     lo_popup ?= mo_client->mo_called.
     cl_abap_unit_assert=>assert_bound( lo_popup ).
+    cl_abap_unit_assert=>assert_equals( act = lines( lo_popup->mt_msg )
+                                        exp = 2 ).
+    cl_abap_unit_assert=>assert_equals( act = lo_popup->mt_msg[ 1 ]-type
+                                        exp = `Warning` ).
+    cl_abap_unit_assert=>assert_equals( act = lo_popup->mt_msg[ 2 ]-title
+                                        exp = `Flight LH 400` ).
 
   ENDMETHOD.
 

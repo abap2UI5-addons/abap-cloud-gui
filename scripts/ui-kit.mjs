@@ -74,6 +74,8 @@ export const UI_KIT_OBJECTS = [
   "01/z2ui5_cl_utk_pop_file_ul.clas",
   "01/z2ui5_cl_utk_pop_select.clas",
   "01/z2ui5_cl_utk_pop_range.clas",
+  "01/z2ui5_cl_utk_pop_messages.clas",
+  "01/z2ui5_cl_utk_pop_popover.clas",
   "03/z2ui5_cl_utk_var_store.clas",
   "03/z2ui5_cl_utk_var_sel.clas",
   "03/z2ui5_cl_utk_var_pop_edit.clas",

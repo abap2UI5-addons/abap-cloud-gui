@@ -545,24 +545,6 @@ CLASS z2ui5_cl_cgui_list DEFINITION PUBLIC FINAL CREATE PUBLIC.
       RETURNING
         VALUE(result) TYPE string.
 
-    "! the decimals of a currency as ISO 4217 has them - 2 for every
-    "! currency but the ones with 0 or 3
-    CLASS-METHODS currency_decimals
-      IMPORTING
-        currency      TYPE clike
-      RETURNING
-        VALUE(result) TYPE i.
-
-    "! USING EDIT MASK mask - every _ takes the next character of the value,
-    "! from the right after RR; ==ALPHA drops the leading zeros, the other
-    "! conversion exits leave the value as it is
-    CLASS-METHODS edit_mask_apply
-      IMPORTING
-        val           TYPE any
-        mask          TYPE clike
-      RETURNING
-        VALUE(result) TYPE string.
-
     "! the date val in format (cs_date_format) - as the classic additions:
     "! DD/MM/YY and MM/DD/YY (DD/MM/YYYY and MM/DD/YYYY) both in the order and
     "! with the separator of the user's date format, the year with 2 (4)
@@ -1116,7 +1098,7 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
         " the options of WRITE ... TO as string templates - WRITE TO is not
         " part of ABAP Cloud
         IF edit_mask IS NOT INITIAL.
-          result = edit_mask_apply( val  = val
+          result = z2ui5_cl_utk_util_context=>text_edit_mask( val  = val
                                     mask = edit_mask ).
         ELSEIF date_format IS NOT INITIAL AND lv_kind = cl_abap_typedescr=>typekind_date.
           lv_date = val.
@@ -1140,7 +1122,7 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
           " count. The decimals as ISO 4217 has them: TCURX is not released
           " on ABAP Cloud, and the CURRENCY of a string template is not in
           " the transpiled runtime
-          DATA(lv_cur_decimals) = currency_decimals( currency ).
+          DATA(lv_cur_decimals) = z2ui5_cl_utk_util_context=>currency_get_decimals( currency ).
           " IF, not COND: abaplint's 7.02 downport runs the cast of a COND result for every kind
           DATA(lv_own_decimals) = 0.
           IF lv_kind = cl_abap_typedescr=>typekind_packed.
@@ -1209,84 +1191,6 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
     IF no_sign = abap_true AND lv_numeric = abap_true.
       result = replace( val = result sub = `-` with = `` occ = 0 ).
     ENDIF.
-
-  ENDMETHOD.
-
-  METHOD currency_decimals.
-
-    DATA(lv_currency) = to_upper( condense( currency ) ).
-    CASE lv_currency.
-      WHEN `BIF` OR `CLP` OR `DJF` OR `GNF` OR `ISK` OR `JPY` OR `KMF` OR `KRW` OR `PYG`
-          OR `RWF` OR `UGX` OR `UYI` OR `VND` OR `VUV` OR `XAF` OR `XOF` OR `XPF`.
-        result = 0.
-      WHEN `BHD` OR `IQD` OR `JOD` OR `KWD` OR `LYD` OR `OMR` OR `TND`.
-        result = 3.
-      WHEN OTHERS.
-        result = 2.
-    ENDCASE.
-
-  ENDMETHOD.
-
-  METHOD edit_mask_apply.
-
-    DATA lt_char TYPE string_table.
-    DATA lv_pos  TYPE i.
-
-    DATA(lv_value) = |{ val }|.
-    DATA(lv_mask) = |{ mask }|.
-
-    IF strlen( lv_mask ) > 2 AND substring( val = lv_mask len = 2 ) = `==`.
-      IF to_upper( substring( val = lv_mask off = 2 ) ) = `ALPHA`.
-        result = |{ lv_value ALPHA = OUT }|.
-      ELSE.
-        result = lv_value.
-      ENDIF.
-      RETURN.
-    ENDIF.
-
-    DATA(lv_right) = abap_false.
-    IF strlen( lv_mask ) >= 2.
-      DATA(lv_prefix) = to_upper( substring( val = lv_mask len = 2 ) ).
-      IF lv_prefix = `LL` OR lv_prefix = `RR`.
-        lv_right = xsdbool( lv_prefix = `RR` ).
-        lv_mask = substring( val = lv_mask off = 2 ).
-      ENDIF.
-    ENDIF.
-
-    DATA(lv_mask_len) = strlen( lv_mask ).
-    DATA(lv_value_len) = strlen( lv_value ).
-    IF lv_right = abap_false.
-      lv_pos = 0.
-      DO lv_mask_len TIMES.
-        DATA(lv_index) = sy-index - 1.
-        DATA(lv_char) = substring( val = lv_mask off = lv_index len = 1 ).
-        IF lv_char = `_`.
-          IF lv_pos < lv_value_len.
-            lv_char = substring( val = lv_value off = lv_pos len = 1 ).
-          ELSE.
-            lv_char = ` `.
-          ENDIF.
-          lv_pos = lv_pos + 1.
-        ENDIF.
-        INSERT lv_char INTO TABLE lt_char.
-      ENDDO.
-    ELSE.
-      lv_pos = lv_value_len.
-      DO lv_mask_len TIMES.
-        lv_index = lv_mask_len - sy-index.
-        lv_char = substring( val = lv_mask off = lv_index len = 1 ).
-        IF lv_char = `_`.
-          lv_pos = lv_pos - 1.
-          IF lv_pos >= 0.
-            lv_char = substring( val = lv_value off = lv_pos len = 1 ).
-          ELSE.
-            lv_char = ` `.
-          ENDIF.
-        ENDIF.
-        INSERT lv_char INTO lt_char INDEX 1.
-      ENDDO.
-    ENDIF.
-    result = shift_right( val = shift_left( val = concat_lines_of( lt_char ) sub = ` ` ) sub = ` ` ).
 
   ENDMETHOD.
 

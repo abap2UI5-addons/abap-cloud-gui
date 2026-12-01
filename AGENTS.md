@@ -49,7 +49,8 @@ and downportable to 7.02. Report and class generation runs in Node only
   `_values`, `_inform` (the F1 help), `_select` (the value help, the variant
   catalog), `_range` (the multiple selection), `_file_ul` (the upload) and
   `_show_tr` (the transport request), every one created by
-  `z2ui5_cl_cgui_popup` with this addon's texts and the report's event; and
+  `z2ui5_cl_cgui_popup` with this addon's texts and the report's event,
+  and `_messages` with its `_popover` (the log of `log_display( )`); and
   the two stores: `z2ui5_cl_utk_var_store` of its
   `src/03` (var) (the selection variants, with `_var_sel`, `_var_pop_edit`,
   `z2ui5_if_utk_var_source`, `z2ui5_utk_s_var_head`) and
@@ -211,8 +212,10 @@ toolbar and the grid are not frozen.
   test (in ui-kit) writes the tables.
 - **ABAP Cloud has no `WRITE ... TO`, no spool, no SAP memory, no background
   job API that is also on 7.02.** The list formats with string templates
-  (an edit mask by hand, the date formats from the user's separator, a
-  currency's decimals from ISO 4217 - TCURX is not released); Print hands the
+  (the edit mask `text_edit_mask( )` of ui-kit's util context, the date
+  formats from the user's separator, a currency's decimals from
+  `currency_get_decimals( )` - TCURX on premise, I_Currency on ABAP Cloud,
+  ISO 4217 where neither can be read, as in the transpiled runtime); Print hands the
   output to the browser as a text file; SET / GET PARAMETER ID live in the
   browser's local storage; `cgui_run_in_background( )` runs a report without
   a browser, from an application job of the customer's. UTF-8, base64 and
@@ -220,8 +223,8 @@ toolbar and the grid are not frozen.
   the codepage classes named as strings, as abap2UI5 does it.
 - **The transpiled runtime differs - write what runs on both.** `CREATE DATA
   r LIKE tab` copies the rows along (`CLEAR` the new table); `SORT ... BY
-  (otab)` and `SORT ... BY (name)` sort nothing (the ALV sorts with a merge
-  sort of its own); `WIDTH`/`ALIGN`/`PAD` and `CURRENCY` of a string template
+  (otab)` and `SORT ... BY (name)` sort nothing (the ALV sorts with the merge
+  sort of ui-kit's util context, `itab_sort_index( )`); `WIDTH`/`ALIGN`/`PAD` and `CURRENCY` of a string template
   are ignored or not implemented (`z2ui5_cl_utk_util_context=>text_align( )`, a
   NUMC); `cl_abap_structdescr=>get( )` and `cl_abap_tabledescr=>get( )` are
   stubs (`create( )`); a parameter named like a reserved JavaScript word

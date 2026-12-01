@@ -4906,24 +4906,13 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
   METHOD log_display.
 
-    TYPES:
-      BEGIN OF ty_s_row,
-        type TYPE c LENGTH 1,
-        text TYPE c LENGTH 220,
-      END OF ty_s_row.
-    DATA lt_row TYPE STANDARD TABLE OF ty_s_row WITH EMPTY KEY.
-
     IF log IS NOT BOUND OR client IS NOT BOUND.
       RETURN.
     ENDIF.
-    LOOP AT log->get( ) INTO DATA(ls_message).
-      INSERT VALUE #( type = ls_message-type
-                      text = ls_message-text ) INTO TABLE lt_row.
-    ENDLOOP.
     mv_cgui_nav = abap_true.
-    client->nav_app_call( z2ui5_cl_cgui_popup=>select(
-        tab   = lt_row
-        title = COND string( WHEN title IS INITIAL THEN 'Application Log'(060) ELSE title ) ) ).
+    client->nav_app_call( z2ui5_cl_utk_pop_messages=>factory(
+        i_messages = log->get( )
+        i_title    = COND string( WHEN title IS INITIAL THEN 'Application Log'(060) ELSE title ) ) ).
 
   ENDMETHOD.
 

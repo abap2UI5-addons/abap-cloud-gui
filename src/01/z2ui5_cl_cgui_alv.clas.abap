@@ -1211,14 +1211,6 @@ CLASS z2ui5_cl_cgui_alv DEFINITION PUBLIC FINAL CREATE PUBLIC.
       CHANGING
         tab TYPE STANDARD TABLE.
 
-    "! the row numbers of tab in index in order - a merge sort, stable
-    CLASS-METHODS index_sort
-      IMPORTING
-        tab   TYPE STANDARD TABLE
-        order TYPE abap_sortorder_tab
-      CHANGING
-        index TYPE ty_t_index.
-
     "! the filter of a column menu as filters of the grid: a group of
     "! conditions on one column is its multiple selection
     METHODS window_filter
@@ -1226,16 +1218,6 @@ CLASS z2ui5_cl_cgui_alv DEFINITION PUBLIC FINAL CREATE PUBLIC.
         tab           TYPE STANDARD TABLE
       RETURNING
         VALUE(result) TYPE ty_t_filter.
-
-    "! is row a of tab before row b in order
-    CLASS-METHODS rows_less
-      IMPORTING
-        tab           TYPE STANDARD TABLE
-        order         TYPE abap_sortorder_tab
-        a             TYPE i
-        b             TYPE i
-      RETURNING
-        VALUE(result) TYPE abap_bool.
 
     METHODS column_editable
       IMPORTING
@@ -1342,13 +1324,6 @@ CLASS z2ui5_cl_cgui_alv DEFINITION PUBLIC FINAL CREATE PUBLIC.
       IMPORTING
         val           TYPE any
         comp          TYPE z2ui5_cl_utk_util_context=>ty_s_comp
-      RETURNING
-        VALUE(result) TYPE string.
-
-    CLASS-METHODS csv_escape
-      IMPORTING
-        val           TYPE string
-        separator     TYPE string
       RETURNING
         VALUE(result) TYPE string.
 
@@ -2907,120 +2882,10 @@ CLASS z2ui5_cl_cgui_alv IMPLEMENTATION.
 
   METHOD sort_rows.
 
-    DATA lt_index  TYPE ty_t_index.
-    DATA lv_number TYPE i.
-    DATA lr_copy   TYPE REF TO data.
-    FIELD-SYMBOLS <copy> TYPE STANDARD TABLE.
-    FIELD-SYMBOLS <row>  TYPE any.
-
-    DATA(lt_order) = sort_order( tab ).
-    DATA(lv_lines) = lines( tab ).
-    IF lt_order IS INITIAL OR lv_lines < 2.
-      RETURN.
-    ENDIF.
-    DO lv_lines TIMES.
-      lv_number = sy-index.
-      INSERT lv_number INTO TABLE lt_index.
-    ENDDO.
-    index_sort( EXPORTING tab   = tab
-                          order = lt_order
-                CHANGING  index = lt_index ).
-
-    " the rows anew in that order
-    CREATE DATA lr_copy LIKE tab.
-    ASSIGN lr_copy->* TO <copy>.
-    <copy> = tab.
-    CLEAR tab.
-    LOOP AT lt_index INTO DATA(lv_row).
-      READ TABLE <copy> INDEX lv_row ASSIGNING <row>.
-      INSERT <row> INTO TABLE tab.
-    ENDLOOP.
-
-  ENDMETHOD.
-
-  METHOD index_sort.
-
-    " a merge sort of the row numbers, bottom up - stable, and by the
-    " components the columns name at run time: SORT ... BY (otab) and
-    " SORT ... BY (name) sort nothing in the transpiled runtime
-    DATA lt_merged TYPE ty_t_index.
-    DATA lv_right  TYPE abap_bool.
-    DATA lv_a      TYPE i.
-    DATA lv_b      TYPE i.
-    DATA lv_number TYPE i.
-
-    DATA(lv_lines) = lines( index ).
-    IF order IS INITIAL OR lv_lines < 2.
-      RETURN.
-    ENDIF.
-
-    DATA(lv_width) = 1.
-    WHILE lv_width < lv_lines.
-      CLEAR lt_merged.
-      DATA(lv_left) = 1.
-      WHILE lv_left <= lv_lines.
-        " the runs [left, mid) and [mid, end) into one
-        DATA(lv_mid) = nmin( val1 = lv_left + lv_width
-                             val2 = lv_lines + 1 ).
-        DATA(lv_end) = nmin( val1 = lv_left + 2 * lv_width
-                             val2 = lv_lines + 1 ).
-        DATA(lv_i) = lv_left.
-        DATA(lv_j) = lv_mid.
-        WHILE lv_i < lv_mid OR lv_j < lv_end.
-          IF lv_j >= lv_end.
-            lv_right = abap_false.
-          ELSEIF lv_i >= lv_mid.
-            lv_right = abap_true.
-          ELSE.
-            " the right one only when it is really before - stable
-            READ TABLE index INDEX lv_j INTO lv_a.
-            READ TABLE index INDEX lv_i INTO lv_b.
-            lv_right = rows_less( tab   = tab
-                                  order = order
-                                  a     = lv_a
-                                  b     = lv_b ).
-          ENDIF.
-          IF lv_right = abap_true.
-            READ TABLE index INDEX lv_j INTO lv_number.
-            lv_j = lv_j + 1.
-          ELSE.
-            READ TABLE index INDEX lv_i INTO lv_number.
-            lv_i = lv_i + 1.
-          ENDIF.
-          INSERT lv_number INTO TABLE lt_merged.
-        ENDWHILE.
-        lv_left = lv_end.
-      ENDWHILE.
-      index = lt_merged.
-      lv_width = lv_width * 2.
-    ENDWHILE.
-
-  ENDMETHOD.
-
-  METHOD rows_less.
-
-    FIELD-SYMBOLS <row_a> TYPE any.
-    FIELD-SYMBOLS <row_b> TYPE any.
-    FIELD-SYMBOLS <val_a> TYPE any.
-    FIELD-SYMBOLS <val_b> TYPE any.
-
-    READ TABLE tab INDEX a ASSIGNING <row_a>.
-    READ TABLE tab INDEX b ASSIGNING <row_b>.
-    LOOP AT order INTO DATA(ls_order).
-      DATA(lv_name) = condense( ls_order-name ).
-      UNASSIGN: <val_a>, <val_b>.
-      ASSIGN COMPONENT lv_name OF STRUCTURE <row_a> TO <val_a>.
-      ASSIGN COMPONENT lv_name OF STRUCTURE <row_b> TO <val_b>.
-      IF <val_a> IS NOT ASSIGNED OR <val_b> IS NOT ASSIGNED OR <val_a> = <val_b>.
-        CONTINUE.
-      ENDIF.
-      IF ls_order-descending = abap_true.
-        result = xsdbool( <val_a> > <val_b> ).
-      ELSE.
-        result = xsdbool( <val_a> < <val_b> ).
-      ENDIF.
-      RETURN.
-    ENDLOOP.
+    " a stable sort by the components the columns name at run time, of
+    " ui-kit: SORT ... BY (otab) sorts nothing in the transpiled runtime
+    z2ui5_cl_utk_util_context=>itab_sort_by_order( EXPORTING order = sort_order( tab )
+                                                   CHANGING  tab   = tab ).
 
   ENDMETHOD.
 
@@ -3079,7 +2944,7 @@ CLASS z2ui5_cl_cgui_alv IMPLEMENTATION.
     IF lt_order IS INITIAL.
       lt_order = sort_order( tab ).
     ENDIF.
-    index_sort( EXPORTING tab   = tab
+    z2ui5_cl_utk_util_context=>itab_sort_index( EXPORTING tab   = tab
                           order = lt_order
                 CHANGING  index = result ).
 
@@ -3226,7 +3091,7 @@ CLASS z2ui5_cl_cgui_alv IMPLEMENTATION.
       lv_number = sy-index.
       INSERT lv_number INTO TABLE lt_index.
     ENDDO.
-    index_sort( EXPORTING tab   = tab
+    z2ui5_cl_utk_util_context=>itab_sort_index( EXPORTING tab   = tab
                           order = sort_order( tab )
                 CHANGING  index = lt_index ).
 
@@ -4333,8 +4198,8 @@ CLASS z2ui5_cl_cgui_alv IMPLEMENTATION.
     DATA(lt_comp) = columns_visible( tab ).
 
     LOOP AT lt_comp INTO DATA(ls_comp).
-      INSERT csv_escape( val       = ls_comp-label
-                         separator = lv_sep ) INTO TABLE lt_cell.
+      INSERT z2ui5_cl_utk_util_context=>csv_escape_cell( val       = ls_comp-label
+                                                         separator = lv_sep ) INTO TABLE lt_cell.
     ENDLOOP.
     INSERT concat_lines_of( table = lt_cell sep = lv_sep ) INTO TABLE lt_line.
 
@@ -4346,23 +4211,14 @@ CLASS z2ui5_cl_cgui_alv IMPLEMENTATION.
           INSERT `` INTO TABLE lt_cell.
           CONTINUE.
         ENDIF.
-        INSERT csv_escape( val       = cell_to_text( val  = <cell>
-                                                     comp = ls_comp )
-                           separator = lv_sep ) INTO TABLE lt_cell.
+        INSERT z2ui5_cl_utk_util_context=>csv_escape_cell( val       = cell_to_text( val  = <cell>
+                                                                                     comp = ls_comp )
+                                                           separator = lv_sep ) INTO TABLE lt_cell.
       ENDLOOP.
       INSERT concat_lines_of( table = lt_cell sep = lv_sep ) INTO TABLE lt_line.
     ENDLOOP.
 
     result = concat_lines_of( table = lt_line sep = |\r\n| ).
-
-  ENDMETHOD.
-
-  METHOD csv_escape.
-
-    result = val.
-    IF result CA |"\r\n| OR result CS separator.
-      result = |"{ replace( val = result sub = `"` with = `""` occ = 0 ) }"|.
-    ENDIF.
 
   ENDMETHOD.
 
