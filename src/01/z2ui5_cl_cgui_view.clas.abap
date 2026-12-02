@@ -40,10 +40,7 @@ CLASS z2ui5_cl_cgui_view DEFINITION PUBLIC FINAL CREATE PUBLIC.
 
     "! the event of the button that shows a grid that does not show
     CONSTANTS cv_show TYPE string VALUE `CGUI_SHOW`.
-    "! the event of the table control asking for more lines
-    "! (window_bind_tab( ))
-    CONSTANTS cv_tc_rows TYPE string VALUE `CGUI_TC_ROWS`.
-    "! the lines the table control asks for at a time
+    "! the lines the table control renders at a time - it grows by them
     CONSTANTS cv_tc_window TYPE i VALUE 50.
 
     "! the control id into node - every kind but a container and the grid
@@ -83,12 +80,6 @@ CLASS z2ui5_cl_cgui_view DEFINITION PUBLIC FINAL CREATE PUBLIC.
         title   TYPE string
         columns TYPE z2ui5_if_cgui_gui=>ty_t_tc_column
         node    TYPE REF TO z2ui5_cl_ui5_view_builder.
-
-    "! the request of the table control (cv_tc_rows): the next lines after
-    "! the ones the browser holds, or the first ones again
-    CLASS-METHODS tablecontrol_rows
-      IMPORTING
-        ctx TYPE ty_s_ctx.
 
     "! the lines the browser holds of the table control - with the user's
     "! input - back into its rows, the same line for the same index
@@ -132,13 +123,10 @@ CLASS z2ui5_cl_cgui_view DEFINITION PUBLIC FINAL CREATE PUBLIC.
   PROTECTED SECTION.
 
   PRIVATE SECTION.
-    "! lines skip + 1 to skip + top of the table control into the lines
-    "! the browser holds - the ones before stay
+    "! the lines of the table control into the lines the browser holds
     CLASS-METHODS tablecontrol_load
       IMPORTING
-        ctx  TYPE ty_s_ctx
-        skip TYPE i
-        top  TYPE i.
+        ctx TYPE ty_s_ctx.
 
     CLASS-METHODS render_textedit
       IMPORTING
@@ -544,26 +532,20 @@ CLASS z2ui5_cl_cgui_view IMPLEMENTATION.
 
   METHOD tablecontrol.
 
-    FIELD-SYMBOLS <view>  TYPE STANDARD TABLE.
-    FIELD-SYMBOLS <total> TYPE i.
+    FIELD-SYMBOLS <view> TYPE STANDARD TABLE.
 
     IF to_upper( name ) <> ctx-tc OR ctx-tc_row IS NOT BOUND OR ctx-tc_view IS NOT BOUND OR ctx-tc_total IS NOT BOUND.
       RETURN.
     ENDIF.
-    " the lines of a table control can be many: the browser gets 50 at a time
-    " and the next ones as the table grows (window_bind_tab( ), the event
-    " cv_tc_rows); an input lands in the line it was made in
-    tablecontrol_load( ctx  = ctx
-                       skip = 0
-                       top  = cv_tc_window ).
+    " the lines of a table control can be many: the table renders 50 at a
+    " time and the next ones as it grows; an input lands in the line it was
+    " made in
+    tablecontrol_load( ctx ).
     ASSIGN ctx-tc_view->* TO <view>.
-    ASSIGN ctx-tc_total->* TO <total>.
     DATA(lo_table) = node->ele( `Table`
-        )->a( n = `items`      v = ctx-client->window_bind_tab( val    = <view>
-                                                                total  = <total>
-                                                                event  = cv_tc_rows
-                                                                window = cv_tc_window )
-        )->a( n = `growing`    b = abap_true
+        )->a( n = `items`            v = ctx-client->_bind( <view> )
+        )->a( n = `growing`          b = abap_true
+        )->a( n = `growingThreshold` v = |{ cv_tc_window }|
         )->a( n = `class`      v = `sapUiSmallMarginBottom` ).
     IF title IS NOT INITIAL.
       lo_table->ele( `headerToolbar`
@@ -600,31 +582,6 @@ CLASS z2ui5_cl_cgui_view IMPLEMENTATION.
 
   ENDMETHOD.
 
-  METHOD tablecontrol_rows.
-
-    FIELD-SYMBOLS <request> TYPE z2ui5_if_client=>ty_s_window_request.
-    FIELD-SYMBOLS <view>    TYPE STANDARD TABLE.
-
-    DATA(lr_request) = ctx-client->get( )-r_event_data.
-    IF lr_request IS NOT BOUND OR ctx-tc_view IS NOT BOUND.
-      RETURN.
-    ENDIF.
-    ASSIGN lr_request->* TO <request>.
-    ASSIGN ctx-tc_view->* TO <view>.
-    " a table control sorts and filters nothing - a SORT or a FILTER loads
-    " the first lines again
-    IF <request>-reason = z2ui5_if_client=>cs_window_reason-more.
-      tablecontrol_load( ctx  = ctx
-                         skip = lines( <view> )
-                         top  = <request>-top ).
-    ELSE.
-      tablecontrol_load( ctx  = ctx
-                         skip = 0
-                         top  = <request>-top ).
-    ENDIF.
-
-  ENDMETHOD.
-
   METHOD tablecontrol_load.
 
     FIELD-SYMBOLS <rows>  TYPE STANDARD TABLE.
@@ -637,15 +594,7 @@ CLASS z2ui5_cl_cgui_view IMPLEMENTATION.
     ASSIGN ctx-tc_row->* TO <rows>.
     ASSIGN ctx-tc_view->* TO <view>.
     ASSIGN ctx-tc_total->* TO <total>.
-    IF skip = 0.
-      CLEAR <view>.
-    ENDIF.
-    LOOP AT <rows> ASSIGNING FIELD-SYMBOL(<row>) FROM lines( <view> ) + 1.
-      IF lines( <view> ) >= skip + top.
-        EXIT.
-      ENDIF.
-      INSERT <row> INTO TABLE <view>.
-    ENDLOOP.
+    <view> = <rows>.
     <total> = lines( <rows> ).
 
   ENDMETHOD.

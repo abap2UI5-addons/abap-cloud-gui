@@ -426,20 +426,6 @@ release.
   all nodes or categories per row, which a tree of thousands of nodes or a
   chart over a large ALV felt on every roundtrip.
 
-**The value help and table controls in windows too**
-
-- The hit list of `z2ui5_cl_cgui_select` (F4, the variant catalog) and the
-  table control of a dynpro bind with `window_bind_tab( )` like a large ALV: the
-  browser gets 100 hits / 50 lines at a time and the next ones as the list
-  grows, instead of every row at once. The addon loads them itself: the list
-  asks with an event of its own (`z2ui5_cl_cgui_select=>cs_event-rows`,
-  `z2ui5_cl_cgui_view=>cv_tc_rows`), the rows bound are the ones loaded
-  (`mr_view` and `mv_total` of the popup, `mt_cgui_tc_view` and
-  `mv_cgui_tc_total` of the report), so a single pick is the row the browser
-  shows; the search still filters on the server, and a mark or an input
-  lands in its own row. Needs abap2UI5 1.151.0 (the app-driven
-  `window_bind_tab( val total event window )`), as the ALV does.
-
 **Breaking: object names of at most 25 characters**
 
 - Fifteen public classes and interfaces were longer than 25 characters, the
@@ -459,26 +445,22 @@ release.
   again). Delete the old objects after the pull. A major release.
 - `npm run rename` and the manual workflow `build-rename`: abap2UI5's
   namespace rename for this addon, references to abap2UI5 renamed along.
-**A large ALV in windows instead of pages**
+**A large ALV in pages, sorted and filtered over all rows**
 
-- `set_paging( n )` binds the table with abap2UI5's `window_bind_tab( )`
-  instead of cutting a page out of it: the browser gets n rows and the next
-  ones as the grid scrolls, a sort or a filter from a column menu runs on
-  the server over all rows instead of over the page shown, and the sort of
-  the layout is the order the grid starts from. The report runtime answers
-  the grid's requests (`z2ui5_cl_cgui_alv=>cs_event-rows`, abap2UI5 1.151.0
-  hands them to the app): the grid is bound to a copy of the rows loaded so
-  far (`mr_cgui_alv_page`, its length `mv_cgui_alv_total`), more rows are
-  the next ones of the order, a sort or a filter of a column menu orders and
-  filters all rows anew (`window_request( )`, `window_order( )` of the ALV -
-  a group of conditions on one column is a multiple selection of it) and
-  holds until the layout sorts anew, and no request draws the screen again.
-  The page buttons are gone; hotspots, line selection, cell clicks and F4
-  lead from the row the browser shows to the table's row through the copy.
-  `get_page( )`, `get_page_offset( )` and `page_turn( )` stay and do
-  nothing the grid shows. An app that renders a paged ALV of its own binds
-  the rows it loaded as `tab` with `total` and answers `cs_event-rows`
-  itself.
+- `set_paging( n )` shows n rows a page and the toolbar turns the pages
+  (first, previous, next, last - `z2ui5_cl_cgui_alv=>cs_event-page` with a
+  `cs_page` value). The report runtime cuts the page out of the order of
+  all rows (`page_order( )` of the ALV: the filter of the grid, the search
+  and the sort of the layout) into a copy the grid binds
+  (`mr_cgui_alv_page`, the rows in all `mv_cgui_alv_total`), so a sort or a
+  filter runs over all rows and not over the page shown; hotspots, line
+  selection, cell clicks, input and F4 lead from the row the browser shows
+  to the table's row through the copy. The columns of a paged grid have no
+  sort in their menu - the layout sorts. abap2UI5's `window_bind_tab( )` is
+  not used: the core removes it after 1.152.0, and this works on every core
+  from the pin on.
+- The table control of a dynpro binds all its lines and renders 50 at a
+  time (`z2ui5_cl_cgui_view=>cv_tc_window`).
 
 **report2UI5: a SALV with a GUI status of its own**
 

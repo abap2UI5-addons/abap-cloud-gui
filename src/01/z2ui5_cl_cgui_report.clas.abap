@@ -231,10 +231,9 @@ CLASS z2ui5_cl_cgui_report DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
     DATA mr_cgui_alv_box TYPE REF TO data.
     " the rows the grid shows when it is filtered or paged - a copy; per row
     " the row of the table it comes from is mt_cgui_alv_index. Paged, the
-    " rows loaded so far of mt_cgui_alv_order
+    " page shown of mt_cgui_alv_order
     DATA mr_cgui_alv_page TYPE REF TO data.
-    "! the rows the grid shows in all - its length when it is paged, bound
-    "! with mr_cgui_alv_page
+    "! the rows the paged grid pages through in all
     DATA mv_cgui_alv_total TYPE i.
 
     "! the variants of the report as the browser's local storage holds them
@@ -259,10 +258,10 @@ CLASS z2ui5_cl_cgui_report DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
     DATA mt_cgui_list_input TYPE z2ui5_cl_cgui_list=>ty_t_input.
     "! the lines of the table control of the dynpro (LOOP WITH CONTROL)
     DATA mt_cgui_tc_row TYPE ty_t_cgui_tc_row.
-    "! the lines of the table control the browser holds - the first ones of
-    "! mt_cgui_tc_row, a window at a time; bound to its inputs
+    "! the lines of the table control the browser holds - a copy of
+    "! mt_cgui_tc_row; bound to its inputs
     DATA mt_cgui_tc_view TYPE ty_t_cgui_tc_row.
-    "! the lines of the table control in all - bound with mt_cgui_tc_view
+    "! the lines of the table control in all
     DATA mv_cgui_tc_total TYPE i.
     "! the SAP GUI controls of the report (z2ui5_if_cgui_gui) - a text
     "! editor is bound to its line
@@ -938,7 +937,7 @@ CLASS z2ui5_cl_cgui_report DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
     " per row of mr_cgui_alv_page the row of the table it comes from
     DATA mt_cgui_alv_index     TYPE z2ui5_cl_cgui_alv=>ty_t_index.
     " paged: the rows of the table the grid shows, in its order - its
-    " windows are loaded from it (alv_window_load( ))
+    " pages are cut from it (alv_page_load( ))
     DATA mt_cgui_alv_order     TYPE z2ui5_cl_cgui_alv=>ty_t_index.
 
     DATA mv_cgui_alv_name      TYPE string.
@@ -1779,16 +1778,9 @@ CLASS z2ui5_cl_cgui_report DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
       RETURNING
         VALUE(result) TYPE string.
 
-    "! the request of the paged grid (cs_event-rows): the next rows after
-    "! the ones the browser holds, or the first ones of a new sort or filter
-    METHODS alv_window.
-
-    "! rows skip + 1 to skip + top of mt_cgui_alv_order into the copy the
-    "! paged grid shows - the ones before stay
-    METHODS alv_window_load
-      IMPORTING
-        skip TYPE i
-        top  TYPE i.
+    "! the page shown of mt_cgui_alv_order into the copy the paged grid
+    "! shows
+    METHODS alv_page_load.
 
     "! the rows of tab the order of the paged grid holds (mt_cgui_alv_order)
     "! - tab itself when no filter leaves one out; a copy of this
@@ -3466,11 +3458,6 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
           on_dynpro_command( `` ).
         ENDIF.
 
-      WHEN z2ui5_cl_cgui_view=>cv_tc_rows.
-        " the table control asks for lines - the screen stays as it is
-        mv_cgui_nav = abap_true.
-        z2ui5_cl_cgui_view=>tablecontrol_rows( gui_ctx( ) ).
-
       WHEN OTHERS.
         result = abap_false.
 
@@ -3499,10 +3486,10 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
         mo_cgui_alv->set_search( client->get_event_arg( ) ).
       WHEN z2ui5_cl_cgui_alv=>cs_event-f4.
         alv_event_f4( ).
-      WHEN z2ui5_cl_cgui_alv=>cs_event-rows.
-        " the grid asks for rows - the screen stays as it is
-        mv_cgui_nav = abap_true.
-        alv_window( ).
+      WHEN z2ui5_cl_cgui_alv=>cs_event-page.
+        " the next render cuts the page out of the order
+        mo_cgui_alv->page_turn( direction = client->get_event_arg( )
+                                lines     = mv_cgui_alv_total ).
       WHEN z2ui5_cl_cgui_alv=>cs_event-details.
         alv_event_details( lr_full ).
       WHEN z2ui5_cl_cgui_alv=>cs_event-layout.
@@ -6824,39 +6811,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
   ENDMETHOD.
 
-  METHOD alv_window.
-
-    FIELD-SYMBOLS <request> TYPE z2ui5_if_client=>ty_s_window_request.
-    FIELD-SYMBOLS <tab>     TYPE STANDARD TABLE.
-    FIELD-SYMBOLS <page>    TYPE STANDARD TABLE.
-
-    DATA(lr_request) = client->get( )-r_event_data.
-    DATA(lr_tab) = alv_shown( ).
-    IF lr_request IS NOT BOUND OR lr_tab IS NOT BOUND OR mr_cgui_alv_page IS NOT BOUND.
-      RETURN.
-    ENDIF.
-    ASSIGN lr_request->* TO <request>.
-    ASSIGN mr_cgui_alv_page->* TO <page>.
-
-    " more rows: the next ones of the order there is - the input in the rows
-    " the browser holds went back into the table before (alv_page_sync( ))
-    IF <request>-reason = z2ui5_if_client=>cs_window_reason-more.
-      alv_window_load( skip = lines( <page> )
-                       top  = <request>-top ).
-      RETURN.
-    ENDIF.
-
-    " a sort or a filter of a column menu: the order anew, over all rows,
-    " and its first rows
-    ASSIGN lr_tab->* TO <tab>.
-    mo_cgui_alv->window_request( <request> ).
-    mt_cgui_alv_order = mo_cgui_alv->window_order( <tab> ).
-    alv_window_load( skip = 0
-                     top  = <request>-top ).
-
-  ENDMETHOD.
-
-  METHOD alv_window_load.
+  METHOD alv_page_load.
 
     FIELD-SYMBOLS <tab>  TYPE STANDARD TABLE.
     FIELD-SYMBOLS <page> TYPE STANDARD TABLE.
@@ -6867,20 +6822,21 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     ENDIF.
     ASSIGN lr_tab->* TO <tab>.
     ASSIGN mr_cgui_alv_page->* TO <page>.
-    IF skip = 0.
-      CLEAR: <page>, mt_cgui_alv_index.
-    ENDIF.
-    LOOP AT mt_cgui_alv_order INTO DATA(lv_row) FROM lines( <page> ) + 1.
-      IF lines( <page> ) >= skip + top.
-        EXIT.
-      ENDIF.
+    " empty - the transpiled runtime copies the rows along with LIKE
+    CLEAR: <page>, mt_cgui_alv_index.
+    mv_cgui_alv_total = lines( mt_cgui_alv_order ).
+    " a page past the end - the filter left fewer rows - is the last one
+    mo_cgui_alv->page_turn( direction = ``
+                            lines     = mv_cgui_alv_total ).
+    DATA(lv_from) = mo_cgui_alv->get_page_offset( ) + 1.
+    DATA(lv_to) = lv_from + mo_cgui_alv->get_page_size( ) - 1.
+    LOOP AT mt_cgui_alv_order INTO DATA(lv_row) FROM lv_from TO lv_to.
       READ TABLE <tab> ASSIGNING FIELD-SYMBOL(<row>) INDEX lv_row.
       IF sy-subrc = 0.
         INSERT <row> INTO TABLE <page>.
         INSERT lv_row INTO TABLE mt_cgui_alv_index.
       ENDIF.
     ENDLOOP.
-    mv_cgui_alv_total = lines( mt_cgui_alv_order ).
 
   ENDMETHOD.
 
@@ -7523,19 +7479,17 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
         ENDIF.
         " filtered: the browser gets a copy of the rows the filter lets
         " through, mt_cgui_alv_index leads back to the rows of the table.
-        " Paged (set_paging): the copy holds the first rows of the order the
-        " grid shows, the grid binds it with window_bind_tab( ) and asks for
-        " the next ones (alv_window( ))
+        " Paged (set_paging): the copy holds the page shown of the order the
+        " grid pages through (alv_page_load( ))
         DATA(lv_all) = lines( <tab> ).
         CLEAR: mr_cgui_alv_page, mt_cgui_alv_index, mt_cgui_alv_order.
         IF mo_cgui_alv->get_page_size( ) > 0.
-          mt_cgui_alv_order = mo_cgui_alv->window_order( <tab> ).
-          " the totals add up every row of the order, not the first ones
-          " the page holds
+          mt_cgui_alv_order = mo_cgui_alv->page_order( <tab> ).
+          " the totals add up every row of the order, not the ones the
+          " page holds
           DATA(lr_sums) = alv_order_rows( lr_tab ).
           CREATE DATA mr_cgui_alv_page LIKE <tab>.
-          alv_window_load( skip = 0
-                           top  = mo_cgui_alv->get_page_size( ) ).
+          alv_page_load( ).
           ASSIGN mr_cgui_alv_page->* TO <tab>.
           mo_cgui_alv->render( node   = node
                                client = client
