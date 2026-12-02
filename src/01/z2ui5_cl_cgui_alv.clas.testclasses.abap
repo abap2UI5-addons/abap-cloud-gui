@@ -47,10 +47,6 @@ CLASS ltcl_client DEFINITION FINAL FOR TESTING.
     DATA mv_action TYPE string.
     DATA mt_action TYPE string_table.
     DATA mv_popup  TYPE string.
-    " what the last window_bind_tab( ) was asked for
-    DATA mv_window       TYPE i.
-    DATA mv_window_total TYPE i.
-    DATA mv_window_event TYPE string.
 
 ENDCLASS.
 
@@ -86,8 +82,7 @@ CLASS ltcl_test DEFINITION FINAL FOR TESTING
     METHODS xlsx_export_layout FOR TESTING.
     METHODS text_for_printing FOR TESTING.
     METHODS paging FOR TESTING.
-    METHODS window_order FOR TESTING.
-    METHODS window_filter_selects FOR TESTING.
+    METHODS page_order FOR TESTING.
     METHODS totals_per_currency FOR TESTING.
     METHODS filter_rows FOR TESTING.
     METHODS colors_and_header FOR TESTING.
@@ -127,16 +122,6 @@ CLASS ltcl_client IMPLEMENTATION.
 
     result = |/{ z2ui5_cl_utk_util_context=>attri_name_by_ref( app = mo_app
                                                           val = val ) }|.
-
-  ENDMETHOD.
-
-  METHOD z2ui5_if_client~window_bind_tab.
-
-    mv_window       = window.
-    mv_window_total = total.
-    mv_window_event = event.
-    result = |\{/{ z2ui5_cl_utk_util_context=>attri_name_by_ref( app = mo_app
-                                                             val = val ) }\}|.
 
   ENDMETHOD.
 
@@ -585,10 +570,9 @@ CLASS ltcl_test IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = lo_alv->get_page( )
                                         exp = 3 ).
 
-    " a large table is bound with window_bind_tab( ): the rows handed over are
-    " the ones loaded, total the rows there are - the browser asks for the
-    " next page_size rows with cs_event-rows; the title counts the whole
-    " table, no page buttons
+    " a large table: the rows handed over are the page shown, total the
+    " rows there are - the title counts the whole table, the toolbar turns
+    " the pages with cs_event-page
     DATA(lo_view) = z2ui5_cl_ui5_view_builder=>factory( )->ele( `VBox` ).
     lo_alv->set_title( `Flights` )->set_sort( name       = `PRICE`
                                               descending = abap_true ).
@@ -598,16 +582,14 @@ CLASS ltcl_test IMPLEMENTATION.
                     total  = 5 ).
     DATA(lv_view) = lo_view->stringify( ).
     cl_abap_unit_assert=>assert_true( xsdbool( lv_view CS `Flights (5)` ) ).
-    cl_abap_unit_assert=>assert_false( xsdbool( lv_view CS `Page 3 of 3` ) ).
+    cl_abap_unit_assert=>assert_true( xsdbool( lv_view CS `3 / 3` ) ).
+    cl_abap_unit_assert=>assert_true( xsdbool( lv_view CS z2ui5_cl_cgui_alv=>cs_event-page ) ).
     cl_abap_unit_assert=>assert_true( xsdbool( lv_view CS `rows="{/MT_ROW}"` ) ).
-    cl_abap_unit_assert=>assert_equals( act = mo_client->mv_window
-                                        exp = 2 ).
-    cl_abap_unit_assert=>assert_equals( act = mo_client->mv_window_total
-                                        exp = 5 ).
-    cl_abap_unit_assert=>assert_equals( act = mo_client->mv_window_event
-                                        exp = z2ui5_cl_cgui_alv=>cs_event-rows ).
-    " no sorter in the binding: the rows come in the order the app loads
+    " no sorter in the binding and no sort of a column menu: the rows come
+    " in the order of all rows, a page of them
     cl_abap_unit_assert=>assert_false( xsdbool( lv_view CS `sorter` ) ).
+    cl_abap_unit_assert=>assert_false( xsdbool( lv_view CS `sortProperty` ) ).
+    cl_abap_unit_assert=>assert_false( xsdbool( lv_view CS `filterProperty` ) ).
 
     lo_alv->page_turn( direction = z2ui5_cl_cgui_alv=>cs_page-first
                        lines     = 5 ).
@@ -616,79 +598,20 @@ CLASS ltcl_test IMPLEMENTATION.
 
   ENDMETHOD.
 
-  METHOD window_order.
+  METHOD page_order.
 
     DATA(lo_alv) = z2ui5_cl_cgui_alv=>factory( )->set_paging( 2 ).
     lo_alv->set_sort( name       = `PRICE`
                       descending = abap_true ).
 
-    " the order of the paged grid: the sort of the layout
-    cl_abap_unit_assert=>assert_equals( act = lo_alv->window_order( mo_app->mt_row )
+    " the order of the paged grid: the sort of the layout, over all rows
+    cl_abap_unit_assert=>assert_equals( act = lo_alv->page_order( mo_app->mt_row )
                                         exp = VALUE z2ui5_cl_cgui_alv=>ty_t_index( ( 3 ) ( 2 ) ( 1 ) ) ).
 
-    " a sort of a column menu replaces it, a filter lets the rows through
-    " its groups do - the conditions of one group ORed
-    lo_alv->window_request( VALUE #( reason   = z2ui5_if_client=>cs_window_reason-filter
-                                     t_sort   = VALUE #( ( path = `CARRID` ) )
-                                     t_filter = VALUE #( ( group = 1 path = `CARRID` operator = `Contains` value1 = `a` )
-                                                         ( group = 1 path = `CARRID` operator = `EQ` value1 = `LH` )
-                                                         ( group = 2 path = `FLDATE` operator = `LE` value1 = `2026-01-06` ) ) ) ).
-    cl_abap_unit_assert=>assert_equals( act = lo_alv->window_order( mo_app->mt_row )
-                                        exp = VALUE z2ui5_cl_cgui_alv=>ty_t_index( ( 2 ) ( 1 ) ) ).
-
-    " more rows keep the order; a new sort of the layout ends what a
-    " column menu asked for
-    lo_alv->window_request( VALUE #( reason = z2ui5_if_client=>cs_window_reason-more ) ).
-    cl_abap_unit_assert=>assert_equals( act = lines( lo_alv->window_order( mo_app->mt_row ) )
-                                        exp = 2 ).
-    lo_alv->set_sort( `CONNID` ).
-    cl_abap_unit_assert=>assert_equals( act = lo_alv->window_order( mo_app->mt_row )
-                                        exp = VALUE z2ui5_cl_cgui_alv=>ty_t_index( ( 3 ) ( 2 ) ( 1 ) ) ).
-
-  ENDMETHOD.
-
-  METHOD window_filter_selects.
-
-    FIELD-SYMBOLS <copy> TYPE ltcl_app=>ty_t_row.
-
-    DATA(lo_alv) = z2ui5_cl_cgui_alv=>factory( )->set_paging( 2 )->set_selection_mode( ).
-
-    " a filter of a column menu of the paged grid is a filter of the grid:
-    " Select All, print and export take the rows it lets through
-    cl_abap_unit_assert=>assert_false( lo_alv->is_filtered( ) ).
-    lo_alv->window_request( VALUE #( reason   = z2ui5_if_client=>cs_window_reason-filter
-                                     t_filter = VALUE #( ( group = 1 path = `CARRID` operator = `EQ` value1 = `AA` ) ) ) ).
-    cl_abap_unit_assert=>assert_true( lo_alv->is_filtered( ) ).
-    cl_abap_unit_assert=>assert_equals( act = lo_alv->filter_index( mo_app->mt_row )
+    " the search of the grid leaves rows out of it
+    lo_alv->set_search( `AA` ).
+    cl_abap_unit_assert=>assert_equals( act = lo_alv->page_order( mo_app->mt_row )
                                         exp = VALUE z2ui5_cl_cgui_alv=>ty_t_index( ( 2 ) ) ).
-    lo_alv->select_filtered( EXPORTING selected = abap_true
-                             CHANGING  tab      = mo_app->mt_row ).
-    cl_abap_unit_assert=>assert_equals( act = lo_alv->get_selected_rows( mo_app->mt_row )
-                                        exp = VALUE z2ui5_cl_cgui_alv=>ty_t_row( ( 2 ) ) ).
-    DATA(lr_rows) = REF #( mo_app->mt_row ).
-    DATA(lr_copy) = lo_alv->filtered_copy( source = lr_rows
-                                           shown  = lr_rows ).
-    ASSIGN lr_copy->* TO <copy>.
-    cl_abap_unit_assert=>assert_equals( act = lines( <copy> )
-                                        exp = 1 ).
-
-    " the column menus filter only where the backend hears of it - paged
-    DATA(lo_view) = z2ui5_cl_ui5_view_builder=>factory( )->ele( `VBox` ).
-    lo_alv->render( node   = lo_view
-                    client = mo_client
-                    tab    = mo_app->mt_row ).
-    cl_abap_unit_assert=>assert_true( xsdbool( lo_view->stringify( ) CS `filterProperty` ) ).
-    lo_view = z2ui5_cl_ui5_view_builder=>factory( )->ele( `VBox` ).
-    z2ui5_cl_cgui_alv=>factory( )->render( node   = lo_view
-                                           client = mo_client
-                                           tab    = mo_app->mt_row ).
-    cl_abap_unit_assert=>assert_false( xsdbool( lo_view->stringify( ) CS `filterProperty` ) ).
-
-    " Delete Filter ends it
-    lo_alv->clear_filter( ).
-    cl_abap_unit_assert=>assert_false( lo_alv->is_filtered( ) ).
-    cl_abap_unit_assert=>assert_equals( act = lines( lo_alv->filter_index( mo_app->mt_row ) )
-                                        exp = 3 ).
 
   ENDMETHOD.
 

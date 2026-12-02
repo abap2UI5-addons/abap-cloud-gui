@@ -243,8 +243,6 @@ CLASS ltcl_client DEFINITION FINAL FOR TESTING.
     DATA mv_left      TYPE abap_bool.
     DATA mv_box       TYPE string.
     DATA mv_box_type  TYPE string.
-    " window_bind_tab( ): the window asked for
-    DATA mv_window TYPE i.
 
     " the name of the public attribute val is - or, as the framework's model
     " dissolves a reference, the attribute whose REF TO data points at val
@@ -909,13 +907,6 @@ CLASS ltcl_client IMPLEMENTATION.
 
   ENDMETHOD.
 
-  METHOD z2ui5_if_client~window_bind_tab.
-
-    mv_window = window.
-    result = z2ui5_if_client~_bind( val ).
-
-  ENDMETHOD.
-
   METHOD z2ui5_if_client~_bind.
 
     " the framework finds a binding by the reference of the value: a public
@@ -1504,13 +1495,12 @@ CLASS ltcl_test IMPLEMENTATION.
                                         exp = `AA` ).
     cl_abap_unit_assert=>assert_true( xsdbool( mo_client->mv_view CS `<Table` AND mo_client->mv_view CS `<Input value="{C02}"` ) ).
     cl_abap_unit_assert=>assert_true( xsdbool( mo_client->mv_view CS `<Text text="{C01}"` AND mo_client->mv_view CS `Seats` ) ).
-    " the browser holds the first window of the lines, bound with their total
+    " the browser holds the lines, the table grows by cv_tc_window of them
     cl_abap_unit_assert=>assert_equals( act = mo_cut->mt_cgui_tc_view
                                         exp = mo_cut->mt_cgui_tc_row ).
     cl_abap_unit_assert=>assert_equals( act = mo_cut->mv_cgui_tc_total
                                         exp = 2 ).
-    cl_abap_unit_assert=>assert_equals( act = mo_client->mv_window
-                                        exp = z2ui5_cl_cgui_view=>cv_tc_window ).
+    cl_abap_unit_assert=>assert_true( xsdbool( mo_client->mv_view CS |growingThreshold="{ z2ui5_cl_cgui_view=>cv_tc_window }"| ) ).
 
     " the user changes a cell of the line the browser holds: the PAI loop
     " reads it into the work area and modifies its line; the PBO hands the
@@ -3119,8 +3109,6 @@ CLASS ltcl_test IMPLEMENTATION.
 
   METHOD alv_paging_maps_rows.
 
-    DATA ls_request TYPE z2ui5_if_client=>ty_s_window_request.
-
     init( ).
     mo_report->p_carrid = `LH`.
     mo_report->mv_alv = abap_true.
@@ -3128,43 +3116,30 @@ CLASS ltcl_test IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = lines( mo_report->mt_row )
                                         exp = 3 ).
 
-    " one row a window: the grid binds a copy with the rows loaded with
-    " window_bind_tab( ), the total and the title count all rows
+    " one row a page: the grid binds a copy with the page shown, the title
+    " counts all rows and the toolbar says which page
     mo_cut->mo_cgui_alv->set_paging( 1 ).
     event( name = z2ui5_cl_cgui_alv=>cs_event-search
            args = VALUE #( ( `` ) ) ).
-    cl_abap_unit_assert=>assert_equals( act = mo_client->mv_window
-                                        exp = 1 ).
     cl_abap_unit_assert=>assert_bound( mo_cut->mr_cgui_alv_page ).
     cl_abap_unit_assert=>assert_equals( act = mo_cut->mt_cgui_alv_index
                                         exp = VALUE z2ui5_cl_cgui_alv=>ty_t_index( ( 1 ) ) ).
     cl_abap_unit_assert=>assert_equals( act = mo_cut->mv_cgui_alv_total
                                         exp = 3 ).
     cl_abap_unit_assert=>assert_true( xsdbool( mo_client->mv_view CS `(3)` ) ).
+    cl_abap_unit_assert=>assert_true( xsdbool( mo_client->mv_view CS `1 / 3` ) ).
 
-    " the grid asks for more rows: the next one of the order follows, the
-    " screen is not drawn again
-    CLEAR mo_client->mv_view.
-    ls_request = VALUE #( path   = `/MR_CGUI_ALV_PAGE/*`
-                          reason = z2ui5_if_client=>cs_window_reason-more
-                          skip   = 1
-                          top    = 1 ).
-    mo_client->ms_get-r_event_data = REF #( ls_request ).
-    event( z2ui5_cl_cgui_alv=>cs_event-rows ).
+    " the next page: the next row of the order, the screen drawn again
+    event( name = z2ui5_cl_cgui_alv=>cs_event-page
+           args = VALUE #( ( z2ui5_cl_cgui_alv=>cs_page-next ) ) ).
     cl_abap_unit_assert=>assert_equals( act = mo_cut->mt_cgui_alv_index
-                                        exp = VALUE z2ui5_cl_cgui_alv=>ty_t_index( ( 1 ) ( 2 ) ) ).
-    cl_abap_unit_assert=>assert_initial( mo_client->mv_view ).
+                                        exp = VALUE z2ui5_cl_cgui_alv=>ty_t_index( ( 2 ) ) ).
+    cl_abap_unit_assert=>assert_true( xsdbool( mo_client->mv_view CS `2 / 3` ) ).
 
-    " a sort of a column menu: the first rows anew, over all rows - the most
-    " seats first. A line selection on the first row shown is the last row
-    " of the table
-    ls_request = VALUE #( path   = `/MR_CGUI_ALV_PAGE/*`
-                          reason = z2ui5_if_client=>cs_window_reason-sort
-                          top    = 1
-                          t_sort = VALUE z2ui5_if_client=>ty_t_bind_tab_sort( ( path       = `SEATS`
-                                                                                descending = abap_true ) ) ).
-    mo_client->ms_get-r_event_data = REF #( ls_request ).
-    event( z2ui5_cl_cgui_alv=>cs_event-rows ).
+    " the last page: a line selection on the row shown is the last row of
+    " the table
+    event( name = z2ui5_cl_cgui_alv=>cs_event-page
+           args = VALUE #( ( z2ui5_cl_cgui_alv=>cs_page-last ) ) ).
     cl_abap_unit_assert=>assert_equals( act = mo_cut->mt_cgui_alv_index
                                         exp = VALUE z2ui5_cl_cgui_alv=>ty_t_index( ( 3 ) ) ).
     event( name = z2ui5_cl_cgui_alv=>cs_event-line_selection
@@ -3176,41 +3151,29 @@ CLASS ltcl_test IMPLEMENTATION.
 
   METHOD alv_paging_filtered_maps_rows.
 
-    DATA ls_request TYPE z2ui5_if_client=>ty_s_window_request.
-
     init( ).
     mo_report->p_carrid = `LH`.
     mo_report->mv_alv = abap_true.
     event( z2ui5_cl_cgui_report=>cs_ucomm-execute ).
 
-    " searched and large: the copy holds the first of the rows the search
-    " lets through, bound with window_bind_tab( ) - a row of the copy leads
-    " to the table's
+    " searched and large: the copy holds the first page of the rows the
+    " search lets through - a row of the copy leads to the table's
     mo_cut->mo_cgui_alv->set_paging( 1 ).
     event( name = z2ui5_cl_cgui_alv=>cs_event-search
            args = VALUE #( ( `A` ) ) ).
     cl_abap_unit_assert=>assert_bound( mo_cut->mr_cgui_alv_page ).
-    cl_abap_unit_assert=>assert_equals( act = mo_client->mv_window
-                                        exp = 1 ).
     cl_abap_unit_assert=>assert_equals( act = mo_cut->mt_cgui_alv_index
                                         exp = VALUE z2ui5_cl_cgui_alv=>ty_t_index( ( 2 ) ) ).
     cl_abap_unit_assert=>assert_equals( act = mo_cut->mv_cgui_alv_total
                                         exp = 2 ).
 
-    " a filter of a column menu on top of the search
-    ls_request = VALUE #( path     = `/MR_CGUI_ALV_PAGE/*`
-                          reason   = z2ui5_if_client=>cs_window_reason-filter
-                          top      = 1
-                          t_filter = VALUE z2ui5_if_client=>ty_t_bind_tab_filter( ( group    = 1
-                                                                                    path     = `CARRID`
-                                                                                    operator = `StartsWith`
-                                                                                    value1   = `u` ) ) ).
-    mo_client->ms_get-r_event_data = REF #( ls_request ).
-    event( z2ui5_cl_cgui_alv=>cs_event-rows ).
+    " the second page of them
+    event( name = z2ui5_cl_cgui_alv=>cs_event-page
+           args = VALUE #( ( z2ui5_cl_cgui_alv=>cs_page-next ) ) ).
     cl_abap_unit_assert=>assert_equals( act = mo_cut->mt_cgui_alv_index
                                         exp = VALUE z2ui5_cl_cgui_alv=>ty_t_index( ( 3 ) ) ).
     cl_abap_unit_assert=>assert_equals( act = mo_cut->mv_cgui_alv_total
-                                        exp = 1 ).
+                                        exp = 2 ).
 
     event( name = z2ui5_cl_cgui_alv=>cs_event-line_selection
            args = VALUE #( ( `/XX/MR_CGUI_ALV_PAGE/0` ) ) ).

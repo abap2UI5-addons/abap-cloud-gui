@@ -679,11 +679,9 @@ Known limitations:
 - A large table costs every roundtrip: 10,000 rows in an ALV are 1.1 MB to
   the browser each time, and two seconds of serializing the app in the
   transpiled runtime. `set_paging( 500 )` on the ALV brings the payload down
-  to a window of 500 rows: the grid binds the rows loaded so far with
-  abap2UI5's `window_bind_tab( )`, scrolling asks the report runtime for the
-  next rows, and a sort or a filter from a column menu runs on the server
-  over all rows - the sort of the layout is the order it starts from. The
-  serialization stays
+  to a page of 500 rows: the toolbar turns the pages, and the filter of the
+  grid, the search and the sort of the layout run on the server over all
+  rows. The serialization stays
   ([abap2UI5#2962](https://github.com/abap2UI5/abap2UI5/issues/2962)).
 
 ## Roadmap

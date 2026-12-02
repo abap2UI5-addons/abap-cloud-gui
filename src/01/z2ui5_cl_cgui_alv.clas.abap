@@ -52,9 +52,6 @@ CLASS z2ui5_cl_cgui_alv DEFINITION PUBLIC FINAL CREATE PUBLIC.
         f4             TYPE string VALUE `CGUI_ALV_F4`,
         chart          TYPE string VALUE `CGUI_ALV_CHART`,
         chart_close    TYPE string VALUE `CGUI_ALV_CHART_CLOSE`,
-        "! a large table (set_paging) asks for rows - the request is in
-        "! client->get( )-r_event_data (z2ui5_if_client=>ty_s_window_request)
-        rows           TYPE string VALUE `CGUI_ALV_ROWS`,
       END OF cs_event.
 
     CONSTANTS:
@@ -97,10 +94,8 @@ CLASS z2ui5_cl_cgui_alv DEFINITION PUBLIC FINAL CREATE PUBLIC.
       END OF cs_color.
 
     CONSTANTS:
-      "! deprecated - the page buttons are gone: set_paging( ) binds a window
-      "! of rows the grid scrolls through; kept for callers, removed with the
-      "! next major release, as get_page( ), get_page_offset( ), page_turn( )
-      "! and cs_event-page
+      "! where the page buttons of a paged grid (set_paging( )) turn to - the
+      "! argument of cs_event-page and of page_turn( )
       BEGIN OF cs_page,
         first    TYPE string VALUE `FIRST`,
         previous TYPE string VALUE `PREVIOUS`,
@@ -455,13 +450,12 @@ CLASS z2ui5_cl_cgui_alv DEFINITION PUBLIC FINAL CREATE PUBLIC.
       RETURNING
         VALUE(result) TYPE REF TO z2ui5_cl_cgui_alv.
 
-    "! large tables: the browser gets page_size rows at a time and the next
-    "! ones as the grid scrolls - the table handed to render( ) is bound with
-    "! window_bind_tab( ) as the rows loaded so far, total as the rows there
-    "! are, and the grid asks for more rows, a sort or a filter of a column
-    "! menu with the event cs_event-rows. The report runtime answers it over
-    "! all rows (window_request( ), window_order( )); selection, input and
-    "! events land in the rows they were made in. 0 switches it off
+    "! large tables: the browser gets page_size rows at a time, the toolbar
+    "! pages through them (cs_event-page). The table handed to render( ) is
+    "! the page shown, total the rows there are; the report runtime cuts the
+    "! page out of the order of all rows (page_order( )) - the filter of the
+    "! grid, the search and the sort of the layout run over all of them -
+    "! and maps rows, selection and input back. 0 switches it off
     METHODS set_paging
       IMPORTING
         page_size     TYPE i DEFAULT 500
@@ -473,20 +467,18 @@ CLASS z2ui5_cl_cgui_alv DEFINITION PUBLIC FINAL CREATE PUBLIC.
       RETURNING
         VALUE(result) TYPE i.
 
-    "! deprecated - the page shown, from 1; the grid shows no pages, it
-    "! scrolls through a window of rows (set_paging( ))
+    "! the page shown, from 1 (set_paging( ))
     METHODS get_page
       RETURNING
         VALUE(result) TYPE i.
 
-    "! deprecated - the rows before the page shown - add it to a row of the
-    "! page to get the row of the table
+    "! the rows before the page shown
     METHODS get_page_offset
       RETURNING
         VALUE(result) TYPE i.
 
-    "! deprecated - turn the page - cs_page - for a table of lines rows;
-    "! no control of the grid raises cs_event-page any more
+    "! turn the page - cs_page - for lines rows in all; an empty direction
+    "! only brings the page back into what lines rows have
     METHODS page_turn
       IMPORTING
         direction TYPE clike
@@ -1031,17 +1023,10 @@ CLASS z2ui5_cl_cgui_alv DEFINITION PUBLIC FINAL CREATE PUBLIC.
       RETURNING
         VALUE(result) TYPE z2ui5_cl_utk_pop_range=>ty_s_setting.
 
-    "! a request of the paged grid (cs_event-rows): a SORT or a FILTER of a
-    "! column menu is kept - the order window_order( ) gives from now on, as
-    "! long as the layout keeps its sort
-    METHODS window_request
-      IMPORTING
-        request TYPE z2ui5_if_client=>ty_s_window_request.
-
-    "! the rows of tab the paged grid shows, in its order: those the filter
-    "! of the grid, the search and the filter of a column menu let through,
-    "! sorted as a column menu asked or else as the layout sorts
-    METHODS window_order
+    "! the rows of tab the paged grid pages through, in its order: those the
+    "! filter of the grid and the search let through, sorted as the layout
+    "! sorts
+    METHODS page_order
       IMPORTING
         tab           TYPE STANDARD TABLE
       RETURNING
@@ -1085,11 +1070,6 @@ CLASS z2ui5_cl_cgui_alv DEFINITION PUBLIC FINAL CREATE PUBLIC.
     DATA mv_single_row     TYPE i.
     DATA mt_dropdown       TYPE STANDARD TABLE OF ty_s_value WITH EMPTY KEY.
     DATA mt_dropdown_col   TYPE string_table.
-    " the sort and the filter a column menu of the paged grid asked for, and
-    " the sort of the layout then
-    DATA mt_window_sort    TYPE z2ui5_if_client=>ty_t_bind_tab_sort.
-    DATA mt_window_filter  TYPE z2ui5_if_client=>ty_t_bind_tab_filter.
-    DATA mt_window_layout  TYPE abap_sortorder_tab.
 
   PRIVATE SECTION.
 
@@ -1210,14 +1190,6 @@ CLASS z2ui5_cl_cgui_alv DEFINITION PUBLIC FINAL CREATE PUBLIC.
     METHODS sort_rows
       CHANGING
         tab TYPE STANDARD TABLE.
-
-    "! the filter of a column menu as filters of the grid: a group of
-    "! conditions on one column is its multiple selection
-    METHODS window_filter
-      IMPORTING
-        tab           TYPE STANDARD TABLE
-      RETURNING
-        VALUE(result) TYPE ty_t_filter.
 
     METHODS column_editable
       IMPORTING
@@ -2161,8 +2133,7 @@ CLASS z2ui5_cl_cgui_alv IMPLEMENTATION.
 
   METHOD is_filtered.
 
-    result = xsdbool( mt_filter IS NOT INITIAL OR mv_search IS NOT INITIAL
-                      OR ( mv_page_size > 0 AND mt_window_filter IS NOT INITIAL ) ).
+    result = xsdbool( mt_filter IS NOT INITIAL OR mv_search IS NOT INITIAL ).
 
   ENDMETHOD.
 
@@ -2491,13 +2462,11 @@ CLASS z2ui5_cl_cgui_alv IMPLEMENTATION.
 
   METHOD clear_filter.
 
-    " the filter of a column menu of the paged grid with it
     IF name IS INITIAL.
-      CLEAR: mt_filter, mt_window_filter.
+      CLEAR mt_filter.
     ELSE.
       DATA(lv_name) = to_upper( name ).
       DELETE mt_filter WHERE name = lv_name.
-      DELETE mt_window_filter WHERE path = lv_name.
     ENDIF.
     mv_page = 1.
 
@@ -2598,14 +2567,7 @@ CLASS z2ui5_cl_cgui_alv IMPLEMENTATION.
     DATA lv_text    TYPE string.
     FIELD-SYMBOLS <cell> TYPE any.
 
-    " the filter of the grid and, paged, the one of the column menus - the
-    " browser holds only some of the rows there and filters none of them
-    DATA(lt_filter) = mt_filter.
-    IF mv_page_size > 0.
-      INSERT LINES OF window_filter( tab ) INTO TABLE lt_filter.
-    ENDIF.
-
-    LOOP AT lt_filter INTO DATA(ls_filter).
+    LOOP AT mt_filter INTO DATA(ls_filter).
       IF check_filter( name = ls_filter-name
                        rows = ls_filter-rows
                        tab  = tab ) IS NOT INITIAL.
@@ -2912,121 +2874,12 @@ CLASS z2ui5_cl_cgui_alv IMPLEMENTATION.
 
   ENDMETHOD.
 
-  METHOD window_request.
+  METHOD page_order.
 
-    " MORE goes on in the order there is
-    IF request-reason = z2ui5_if_client=>cs_window_reason-more.
-      RETURN.
-    ENDIF.
-    mt_window_sort   = request-t_sort.
-    mt_window_filter = request-t_filter.
-    mt_window_layout = sort_layout( ).
-
-  ENDMETHOD.
-
-  METHOD window_order.
-
-    DATA lt_order TYPE abap_sortorder_tab.
-
-    " what a column menu asked for holds until the layout sorts anew
-    DATA(lt_layout) = sort_layout( ).
-    IF mt_window_layout <> lt_layout.
-      CLEAR: mt_window_sort, mt_window_filter, mt_window_layout.
-    ENDIF.
-
-    " the filter of the grid and the one of the column menus together
     result = filter_index( tab ).
-
-    LOOP AT mt_window_sort INTO DATA(ls_sort).
-      INSERT VALUE #( name       = ls_sort-path
-                      descending = ls_sort-descending ) INTO TABLE lt_order.
-    ENDLOOP.
-    IF lt_order IS INITIAL.
-      lt_order = sort_order( tab ).
-    ENDIF.
     z2ui5_cl_utk_util_context=>itab_sort_index( EXPORTING tab   = tab
-                          order = lt_order
-                CHANGING  index = result ).
-
-  ENDMETHOD.
-
-  METHOD window_filter.
-
-    " the conditions of a group are ORed, the groups ANDed - as the lines of
-    " a multiple selection and the filters of the grid. A group that ORs
-    " conditions on two columns has no multiple selection and is left out
-    TYPES:
-      BEGIN OF ty_s_group,
-        group TYPE i,
-        name  TYPE string,
-        mixed TYPE abap_bool,
-        rows  TYPE z2ui5_cl_utk_pop_range=>ty_t_row,
-      END OF ty_s_group.
-    DATA lt_group TYPE STANDARD TABLE OF ty_s_group WITH EMPTY KEY.
-    DATA ls_row   TYPE z2ui5_cl_utk_pop_range=>ty_s_row.
-
-    DATA(lt_comp) = z2ui5_cl_utk_util_context=>rtti_get_t_comp( tab ).
-    LOOP AT mt_window_filter INTO DATA(ls_cond).
-      READ TABLE lt_group ASSIGNING FIELD-SYMBOL(<group>) WITH KEY group = ls_cond-group.
-      IF sy-subrc <> 0.
-        INSERT VALUE #( group = ls_cond-group
-                        name  = ls_cond-path ) INTO TABLE lt_group ASSIGNING <group>.
-      ELSEIF <group>-name <> ls_cond-path.
-        <group>-mixed = abap_true.
-      ENDIF.
-
-      " a date or a time comes as the browser writes it, the cell has digits
-      DATA(lv_low) = ls_cond-value1.
-      DATA(lv_high) = ls_cond-value2.
-      READ TABLE lt_comp INTO DATA(ls_comp) WITH KEY name = ls_cond-path.
-      IF sy-subrc = 0 AND ls_comp-type_kind = cl_abap_typedescr=>typekind_date.
-        lv_low = replace( val = lv_low sub = `-` with = `` occ = 0 ).
-        lv_high = replace( val = lv_high sub = `-` with = `` occ = 0 ).
-      ELSEIF sy-subrc = 0 AND ls_comp-type_kind = cl_abap_typedescr=>typekind_time.
-        lv_low = replace( val = lv_low sub = `:` with = `` occ = 0 ).
-        lv_high = replace( val = lv_high sub = `:` with = `` occ = 0 ).
-      ENDIF.
-
-      " a sap.ui.model.FilterOperator as a line of a multiple selection
-      ls_row = VALUE #( sign = `I`
-                        low  = lv_low ).
-      CASE ls_cond-operator.
-        WHEN `EQ` OR `NE` OR `LT` OR `LE` OR `GT` OR `GE`.
-          ls_row-option = ls_cond-operator.
-        WHEN `BT` OR `NB`.
-          ls_row-option = ls_cond-operator.
-          ls_row-high = lv_high.
-        WHEN `Contains`.
-          ls_row-option = `CP`.
-          ls_row-low = |*{ lv_low }*|.
-        WHEN `NotContains`.
-          ls_row-option = `NP`.
-          ls_row-low = |*{ lv_low }*|.
-        WHEN `StartsWith`.
-          ls_row-option = `CP`.
-          ls_row-low = |{ lv_low }*|.
-        WHEN `NotStartsWith`.
-          ls_row-option = `NP`.
-          ls_row-low = |{ lv_low }*|.
-        WHEN `EndsWith`.
-          ls_row-option = `CP`.
-          ls_row-low = |*{ lv_low }|.
-        WHEN `NotEndsWith`.
-          ls_row-option = `NP`.
-          ls_row-low = |*{ lv_low }|.
-        WHEN OTHERS.
-          " an operator a multiple selection does not know - the group
-          " cannot be applied
-          <group>-mixed = abap_true.
-          CONTINUE.
-      ENDCASE.
-      INSERT ls_row INTO TABLE <group>-rows.
-    ENDLOOP.
-
-    LOOP AT lt_group INTO DATA(ls_group) WHERE mixed = abap_false.
-      INSERT VALUE #( name = ls_group-name
-                      rows = ls_group-rows ) INTO TABLE result.
-    ENDLOOP.
+                                                          order = sort_order( tab )
+                                                CHANGING  index = result ).
 
   ENDMETHOD.
 
@@ -3529,12 +3382,10 @@ CLASS z2ui5_cl_cgui_alv IMPLEMENTATION.
 
     DATA(lv_multi) = xsdbool( has_selection( ) = abap_true AND has_box_field( tab ) = abap_true ).
     DATA(lv_sorter) = sorter( tab ).
-    " a large table (set_paging) is bound with window_bind_tab( ): tab holds
-    " the rows loaded so far in the order the app loaded them (window_order( )),
-    " total the rows there are - a sorter in the binding would order the
-    " loaded rows alone. More rows, and a sort or a filter of a column menu,
-    " come back as cs_event-rows. total is passed on as it is: an attribute
-    " of the app is read anew with every response
+    " a large table (set_paging): tab holds the page shown, in the order of
+    " all rows (page_order( )), total the rows there are - a sorter in the
+    " binding would order the page alone. The toolbar turns the pages
+    " (cs_event-page)
 
     render_header( node ).
 
@@ -3542,17 +3393,7 @@ CLASS z2ui5_cl_cgui_alv IMPLEMENTATION.
         )->a( n = `xmlns:table`        v = `sap.ui.table`
         )->a( n = `xmlns:core`         v = `sap.ui.core`
         )->a( n = `core:require`       v = type_require( )
-        )->a( n = `rows`               v = COND #( WHEN mv_page_size > 0 AND total >= 0
-                                                   THEN client->window_bind_tab( val    = tab
-                                                                                 total  = total
-                                                                                 event  = cs_event-rows
-                                                                                 window = mv_page_size )
-                                                   WHEN mv_page_size > 0
-                                                   THEN client->window_bind_tab( val    = tab
-                                                                                 total  = lines( tab )
-                                                                                 event  = cs_event-rows
-                                                                                 window = mv_page_size )
-                                                   WHEN lv_sorter IS INITIAL
+        )->a( n = `rows`               v = COND #( WHEN mv_page_size > 0 OR lv_sorter IS INITIAL
                                                    THEN client->_bind( tab )
                                                    ELSE |\{path: '{ client->_bind_path( tab ) }', sorter: { lv_sorter }\}| )
         )->a( n = `selectionMode`      v = `None`
@@ -3602,7 +3443,7 @@ CLASS z2ui5_cl_cgui_alv IMPLEMENTATION.
                     tab    = tab
                     multi  = lv_multi ).
 
-    " the totals of all rows - a paged grid holds the first ones only
+    " the totals of all rows - a paged grid holds one page of them
     IF sums IS BOUND.
       ASSIGN sums->* TO <sums>.
     ELSE.
@@ -3633,6 +3474,35 @@ CLASS z2ui5_cl_cgui_alv IMPLEMENTATION.
     lo_bar->tag( `Title`
         )->a( n = `text` t = |{ mv_title } ({ lv_count })|
         )->tag( `ToolbarSpacer` ).
+
+    " the pages of a large table
+    IF mv_page_size > 0 AND total > mv_page_size.
+      DATA(lv_pages) = ( total + mv_page_size - 1 ) DIV mv_page_size.
+      DATA(lv_page) = nmin( val1 = get_page( )
+                            val2 = lv_pages ).
+      lo_bar->tag( `Button`
+          )->a( n = `icon`    v = `sap-icon://close-command-field`
+          )->a( n = `enabled` b = xsdbool( lv_page > 1 )
+          )->a( n = `press`   v = client->_event( val = cs_event-page
+                                                  arg = cs_page-first )
+          )->tag( `Button`
+          )->a( n = `icon`    v = `sap-icon://navigation-left-arrow`
+          )->a( n = `enabled` b = xsdbool( lv_page > 1 )
+          )->a( n = `press`   v = client->_event( val = cs_event-page
+                                                  arg = cs_page-previous )
+          )->tag( `Text`
+          )->a( n = `text` t = |{ lv_page } / { lv_pages }|
+          )->tag( `Button`
+          )->a( n = `icon`    v = `sap-icon://navigation-right-arrow`
+          )->a( n = `enabled` b = xsdbool( lv_page < lv_pages )
+          )->a( n = `press`   v = client->_event( val = cs_event-page
+                                                  arg = cs_page-next )
+          )->tag( `Button`
+          )->a( n = `icon`    v = `sap-icon://open-command-field`
+          )->a( n = `enabled` b = xsdbool( lv_page < lv_pages )
+          )->a( n = `press`   v = client->_event( val = cs_event-page
+                                                  arg = cs_page-last ) ).
+    ENDIF.
 
 
     IF multi = abap_true.
@@ -3746,15 +3616,11 @@ CLASS z2ui5_cl_cgui_alv IMPLEMENTATION.
       ENDIF.
 
       DATA(lo_column) = node->ele( n = `Column` ns = `table`
-          )->a( n = `sortProperty` t = z2ui5_cl_ui5_view_builder=>component_path( ls_comp-name )
-          )->a( n = `hAlign`       v = lv_align ).
-      " the filter of a column menu reaches the backend through the paged
-      " binding only (window_request( )) - without paging it filtered the
-      " rows of the browser alone, and Select All, print, export and the
-      " totals ran on rows the user did not see: there the filter of the
-      " grid (the toolbar) is the one
-      IF mv_page_size > 0.
-        lo_column->a( n = `filterProperty` t = z2ui5_cl_ui5_view_builder=>component_path( ls_comp-name ) ).
+          )->a( n = `hAlign` v = lv_align ).
+      " a column menu sorts in the browser - the rows it holds. Paged that
+      " is one page: there the sort of the layout, over all rows, is the one
+      IF mv_page_size <= 0.
+        lo_column->a( n = `sortProperty` t = z2ui5_cl_ui5_view_builder=>component_path( ls_comp-name ) ).
       ENDIF.
       IF lv_width IS NOT INITIAL.
         lo_column->a( n = `width` t = lv_width ).
@@ -4296,8 +4162,7 @@ CLASS z2ui5_cl_cgui_alv IMPLEMENTATION.
           OR cs_event-chart
           OR cs_event-chart_close
           OR cs_event-search
-          OR cs_event-f4
-          OR cs_event-rows.
+          OR cs_event-f4.
         result = abap_true.
     ENDCASE.
 

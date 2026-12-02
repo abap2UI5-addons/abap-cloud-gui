@@ -96,9 +96,8 @@ test("the input history - a value run once is offered as a suggestion on the nex
 });
 
 test("the value help - a search and a click on a row of the dialog put the row's value into the field", { skip, timeout: 10 * 60_000 }, async (t) => {
-  // z2ui5_cl_utk_pop_select (ui-kit) over a data reference, bound with window_bind_tab( ):
-  // the confirm hands over the path of the row clicked - the edit of the row's
-  // selection field alone did not reach the backend for a windowed table
+  // z2ui5_cl_utk_pop_select (ui-kit) over a data reference: the confirm hands
+  // over the path of the row clicked
   const dynamic = classes.filter((c) => /_r2c_06$/.test(c));
   const rows = await browserRun(dynamic, {
     url: backend.url,
