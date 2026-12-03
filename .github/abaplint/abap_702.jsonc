@@ -32,11 +32,13 @@
       // (z2ui5_cl_utk_util_context, _xlsx, z2ui5_cx_utk_util_error) - its
       // src/util - and the popups and stores the report runtime uses
       // (UI_KIT_OBJECTS of scripts/ui-kit.mjs), only these of src/01, src/02 and src/03
+      // - their sources only: the test classes of ui-kit follow abap2UI5's main,
+      // not the release this addon pins
       // no url: .github/scripts/check-702.sh downports the commit
       // .github/deps.json pins into build/702/ui-toolkit (ui-toolkit's main is
       // v750 code, its branch 702 follows main only)
       "folder": "/ui-toolkit",
-      "files": "/src/{00/**/*.*,03/z2ui5_{cl_utk_var_store,cl_utk_var_sel,cl_utk_var_pop_edit,if_utk_var_source,utk_s_var_head}.*,02/z2ui5_{cl_utk_layo_store,cl_utk_layo_db,utk1,utk_s_layo_pos}.*,01/z2ui5_{cl_utk_pop_confirm,cl_utk_pop_decide,cl_utk_pop_inform,cl_utk_pop_values,cl_utk_pop_show_tr,cl_utk_pop_file_ul,cl_utk_pop_select,cl_utk_pop_range,cl_utk_pop_messages,cl_utk_pop_popover}.*}"
+      "files": "/src/{00/**/*.*,03/z2ui5_{cl_utk_var_store,cl_utk_var_sel,cl_utk_var_pop_edit,if_utk_var_source}.{clas.abap,clas.xml,intf.abap,intf.xml,tabl.xml},02/z2ui5_{cl_utk_layo_store,cl_utk_layo_db,utk1}.{clas.abap,clas.xml,intf.abap,intf.xml,tabl.xml},01/z2ui5_{cl_utk_pop_confirm,cl_utk_pop_decide,cl_utk_pop_inform,cl_utk_pop_values,cl_utk_pop_show_tr,cl_utk_pop_file_ul,cl_utk_pop_select,cl_utk_pop_range,cl_utk_pop_messages,cl_utk_pop_popover}.{clas.abap,clas.xml,intf.abap,intf.xml,tabl.xml}}"
     }
   ],
   "syntax": {
