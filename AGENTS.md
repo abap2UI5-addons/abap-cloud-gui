@@ -89,7 +89,7 @@ once against the core's `main` as the canary (`core-pin.mjs set main`, never
 committed). Do not drop the key: abaplint then clones `main` silently.
 
 CI comes from the shared CI template of abap2UI5-addons (reusable workflows in
-[rap-ext](https://github.com/abap2UI5-addons/rap-ext/blob/main/.github/ci/README.md),
+[rap-runtime](https://github.com/abap2UI5-addons/rap-runtime/blob/main/.github/ci/README.md),
 pinned by commit, moved by `bump-deps`): `ci` (abaplint Standard and Cloud,
 `check:regex`, `check:702`, unit, rename, the abap2UI5-linter - one job
 each), `ci-702` (writes and lints the branch `702`), `build-rename` and
