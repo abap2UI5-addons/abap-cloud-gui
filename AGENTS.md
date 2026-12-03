@@ -53,9 +53,9 @@ and downportable to 7.02. Report and class generation runs in Node only
   and `_messages` with its `_popover` (the log of `log_display( )`); and
   the two stores: `z2ui5_cl_utk_var_store` of its
   `src/03` (var) (the selection variants, with `_var_sel`, `_var_pop_edit`,
-  `z2ui5_if_utk_var_source`, `z2ui5_utk_s_var_head`) and
+  `z2ui5_if_utk_var_source`) and
   `z2ui5_cl_utk_layo_store` of its `src/02` (layo) (the ALV layouts, with
-  `z2ui5_cl_utk_layo_db`, `z2ui5_utk_s_layo_pos`) - both in its one table
+  `z2ui5_cl_utk_layo_db`) - both in its one table
   `Z2UI5_UTK1` (ui-kit's `Z2UI5_UTK2` / `Z2UI5_UTK3` are gone since 2026-11-29). Pinned by commit in
   `.github/deps.json`; the abaplint configs read the same branch (`main`) with a
   files glob that names these objects one by one - the other objects of

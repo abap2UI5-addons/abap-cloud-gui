@@ -1743,7 +1743,7 @@ CLASS ltcl_test IMPLEMENTATION.
                                         exp = VALUE z2ui5_cl_cgui_alv=>ty_t_row( ( 2 ) ) ).
     " and a line selection that wrote nothing, or Back from a secondary list
     mo_cut->cgui_level_push( ).
-    mo_cut->level_pop( ).
+    mo_cut->cgui_level_pop( ).
     cl_abap_unit_assert=>assert_equals( act = mo_cut->get_selected_rows( )
                                         exp = VALUE z2ui5_cl_cgui_alv=>ty_t_row( ( 2 ) ) ).
     event( z2ui5_cl_cgui_alv=>cs_event-select_all ).
@@ -1842,7 +1842,7 @@ CLASS ltcl_test IMPLEMENTATION.
       lo_client->mv_event = `BUTTON_CONFIRM`.
       lo_popup->z2ui5_if_app~main( lo_client ).
       cl_abap_unit_assert=>assert_true( lo_popup->result( )-check_confirmed ).
-      mo_cut->variant_save( lo_popup ).
+      mo_cut->cgui_variant_save( lo_popup ).
       cl_abap_unit_assert=>assert_initial( lo_store->mt_variant ).
       cl_abap_unit_assert=>assert_equals( act = mo_cut->mt_cgui_msg[ lines( mo_cut->mt_cgui_msg ) ]-type
                                           exp = `E` ).
@@ -2116,7 +2116,7 @@ CLASS ltcl_test IMPLEMENTATION.
 
     " the shell shows the title of the report
     mo_cut->set_title( `Flights` ).
-    mo_cut->view_display( ).
+    mo_cut->cgui_view_display( ).
     cl_abap_unit_assert=>assert_true( xsdbool( line_exists( mo_client->mt_action[ table_line = `SET_TITLE_LAUNCHPAD:Flights` ] ) ) ).
 
   ENDMETHOD.
@@ -2427,7 +2427,7 @@ CLASS ltcl_test IMPLEMENTATION.
     " an entity that does not exist: no popup, the message of no help
     CLEAR mo_client->mo_called.
     mo_cut->mt_cgui_field[ name = `P_VAR` ]-entity = `ZZZ_NO_SUCH_ENTITY`.
-    mo_cut->value_help_ddic( `P_VAR` ).
+    mo_cut->cgui_value_help_ddic( `P_VAR` ).
     cl_abap_unit_assert=>assert_not_bound( mo_client->mo_called ).
 
   ENDMETHOD.
@@ -2581,7 +2581,7 @@ CLASS ltcl_test IMPLEMENTATION.
     DATA lo_palette TYPE REF TO z2ui5_cl_utk_pop_select.
     lo_palette ?= mo_client->mo_called.
     cl_abap_unit_assert=>assert_bound( lo_palette ).
-    DATA(lt_rows) = z2ui5_cl_cgui_command=>palette_rows( mo_cut->command_ctx( ) ).
+    DATA(lt_rows) = z2ui5_cl_cgui_command=>palette_rows( mo_cut->cgui_command_ctx( ) ).
     cl_abap_unit_assert=>assert_true( xsdbool( line_exists( lt_rows[ command = `ZFLY` ] ) ) ).
     cl_abap_unit_assert=>assert_true( xsdbool( line_exists( lt_rows[ command = `ONLI` ] ) ) ).
 
@@ -2785,7 +2785,7 @@ CLASS ltcl_test IMPLEMENTATION.
     CLEAR mo_client->mv_event.
     mo_client->mo_prev = lo_select.
 
-    mo_cut->on_f4_result( field = `S_CODE`
+    mo_cut->cgui_on_f4_result( field = `S_CODE`
                           col   = `VALUE` ).
 
     " Q gave way to X and Y - the interval and the exclusion stay
@@ -2900,7 +2900,7 @@ CLASS ltcl_test IMPLEMENTATION.
     mo_cut->message( text = `Careful`
                      type = `W` ).
     mo_cut->mv_cgui_nav = abap_true.
-    mo_cut->messages_display( ).
+    mo_cut->cgui_messages_display( ).
     LOOP AT mo_client->mt_action INTO DATA(lv_action).
       cl_abap_unit_assert=>assert_false( xsdbool( lv_action CP lv_open ) ).
     ENDLOOP.
@@ -2925,7 +2925,7 @@ CLASS ltcl_test IMPLEMENTATION.
     mo_cut->message( text = `Note`
                      type = `I` ).
     mo_cut->_msg_box( )->w( `Boxed` ).
-    mo_cut->messages_display( ).
+    mo_cut->cgui_messages_display( ).
     cl_abap_unit_assert=>assert_char_cp( exp = `Note*Boxed`
                                          act = mo_client->mv_box ).
     cl_abap_unit_assert=>assert_equals( exp = `warning`
@@ -2946,7 +2946,7 @@ CLASS ltcl_test IMPLEMENTATION.
     " _msg_box( ): a box of its own - an error does not stop the run
     mo_cut->_msg_box( )->i( `Saved` )->e( `But the mail failed` ).
     cl_abap_unit_assert=>assert_false( mo_cut->mv_cgui_stop ).
-    mo_cut->messages_display( ).
+    mo_cut->cgui_messages_display( ).
     cl_abap_unit_assert=>assert_equals( exp = `error`
                                         act = mo_client->mv_box_type ).
     cl_abap_unit_assert=>assert_char_cp( exp = `Saved*But the mail failed`
@@ -2999,7 +2999,7 @@ CLASS ltcl_test IMPLEMENTATION.
     " kept in the layout store, under the attribute the ALV shows
     DATA(lo_store) = CAST ltcl_layout_store( mo_cut->mo_cgui_lay_store ).
     cl_abap_unit_assert=>assert_true( lo_store->mt_layout[ name = `MINE` ]-is_default ).
-    cl_abap_unit_assert=>assert_equals( act = mo_cut->layout_handle( )
+    cl_abap_unit_assert=>assert_equals( act = mo_cut->cgui_layout_handle( )
                                         exp = `MT_ROW` ).
     DATA(lt_catalog) = z2ui5_cl_cgui_memory=>variant_catalog( mo_cut->cgui_memory_ctx( ) ).
     cl_abap_unit_assert=>assert_false( xsdbool( line_exists( lt_catalog[ name = `#L#MINE` ] ) ) ).
@@ -3101,7 +3101,7 @@ CLASS ltcl_test IMPLEMENTATION.
     cl_abap_unit_assert=>assert_true( xsdbool( mo_client->mv_view CS `FOOT 1` ) ).
     cl_abap_unit_assert=>assert_true( xsdbool( mo_client->mv_view CS `EVENT:SAVE` ) ).
     cl_abap_unit_assert=>assert_true( xsdbool( mo_client->mv_view CS `EVENT:CGUI_PRINT` ) ).
-    DATA(lt_print) = mo_cut->print_lines( ).
+    DATA(lt_print) = mo_cut->cgui_print_lines( ).
     cl_abap_unit_assert=>assert_true( xsdbool( line_exists( lt_print[ table_line = `row1` ] ) ) ).
     cl_abap_unit_assert=>assert_true( xsdbool( line_exists( lt_print[ table_line = `FOOT 1` ] ) ) ).
 
