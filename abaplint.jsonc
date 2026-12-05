@@ -139,7 +139,8 @@
       "at": true,
       "try": true,
       "when": false,
-      "catch": true
+      "catch": true,
+      "loopAllowIfSubrc": true
     },
     "exit_or_check": true,
     "expand_macros": true,
@@ -337,7 +338,8 @@
     "selection_screen_naming": true,
     "sequential_blank": {
       "exclude": [],
-      "severity": "Warning"
+      "severity": "Error",
+      "lines": 4
     },
     "sicf_consistency": true,
     "sql_escape_host_variables": true,
@@ -395,7 +397,8 @@
       "exclude": [
         "src/03/",
         "src/r2c/"
-      ]
+      ],
+      "checkPlaceholders": true
     },
     "no_mandt_in_database_operations": true,
     "range_row_values": true,
@@ -428,7 +431,9 @@
     },
     "newline_between_methods": true,
     "prefer_is_not": true,
-    "subrc_after_assign": true,
+    "subrc_after_assign": {
+      "severity": "Error"
+    },
     "use_line_exists": true,
     "inline_packed_computation": {
       "exclude": [
@@ -440,7 +445,8 @@
       "exclude": [
         "src/03/",
         "src/r2c/"
-      ]
+      ],
+      "length": 1
     },
     "unnecessary_return": {
       "exclude": [
@@ -456,10 +462,45 @@
     },
     // added 2026-11 with its findings fixed: UNASSIGN before an ASSIGN in a loop,
     // so a failed ASSIGN does not leave the previous row bound
-    "is_assigned_in_loop": true,
+    "is_assigned_in_loop": {
+      "severity": "Error"
+    },
     // added 2026-11: newer abaplint rules that report nothing here
     "abapdoc_short_link": true,
     "boolean_flag_via_if": true,
-    "cast_via_generic_reference": true
+    "cast_via_generic_reference": true,
+    // Correctness rules abap2UI5 runs on its own code, added 2026-12 where they
+    // report nothing here (abaplint 2.120.125: 0 findings). The ones whose default
+    // severity is Warning are written as errors: a Warning never fails the run
+    "character_field_literal_blanks": {
+      "severity": "Error",
+      "searchPattern": true,
+      "concatenation": true
+    },
+    "field_symbol_never_assigned": true,
+    "inline_generic_source": true,
+    "loop_target_misuse": true,
+    "sequential_read_sorted": {
+      "severity": "Error"
+    },
+    "sort_required": {
+      "severity": "Error",
+      "binarySearch": true,
+      "adjacentDuplicates": true
+    },
+    "stale_subrc": {
+      "severity": "Error"
+    },
+    "suspicious_loop": {
+      "severity": "Error",
+      "unchangedCondition": true
+    },
+    "unit_test_assertions": {
+      "severity": "Error",
+      "cannotFail": true,
+      "assertStatement": true
+    },
+    "dynamic_where_empty": true,
+    "copy_chain": true
   }
 }
