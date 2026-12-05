@@ -43,7 +43,7 @@ CLASS z2ui5_cl_cgui_list DEFINITION PUBLIC FINAL CREATE PUBLIC.
         name  TYPE string,
         value TYPE string,
       END OF ty_s_hide_field.
-    TYPES ty_t_hide_field TYPE STANDARD TABLE OF ty_s_hide_field WITH EMPTY KEY.
+    TYPES ty_t_hide_field TYPE STANDARD TABLE OF ty_s_hide_field WITH DEFAULT KEY.
 
     "! what the hide of a line starts with when it holds named fields
     CONSTANTS cv_hide_fields TYPE string VALUE `#HIDE#`.
@@ -106,7 +106,7 @@ CLASS z2ui5_cl_cgui_list DEFINITION PUBLIC FINAL CREATE PUBLIC.
         col         TYPE i,
         no_heading  TYPE abap_bool,
       END OF ty_s_item.
-    TYPES ty_t_item TYPE STANDARD TABLE OF ty_s_item WITH EMPTY KEY.
+    TYPES ty_t_item TYPE STANDARD TABLE OF ty_s_item WITH DEFAULT KEY.
 
     TYPES:
       "! the value of an input field of the list - bound by the app
@@ -116,7 +116,7 @@ CLASS z2ui5_cl_cgui_list DEFINITION PUBLIC FINAL CREATE PUBLIC.
         value TYPE string,
         flag  TYPE abap_bool,
       END OF ty_s_input.
-    TYPES ty_t_input TYPE STANDARD TABLE OF ty_s_input WITH EMPTY KEY.
+    TYPES ty_t_input TYPE STANDARD TABLE OF ty_s_input WITH DEFAULT KEY.
 
     TYPES:
       "! the bindings of an input field - its value and its flag, as the app
@@ -126,7 +126,7 @@ CLASS z2ui5_cl_cgui_list DEFINITION PUBLIC FINAL CREATE PUBLIC.
         value TYPE string,
         flag  TYPE string,
       END OF ty_s_input_bind.
-    TYPES ty_t_input_bind TYPE STANDARD TABLE OF ty_s_input_bind WITH EMPTY KEY.
+    TYPES ty_t_input_bind TYPE STANDARD TABLE OF ty_s_input_bind WITH DEFAULT KEY.
 
     "! the width of chars characters of a list or screen - in em, 0.6 em a character
     "! (a CSSSize of UI5 has no unit ch)
@@ -601,13 +601,20 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
 
   METHOD factory.
 
-    result = NEW #( ).
+    CREATE OBJECT result.
 
   ENDMETHOD.
 
   METHOD write.
 
     DATA ls_item TYPE ty_s_item.
+    DATA temp76 TYPE z2ui5_cl_cgui_list=>ty_s_item-color.
+    DATA temp77 TYPE abap_bool.
+    DATA temp78 TYPE abap_bool.
+    DATA temp79 TYPE abap_bool.
+    DATA temp80 TYPE abap_bool.
+      DATA lv_under TYPE string.
+      DATA ls_under LIKE LINE OF mt_item.
 
     " hide first: `hide = sy-tabix` is read before anything else can run a
     " LOOP - the transpiled runtime passes even a VALUE( ) of type any by
@@ -628,11 +635,36 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
                                        date_format = date_format
                                        time_zone   = time_zone ).
     " FORMAT gives what is not passed
-    ls_item-color       = COND #( WHEN color IS SUPPLIED THEN color ELSE ms_format-color ).
-    ls_item-hotspot     = COND #( WHEN hotspot IS SUPPLIED THEN hotspot ELSE ms_format-hotspot ).
-    ls_item-intensified = COND #( WHEN intensified IS SUPPLIED THEN intensified ELSE ms_format-intensified ).
-    ls_item-inverse     = COND #( WHEN inverse IS SUPPLIED THEN inverse ELSE ms_format-inverse ).
-    ls_item-input       = COND #( WHEN input IS SUPPLIED THEN input ELSE ms_format-input ).
+    IF color IS SUPPLIED.
+      temp76 = color.
+    ELSE.
+      temp76 = ms_format-color.
+    ENDIF.
+    ls_item-color       = temp76.
+    IF hotspot IS SUPPLIED.
+      temp77 = hotspot.
+    ELSE.
+      temp77 = ms_format-hotspot.
+    ENDIF.
+    ls_item-hotspot     = temp77.
+    IF intensified IS SUPPLIED.
+      temp78 = intensified.
+    ELSE.
+      temp78 = ms_format-intensified.
+    ENDIF.
+    ls_item-intensified = temp78.
+    IF inverse IS SUPPLIED.
+      temp79 = inverse.
+    ELSE.
+      temp79 = ms_format-inverse.
+    ENDIF.
+    ls_item-inverse     = temp79.
+    IF input IS SUPPLIED.
+      temp80 = input.
+    ELSE.
+      temp80 = ms_format-input.
+    ENDIF.
+    ls_item-input       = temp80.
     ls_item-pos         = pos.
     ls_item-len         = len.
     ls_item-justify     = to_upper( justify ).
@@ -642,8 +674,8 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
 
     " WRITE UNDER g - the column g was written at
     IF under IS NOT INITIAL.
-      DATA(lv_under) = to_upper( under ).
-      LOOP AT mt_item INTO DATA(ls_under) WHERE name = lv_under.
+      lv_under = to_upper( under ).
+      LOOP AT mt_item INTO ls_under WHERE name = lv_under.
         ls_item-pos = ls_under-col.
       ENDLOOP.
     ENDIF.
@@ -706,12 +738,16 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD skip_to_line.
+    DATA temp81 LIKE sy-subrc.
+    DATA lv_gap TYPE i.
 
     result = me.
-    IF line_exists( mt_item[ line = mv_line ] ).
+    READ TABLE mt_item WITH KEY line = mv_line TRANSPORTING NO FIELDS.
+    temp81 = sy-subrc.
+    IF temp81 = 0.
       new_line( ).
     ENDIF.
-    DATA(lv_gap) = line - 1 - mv_page_lines.
+    lv_gap = line - 1 - mv_page_lines.
     IF lv_gap > 0.
       skip( lv_gap ).
     ENDIF.
@@ -738,9 +774,15 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
 
   METHOD current_column.
 
-    result = COND #( WHEN mv_next_pos > 0 THEN mv_next_pos
-                     WHEN mv_col_line = mv_line THEN mv_col + 1
-                     ELSE 1 ).
+    DATA temp82 TYPE i.
+    IF mv_next_pos > 0.
+      temp82 = mv_next_pos.
+    ELSEIF mv_col_line = mv_line.
+      temp82 = mv_col + 1.
+    ELSE.
+      temp82 = 1.
+    ENDIF.
+    result = temp82.
 
   ENDMETHOD.
 
@@ -754,7 +796,8 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
 
     DATA lv_last TYPE i.
 
-    LOOP AT mt_item INTO DATA(ls_item) WHERE header = abap_false AND footer = abap_false.
+    DATA ls_item LIKE LINE OF mt_item.
+    LOOP AT mt_item INTO ls_item WHERE header = abap_false AND footer = abap_false.
       IF ls_item-line <> lv_last.
         lv_last = ls_item-line.
         result = result + 1.
@@ -767,10 +810,12 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
 
     DATA lt_item TYPE ty_t_item.
 
-    LOOP AT mt_item INTO DATA(ls_item) WHERE line = line.
+    DATA ls_item LIKE LINE OF mt_item.
+    DATA lt_text TYPE string_table.
+    LOOP AT mt_item INTO ls_item WHERE line = line.
       INSERT ls_item INTO TABLE lt_item.
     ENDLOOP.
-    DATA(lt_text) = items_to_text( lt_item ).
+    lt_text = items_to_text( lt_item ).
     READ TABLE lt_text INTO result INDEX 1.
 
   ENDMETHOD.
@@ -784,9 +829,13 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
   METHOD hide_field.
 
     " name:length:value - the length, so a value may hold any character
-    DATA(lv_text) = hide_text( val ).
-    DATA(lv_hide) = cv_hide_fields.
-    LOOP AT mt_item REFERENCE INTO DATA(lr_item) WHERE line = mv_line AND kind = cs_kind-text.
+    DATA lv_text TYPE string.
+    DATA lv_hide LIKE cv_hide_fields.
+    DATA temp83 LIKE LINE OF mt_item.
+    DATA lr_item LIKE REF TO temp83.
+    lv_text = hide_text( val ).
+    lv_hide = cv_hide_fields.
+    LOOP AT mt_item REFERENCE INTO lr_item WHERE line = mv_line AND kind = cs_kind-text.
       IF strlen( lr_item->hide ) > strlen( lv_hide ) AND hide_fields( lr_item->hide ) IS NOT INITIAL.
         lv_hide = lr_item->hide.
       ENDIF.
@@ -802,24 +851,34 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
 
   METHOD hide_fields.
 
-    DATA(lv_len) = strlen( cv_hide_fields ).
+    DATA lv_len TYPE i.
+    DATA lv_rest TYPE string.
+      DATA lv_name TYPE string.
+      DATA lv_count TYPE string.
+      DATA temp84 TYPE i.
+      DATA lv_size LIKE temp84.
+      DATA temp85 TYPE z2ui5_cl_cgui_list=>ty_s_hide_field.
+    lv_len = strlen( cv_hide_fields ).
     IF strlen( hide ) <= lv_len OR substring( val = hide len = lv_len ) <> cv_hide_fields.
       RETURN.
     ENDIF.
-    DATA(lv_rest) = substring( val = hide off = lv_len ).
+    lv_rest = substring( val = hide off = lv_len ).
     WHILE lv_rest IS NOT INITIAL.
-      SPLIT lv_rest AT `:` INTO DATA(lv_name) DATA(lv_count) lv_rest.
+      SPLIT lv_rest AT `:` INTO lv_name lv_count lv_rest.
       IF lv_name IS INITIAL OR lv_count IS INITIAL OR lv_count CN `0123456789`.
         CLEAR result.
         RETURN.
       ENDIF.
-      DATA(lv_size) = CONV i( lv_count ).
+      temp84 = lv_count.
+      lv_size = temp84.
       IF lv_size > strlen( lv_rest ).
         CLEAR result.
         RETURN.
       ENDIF.
-      INSERT VALUE #( name  = lv_name
-                      value = substring( val = lv_rest len = lv_size ) ) INTO TABLE result.
+      CLEAR temp85.
+      temp85-name = lv_name.
+      temp85-value = substring( val = lv_rest len = lv_size ).
+      INSERT temp85 INTO TABLE result.
       lv_rest = substring( val = lv_rest off = lv_size ).
     ENDWHILE.
 
@@ -827,8 +886,11 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
 
   METHOD hide.
 
-    DATA(lv_hide) = hide_text( val ).
-    LOOP AT mt_item REFERENCE INTO DATA(lr_item) WHERE line = mv_line AND kind = cs_kind-text.
+    DATA lv_hide TYPE string.
+    DATA temp86 LIKE LINE OF mt_item.
+    DATA lr_item LIKE REF TO temp86.
+    lv_hide = hide_text( val ).
+    LOOP AT mt_item REFERENCE INTO lr_item WHERE line = mv_line AND kind = cs_kind-text.
       lr_item->hide    = lv_hide.
       lr_item->hotspot = abap_true.
     ENDLOOP.
@@ -838,18 +900,24 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
 
   METHOD write_as_checkbox.
 
-    item_add( VALUE #( kind  = cs_kind-checkbox
-                       flag  = val
-                       input = input
-                       name  = to_upper( name ) ) ).
+    DATA temp87 TYPE z2ui5_cl_cgui_list=>ty_s_item.
+    CLEAR temp87.
+    temp87-kind = cs_kind-checkbox.
+    temp87-flag = val.
+    temp87-input = input.
+    temp87-name = to_upper( name ).
+    item_add( temp87 ).
     result = me.
 
   ENDMETHOD.
 
   METHOD write_as_icon.
 
-    item_add( VALUE #( kind = cs_kind-icon
-                       text = val ) ).
+    DATA temp88 TYPE z2ui5_cl_cgui_list=>ty_s_item.
+    CLEAR temp88.
+    temp88-kind = cs_kind-icon.
+    temp88-text = val.
+    item_add( temp88 ).
     result = me.
 
   ENDMETHOD.
@@ -862,35 +930,44 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD skip.
+    DATA temp89 TYPE z2ui5_cl_cgui_list=>ty_s_item.
 
     new_line( ).
-    item_add( VALUE #( kind = cs_kind-skip
-                       text = |{ val }| ) ).
+    CLEAR temp89.
+    temp89-kind = cs_kind-skip.
+    temp89-text = |{ val }|.
+    item_add( temp89 ).
     new_line( ).
     result = me.
 
   ENDMETHOD.
 
   METHOD uline.
+    DATA temp90 TYPE z2ui5_cl_cgui_list=>ty_s_item.
 
     new_line( ).
-    item_add( VALUE #( kind = cs_kind-uline
-                       pos  = pos
-                       len  = len ) ).
+    CLEAR temp90.
+    temp90-kind = cs_kind-uline.
+    temp90-pos = pos.
+    temp90-len = len.
+    item_add( temp90 ).
     new_line( ).
     result = me.
 
   ENDMETHOD.
 
   METHOD new_page.
+    DATA temp91 TYPE z2ui5_cl_cgui_list=>ty_s_item.
 
     IF line_count IS SUPPLIED.
       mv_line_count = line_count.
     ENDIF.
     new_line( ).
-    item_add( VALUE #( kind       = cs_kind-page
-                       text       = title
-                       no_heading = no_heading ) ).
+    CLEAR temp91.
+    temp91-kind = cs_kind-page.
+    temp91-text = title.
+    temp91-no_heading = no_heading.
+    item_add( temp91 ).
     new_line( ).
     result = me.
 
@@ -920,7 +997,13 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
 
   METHOD item_add.
 
-    DATA(ls_item) = val.
+    DATA ls_item LIKE val.
+          DATA temp92 TYPE i.
+          DATA temp93 TYPE z2ui5_cl_cgui_list=>ty_s_item.
+      DATA temp94 TYPE i.
+      DATA lv_width LIKE temp94.
+      DATA temp95 TYPE i.
+    ls_item = val.
     ls_item-line   = mv_line.
     ls_item-header = mv_header.
     ls_item-footer = mv_footer.
@@ -935,15 +1018,18 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
         " SKIP n is n lines of the page - IF, not COND: abaplint's 7.02
         " downport runs the CONV of a COND result for every line
         IF ls_item-kind = cs_kind-skip.
-          mv_page_lines = mv_page_lines + nmax( val1 = 1 val2 = CONV i( ls_item-text ) ).
+          temp92 = ls_item-text.
+          mv_page_lines = mv_page_lines + nmax( val1 = 1 val2 = temp92 ).
         ELSE.
           mv_page_lines = mv_page_lines + 1.
         ENDIF.
         IF mv_line_count > 0 AND mv_page_lines > mv_line_count.
           mv_id = mv_id + 1.
-          INSERT VALUE #( line = mv_line
-                          kind = cs_kind-page
-                          id   = mv_id ) INTO TABLE mt_item.
+          CLEAR temp93.
+          temp93-line = mv_line.
+          temp93-kind = cs_kind-page.
+          temp93-id = mv_id.
+          INSERT temp93 INTO TABLE mt_item.
           mv_line = mv_line + 1.
           ls_item-line = mv_line.
           mv_body_line = mv_line.
@@ -966,11 +1052,22 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
         mv_col = ls_item-pos - 1.
       ENDIF.
       ls_item-col = mv_col + 1.
-      DATA(lv_width) = COND i( WHEN ls_item-len > 0 THEN ls_item-len
-                               WHEN ls_item-kind = cs_kind-checkbox THEN 3
-                               WHEN ls_item-kind = cs_kind-icon THEN 2
-                               ELSE strlen( ls_item-text ) ).
-      mv_col = mv_col + lv_width + COND i( WHEN ls_item-no_gap = abap_true THEN 0 ELSE 1 ).
+      IF ls_item-len > 0.
+        temp94 = ls_item-len.
+      ELSEIF ls_item-kind = cs_kind-checkbox.
+        temp94 = 3.
+      ELSEIF ls_item-kind = cs_kind-icon.
+        temp94 = 2.
+      ELSE.
+        temp94 = strlen( ls_item-text ).
+      ENDIF.
+      lv_width = temp94.
+      IF ls_item-no_gap = abap_true.
+        temp95 = 0.
+      ELSE.
+        temp95 = 1.
+      ENDIF.
+      mv_col = mv_col + lv_width + temp95.
     ENDIF.
 
     mv_id = mv_id + 1.
@@ -988,7 +1085,10 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
   METHOD header_end.
 
     " the header ends with its line - the list starts on a line of its own
-    IF mv_header = abap_true AND line_exists( mt_item[ line = mv_line ] ).
+    DATA temp96 LIKE sy-subrc.
+    READ TABLE mt_item WITH KEY line = mv_line TRANSPORTING NO FIELDS.
+    temp96 = sy-subrc.
+    IF mv_header = abap_true AND temp96 = 0.
       new_line( ).
     ENDIF.
     mv_header = abap_false.
@@ -997,7 +1097,10 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
 
   METHOD footer_begin.
 
-    IF line_exists( mt_item[ line = mv_line ] ).
+    DATA temp97 LIKE sy-subrc.
+    READ TABLE mt_item WITH KEY line = mv_line TRANSPORTING NO FIELDS.
+    temp97 = sy-subrc.
+    IF temp97 = 0.
       new_line( ).
     ENDIF.
     mv_footer = abap_true.
@@ -1006,7 +1109,10 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
 
   METHOD footer_end.
 
-    IF mv_footer = abap_true AND line_exists( mt_item[ line = mv_line ] ).
+    DATA temp98 LIKE sy-subrc.
+    READ TABLE mt_item WITH KEY line = mv_line TRANSPORTING NO FIELDS.
+    temp98 = sy-subrc.
+    IF mv_footer = abap_true AND temp98 = 0.
       new_line( ).
     ENDIF.
     mv_footer = abap_false.
@@ -1030,11 +1136,15 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
 
   METHOD get_inputs.
 
-    LOOP AT mt_item INTO DATA(ls_item) WHERE input = abap_true.
-      INSERT VALUE #( id    = ls_item-id
-                      line  = ls_item-line
-                      value = ls_item-text
-                      flag  = ls_item-flag ) INTO TABLE result.
+    DATA ls_item LIKE LINE OF mt_item.
+      DATA temp99 TYPE z2ui5_cl_cgui_list=>ty_s_input.
+    LOOP AT mt_item INTO ls_item WHERE input = abap_true.
+      CLEAR temp99.
+      temp99-id = ls_item-id.
+      temp99-line = ls_item-line.
+      temp99-value = ls_item-text.
+      temp99-flag = ls_item-flag.
+      INSERT temp99 INTO TABLE result.
     ENDLOOP.
 
   ENDMETHOD.
@@ -1047,8 +1157,11 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
 
   METHOD set_inputs.
 
-    LOOP AT val INTO DATA(ls_input).
-      LOOP AT mt_item REFERENCE INTO DATA(lr_item) WHERE id = ls_input-id AND input = abap_true.
+    DATA ls_input LIKE LINE OF val.
+      DATA temp100 LIKE LINE OF mt_item.
+      DATA lr_item LIKE REF TO temp100.
+    LOOP AT val INTO ls_input.
+      LOOP AT mt_item REFERENCE INTO lr_item WHERE id = ls_input-id AND input = abap_true.
         lr_item->text = ls_input-value.
         lr_item->flag = ls_input-flag.
       ENDLOOP.
@@ -1058,7 +1171,8 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
 
   METHOD read_line.
 
-    LOOP AT mt_item INTO DATA(ls_item) WHERE line = line
+    DATA ls_item LIKE LINE OF mt_item.
+    LOOP AT mt_item INTO ls_item WHERE line = line
          AND ( kind = cs_kind-text OR kind = cs_kind-checkbox OR kind = cs_kind-icon ).
       INSERT ls_item INTO TABLE result.
     ENDLOOP.
@@ -1067,13 +1181,21 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
 
   METHOD read_value.
 
-    DATA(lt_item) = read_line( line ).
-    READ TABLE lt_item INTO DATA(ls_item) INDEX index.
+    DATA lt_item TYPE z2ui5_cl_cgui_list=>ty_t_item.
+    DATA ls_item TYPE z2ui5_cl_cgui_list=>ty_s_item.
+      DATA temp101 TYPE string.
+    lt_item = read_line( line ).
+    READ TABLE lt_item INTO ls_item INDEX index.
     IF sy-subrc <> 0.
       RETURN.
     ENDIF.
     IF ls_item-kind = cs_kind-checkbox.
-      result = COND #( WHEN ls_item-flag = abap_true THEN `X` ).
+      IF ls_item-flag = abap_true.
+        temp101 = `X`.
+      ELSE.
+        CLEAR temp101.
+      ENDIF.
+      result = temp101.
     ELSE.
       result = ls_item-text.
     ENDIF.
@@ -1082,17 +1204,30 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
 
   METHOD read_field.
 
-    IF line < 1 OR NOT line_exists( mt_item[ line = line ] ).
+    DATA temp102 LIKE sy-subrc.
+    DATA temp103 TYPE string.
+    DATA lv_name TYPE string.
+    DATA ls_item LIKE LINE OF mt_item.
+        DATA temp104 TYPE string.
+    READ TABLE mt_item WITH KEY line = line TRANSPORTING NO FIELDS.
+    temp102 = sy-subrc.
+    IF line < 1 OR NOT temp102 = 0.
       RAISE no_line.
     ENDIF.
     IF name IS INITIAL OR value IS NOT SUPPLIED.
       RETURN.
     ENDIF.
-    DATA(lv_name) = to_upper( condense( CONV string( name ) ) ).
-    LOOP AT mt_item INTO DATA(ls_item) WHERE line = line AND name = lv_name
+    temp103 = name.
+    lv_name = to_upper( condense( temp103 ) ).
+    LOOP AT mt_item INTO ls_item WHERE line = line AND name = lv_name
          AND ( kind = cs_kind-text OR kind = cs_kind-checkbox ).
       IF ls_item-kind = cs_kind-checkbox.
-        value = COND #( WHEN ls_item-flag = abap_true THEN `X` ELSE `` ).
+        IF ls_item-flag = abap_true.
+          temp104 = `X`.
+        ELSE.
+          temp104 = ``.
+        ENDIF.
+        value = temp104.
       ELSE.
         value = ls_item-text.
       ENDIF.
@@ -1103,15 +1238,25 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
 
   METHOD modify_field.
 
-    IF line < 1 OR NOT line_exists( mt_item[ line = line ] ).
+    DATA temp105 LIKE sy-subrc.
+    DATA temp106 TYPE string.
+    DATA lv_name TYPE string.
+    DATA temp107 LIKE LINE OF mt_item.
+    DATA lr_item LIKE REF TO temp107.
+          DATA temp1 TYPE xsdboolean.
+    READ TABLE mt_item WITH KEY line = line TRANSPORTING NO FIELDS.
+    temp105 = sy-subrc.
+    IF line < 1 OR NOT temp105 = 0.
       RAISE no_line.
     ENDIF.
-    DATA(lv_name) = to_upper( condense( CONV string( name ) ) ).
-    LOOP AT mt_item REFERENCE INTO DATA(lr_item) WHERE line = line AND name = lv_name
+    temp106 = name.
+    lv_name = to_upper( condense( temp106 ) ).
+    LOOP AT mt_item REFERENCE INTO lr_item WHERE line = line AND name = lv_name
          AND ( kind = cs_kind-text OR kind = cs_kind-checkbox ).
       IF value IS SUPPLIED.
         IF lr_item->kind = cs_kind-checkbox.
-          lr_item->flag = xsdbool( value IS NOT INITIAL ).
+          temp1 = boolc( value IS NOT INITIAL ).
+          lr_item->flag = temp1.
         ELSE.
           lr_item->text = z2ui5_cl_utk_util_context=>conv_to_text( value ).
         ENDIF.
@@ -1128,14 +1273,18 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
 
     DATA lv_count TYPE i.
 
-    LOOP AT mt_item REFERENCE INTO DATA(lr_item) WHERE line = line
+    DATA temp108 LIKE LINE OF mt_item.
+    DATA lr_item LIKE REF TO temp108.
+        DATA temp2 TYPE xsdboolean.
+    LOOP AT mt_item REFERENCE INTO lr_item WHERE line = line
          AND ( kind = cs_kind-text OR kind = cs_kind-checkbox OR kind = cs_kind-icon ).
       lv_count = lv_count + 1.
       IF lv_count <> index.
         CONTINUE.
       ENDIF.
       IF lr_item->kind = cs_kind-checkbox.
-        lr_item->flag = xsdbool( value IS NOT INITIAL ).
+        temp2 = boolc( value IS NOT INITIAL ).
+        lr_item->flag = temp2.
       ELSE.
         lr_item->text = z2ui5_cl_utk_util_context=>conv_to_text( value ).
       ENDIF.
@@ -1157,13 +1306,28 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
     DATA lv_ts     TYPE timestamp.
     DATA lv_tsl    TYPE timestampl.
 
-    DATA(lo_descr) = cl_abap_typedescr=>describe_by_data( val ).
-    DATA(lv_kind) = lo_descr->type_kind.
+    DATA lo_descr TYPE REF TO cl_abap_typedescr.
+    DATA lv_kind LIKE lo_descr->type_kind.
+    DATA lv_numeric TYPE abap_bool.
+        DATA temp109 TYPE REF TO cl_abap_elemdescr.
+        DATA temp9 TYPE REF TO cl_abap_elemdescr.
+          DATA temp110 TYPE tznzone.
+          DATA lv_zone LIKE temp110.
+          DATA lv_cur_decimals TYPE i.
+          DATA lv_own_decimals TYPE i.
+            DATA temp111 TYPE REF TO cl_abap_elemdescr.
+          DATA temp112 TYPE decfloat34.
+            DATA temp113 TYPE decfloat34.
+          DATA lv_decimals TYPE i.
+            DATA temp114 TYPE REF TO cl_abap_elemdescr.
+      DATA lv_group TYPE string.
+    lo_descr = cl_abap_typedescr=>describe_by_data( val ).
+    lv_kind = lo_descr->type_kind.
     " the one list of the number kinds (i, int1, int2, int8, p, f, the two
     " decfloats) - spelled out here as xsdbool( a OR b OR ... ) it came out
     " of the 7.02 downport as one line of 371 characters, which a 7.02
     " system cuts on import
-    DATA(lv_numeric) = z2ui5_cl_utk_util_context=>rtti_check_typekind_number( lv_kind ).
+    lv_numeric = z2ui5_cl_utk_util_context=>rtti_check_typekind_number( lv_kind ).
 
     IF no_zero = abap_true AND val IS INITIAL.
       RETURN.
@@ -1179,11 +1343,14 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
           lv_date = val.
           result = date_text( val    = lv_date
                               format = date_format ).
+        temp109 ?= lo_descr.
+        temp9 ?= lo_descr.
         ELSEIF time_zone IS NOT INITIAL AND lv_kind = cl_abap_typedescr=>typekind_packed
-            AND ( ( lo_descr->length = 8 AND CAST cl_abap_elemdescr( lo_descr )->decimals = 0 )
-               OR ( lo_descr->length = 11 AND CAST cl_abap_elemdescr( lo_descr )->decimals = 7 ) ).
+            AND ( ( lo_descr->length = 8 AND temp109->decimals = 0 )
+               OR ( lo_descr->length = 11 AND temp9->decimals = 7 ) ).
           " a time stamp in the time zone given
-          DATA(lv_zone) = CONV tznzone( time_zone ).
+          temp110 = time_zone.
+          lv_zone = temp110.
           IF lo_descr->length = 8.
             lv_ts = val.
             result = |{ lv_ts TIMESTAMP = USER TIMEZONE = lv_zone }|.
@@ -1197,14 +1364,16 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
           " count. The decimals as ISO 4217 has them: TCURX is not released
           " on ABAP Cloud, and the CURRENCY of a string template is not in
           " the transpiled runtime
-          DATA(lv_cur_decimals) = z2ui5_cl_utk_util_context=>currency_get_decimals( currency ).
+          lv_cur_decimals = z2ui5_cl_utk_util_context=>currency_get_decimals( currency ).
           " IF, not COND: abaplint's 7.02 downport runs the cast of a COND result for every kind
-          DATA(lv_own_decimals) = 0.
+          lv_own_decimals = 0.
           IF lv_kind = cl_abap_typedescr=>typekind_packed.
-            lv_own_decimals = CAST cl_abap_elemdescr( lo_descr )->decimals.
+            temp111 ?= lo_descr.
+            lv_own_decimals = temp111->decimals.
           ENDIF.
           lv_number = val.
-          lv_number = lv_number * ( CONV decfloat34( 10 ) ** ( lv_own_decimals - lv_cur_decimals ) ).
+          temp112 = 10.
+          lv_number = lv_number * ( temp112 ** ( lv_own_decimals - lv_cur_decimals ) ).
           CASE lv_cur_decimals.
             WHEN 0.
               lv_amount0 = lv_number.
@@ -1225,14 +1394,16 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
           " ROUND r: the value times 10 ** -r
           lv_number = val.
           IF round <> 0.
-            lv_number = lv_number / ( CONV decfloat34( 10 ) ** round ).
+            temp113 = 10.
+            lv_number = lv_number / ( temp113 ** round ).
           ENDIF.
           " IF, not COND: abaplint's 7.02 downport runs the cast of a COND result for every kind
-          DATA(lv_decimals) = 0.
+          lv_decimals = 0.
           IF decimals >= 0.
             lv_decimals = decimals.
           ELSEIF lv_kind = cl_abap_typedescr=>typekind_packed.
-            lv_decimals = CAST cl_abap_elemdescr( lo_descr )->decimals.
+            temp114 ?= lo_descr.
+            lv_decimals = temp114->decimals.
           ENDIF.
           " a whole number rounded first - the same on a system, and the
           " transpiled runtime does not round for DECIMALS = 0
@@ -1254,7 +1425,7 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
 
     " NO-GROUPING: without the thousands separator
     IF no_grouping = abap_true AND lv_numeric = abap_true.
-      DATA(lv_group) = grouping_char( ).
+      lv_group = grouping_char( ).
       IF lv_group IS NOT INITIAL.
         result = replace( val = result sub = lv_group with = `` occ = 0 ).
       ENDIF.
@@ -1275,22 +1446,32 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
 
     " the separator of the user's date format: the first character of the
     " formatted date that is no digit
-    DATA(lv_user) = |{ val DATE = USER }|.
-    DATA(lv_len) = strlen( lv_user ).
+    DATA lv_user TYPE string.
+    DATA lv_len TYPE i.
+      DATA lv_index TYPE i.
+      DATA lv_char TYPE string.
+    DATA lv_year TYPE string.
+    DATA lv_yy TYPE string.
+    DATA lv_month TYPE string.
+    DATA lv_day TYPE string.
+    DATA lv_format TYPE string.
+        DATA lv_user_len TYPE i.
+    lv_user = |{ val DATE = USER }|.
+    lv_len = strlen( lv_user ).
     DO lv_len TIMES.
-      DATA(lv_index) = sy-index - 1.
-      DATA(lv_char) = substring( val = lv_user off = lv_index len = 1 ).
+      lv_index = sy-index - 1.
+      lv_char = substring( val = lv_user off = lv_index len = 1 ).
       IF lv_char CN `0123456789`.
         lv_sep = lv_char.
         EXIT.
       ENDIF.
     ENDDO.
 
-    DATA(lv_year) = |{ val+0(4) }|.
-    DATA(lv_yy) = |{ val+2(2) }|.
-    DATA(lv_month) = |{ val+4(2) }|.
-    DATA(lv_day) = |{ val+6(2) }|.
-    DATA(lv_format) = to_upper( format ).
+    lv_year = |{ val+0(4) }|.
+    lv_yy = |{ val+2(2) }|.
+    lv_month = |{ val+4(2) }|.
+    lv_day = |{ val+6(2) }|.
+    lv_format = to_upper( format ).
     CASE lv_format.
       WHEN cs_date_format-dd_mm_yyyy OR cs_date_format-mm_dd_yyyy.
         " the classic DD/MM/YYYY and MM/DD/YYYY mean the same: the user's
@@ -1299,7 +1480,7 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
       WHEN cs_date_format-dd_mm_yy OR cs_date_format-mm_dd_yy.
         " the user's date format with a two-digit year - the year stands
         " at its start (YYYY.MM.DD, YYYY-MM-DD) or at its end
-        DATA(lv_user_len) = strlen( lv_user ).
+        lv_user_len = strlen( lv_user ).
         IF lv_user_len > 4 AND substring( val = lv_user len = 4 ) = lv_year.
           result = lv_yy && substring( val = lv_user off = 4 ).
         ELSEIF lv_user_len > 4 AND substring( val = lv_user off = lv_user_len - 4 ) = lv_year.
@@ -1321,7 +1502,10 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
 
   METHOD grouping_char.
 
-    DATA(lv_sample) = |{ CONV decfloat34( 1000 ) NUMBER = USER DECIMALS = 0 }|.
+    DATA temp115 TYPE decfloat34.
+    DATA lv_sample TYPE string.
+    temp115 = 1000.
+    lv_sample = |{ temp115 NUMBER = USER DECIMALS = 0 }|.
     IF strlen( lv_sample ) = 5.
       result = lv_sample+1(1).
     ENDIF.
@@ -1329,9 +1513,11 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD page_copy.
+    DATA temp116 LIKE LINE OF result.
+    DATA lr_item LIKE REF TO temp116.
 
     result = items.
-    LOOP AT result REFERENCE INTO DATA(lr_item) WHERE text CS cv_page.
+    LOOP AT result REFERENCE INTO lr_item WHERE text CS cv_page.
       lr_item->text = replace( val = lr_item->text sub = cv_page with = |{ page }| occ = 0 ).
     ENDLOOP.
 
@@ -1343,7 +1529,8 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
     DATA lt_footer TYPE ty_t_item.
     DATA lv_page   TYPE i VALUE 1.
 
-    LOOP AT mt_item INTO DATA(ls_item).
+    DATA ls_item LIKE LINE OF mt_item.
+    LOOP AT mt_item INTO ls_item.
       IF ls_item-header = abap_true.
         INSERT ls_item INTO TABLE lt_header.
       ELSEIF ls_item-footer = abap_true.
@@ -1385,7 +1572,8 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
 
     DATA lt_cut TYPE ty_t_item.
 
-    LOOP AT mt_item INTO DATA(ls_item) WHERE line >= from AND header = abap_false AND footer = abap_false.
+    DATA ls_item LIKE LINE OF mt_item.
+    LOOP AT mt_item INTO ls_item WHERE line >= from AND header = abap_false AND footer = abap_false.
       INSERT ls_item INTO TABLE lt_cut.
     ENDLOOP.
     result = items_to_text( lt_cut ).
@@ -1408,7 +1596,14 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
     DATA lv_line TYPE i.
     DATA lv_gap  TYPE abap_bool.
 
-    LOOP AT items REFERENCE INTO DATA(lr_item).
+    DATA temp117 LIKE LINE OF items.
+    DATA lr_item LIKE REF TO temp117.
+          DATA temp118 TYPE i.
+          DATA temp119 TYPE i.
+            DATA temp120 TYPE string.
+      DATA temp121 LIKE LINE OF result.
+      DATA lr_text LIKE REF TO temp121.
+    LOOP AT items REFERENCE INTO lr_item.
       IF lr_item->line <> lv_line AND lv_line > 0.
         INSERT lv_text INTO TABLE result.
         CLEAR: lv_text, lv_gap.
@@ -1417,17 +1612,23 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
       CASE lr_item->kind.
         WHEN cs_kind-skip.
           " SKIP n: n empty lines - the last one is this line itself
-          DO nmax( val1 = 1 val2 = CONV i( lr_item->text ) ) - 1 TIMES.
+          temp118 = lr_item->text.
+          DO nmax( val1 = 1 val2 = temp118 ) - 1 TIMES.
             INSERT `` INTO TABLE result.
           ENDDO.
         WHEN cs_kind-uline.
           IF lr_item->pos > 1.
             lv_text = repeat( val = ` ` occ = lr_item->pos - 1 ).
           ENDIF.
+          IF lr_item->len > 0.
+            temp119 = lr_item->len.
+          ELSEIF mv_line_size > 0.
+            temp119 = mv_line_size.
+          ELSE.
+            temp119 = 80.
+          ENDIF.
           lv_text = lv_text && repeat( val = `-`
-                                       occ = COND i( WHEN lr_item->len > 0 THEN lr_item->len
-                                                     WHEN mv_line_size > 0 THEN mv_line_size
-                                                     ELSE 80 ) ).
+                                       occ = temp119 ).
         WHEN cs_kind-page OR cs_kind-text OR cs_kind-icon OR cs_kind-checkbox.
           IF lr_item->pos > 0 AND strlen( lv_text ) < lr_item->pos - 1.
             lv_text = lv_text && repeat( val = ` ` occ = lr_item->pos - 1 - strlen( lv_text ) ).
@@ -1436,7 +1637,12 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
           ENDIF.
           lv_gap = lr_item->no_gap.
           IF lr_item->kind = cs_kind-checkbox.
-            lv_text = lv_text && COND string( WHEN lr_item->flag = abap_true THEN `[X]` ELSE `[ ]` ).
+            IF lr_item->flag = abap_true.
+              temp120 = `[X]`.
+            ELSE.
+              temp120 = `[ ]`.
+            ENDIF.
+            lv_text = lv_text && temp120.
           ELSEIF lr_item->len > 0 AND lr_item->justify = cs_justify-right.
             lv_text = lv_text && substring( val = z2ui5_cl_utk_util_context=>text_align( val   = lr_item->text
                                                                                      width = lr_item->len
@@ -1461,7 +1667,7 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
 
     " LINE-SIZE cuts the lines
     IF mv_line_size > 0.
-      LOOP AT result REFERENCE INTO DATA(lr_text) WHERE table_line IS NOT INITIAL.
+      LOOP AT result REFERENCE INTO lr_text WHERE table_line IS NOT INITIAL.
         IF strlen( lr_text->* ) > mv_line_size.
           lr_text->* = substring( val = lr_text->* len = mv_line_size ).
         ENDIF.
@@ -1473,7 +1679,8 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
   METHOD render.
 
     " TOP-OF-PAGE and END-OF-PAGE: header and footer around every page
-    DATA(lo_list) = node->ele( `VBox`
+    DATA lo_list TYPE REF TO z2ui5_cl_ui5_view_builder.
+    lo_list = node->ele( `VBox`
         )->a( n = `class` v = `sapUiSmallMargin` ).
 
     render_items( node   = lo_list
@@ -1486,9 +1693,11 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
   METHOD render_text_tooltip.
 
     " the box takes the tooltip, the text inside is rendered as without
-    DATA(ls_item) = item.
+    DATA ls_item LIKE item.
+    DATA lo_box TYPE REF TO z2ui5_cl_ui5_view_builder.
+    ls_item = item.
     CLEAR ls_item-quickinfo.
-    DATA(lo_box) = node->ele( `HBox`
+    lo_box = node->ele( `HBox`
         )->a( n = `tooltip` t = item-quickinfo ).
     render_item( node   = lo_box
                  client = client
@@ -1502,6 +1711,10 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
     FIELD-SYMBOLS <copy> TYPE any.
     FIELD-SYMBOLS <comp> TYPE any.
     DATA lr_copy TYPE REF TO data.
+    DATA lv_index TYPE i.
+      DATA temp122 TYPE string.
+      DATA lv_text LIKE temp122.
+      DATA temp123 TYPE string.
 
     " a copy first: the transpiled runtime passes val by reference, and its
     " RTTI is ABAP code that loops - `hide = sy-tabix` would change on the way
@@ -1512,16 +1725,25 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
       result = |{ <copy> }|.
       RETURN.
     ENDIF.
-    DATA(lv_index) = 0.
+    lv_index = 0.
     DO.
       lv_index = lv_index + 1.
       ASSIGN COMPONENT lv_index OF STRUCTURE <copy> TO <comp>.
       IF sy-subrc <> 0.
         EXIT.
       ENDIF.
-      DATA(lv_text) = COND string( WHEN cl_abap_typedescr=>describe_by_data( <comp> )->kind = cl_abap_typedescr=>kind_elem
-                                   THEN |{ <comp> }| ).
-      result = COND #( WHEN lv_index = 1 THEN lv_text ELSE |{ result }\t{ lv_text }| ).
+      IF cl_abap_typedescr=>describe_by_data( <comp> )->kind = cl_abap_typedescr=>kind_elem.
+        temp122 = |{ <comp> }|.
+      ELSE.
+        CLEAR temp122.
+      ENDIF.
+      lv_text = temp122.
+      IF lv_index = 1.
+        temp123 = lv_text.
+      ELSE.
+        temp123 = |{ result }\t{ lv_text }|.
+      ENDIF.
+      result = temp123.
     ENDDO.
 
   ENDMETHOD.
@@ -1529,14 +1751,17 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
   METHOD hide_restore.
 
     FIELD-SYMBOLS <comp> TYPE any.
+    TYPES temp1 TYPE STANDARD TABLE OF string WITH DEFAULT KEY.
+DATA lt_part TYPE temp1.
+    DATA lv_part LIKE LINE OF lt_part.
 
     IF cl_abap_typedescr=>describe_by_data( val )->kind <> cl_abap_typedescr=>kind_struct.
       val = hide.
       RETURN.
     ENDIF.
     CLEAR val.
-    SPLIT hide AT |\t| INTO TABLE DATA(lt_part).
-    LOOP AT lt_part INTO DATA(lv_part).
+    SPLIT hide AT |\t| INTO TABLE lt_part.
+    LOOP AT lt_part INTO lv_part.
       ASSIGN COMPONENT sy-tabix OF STRUCTURE val TO <comp>.
       IF sy-subrc <> 0.
         EXIT.
@@ -1550,7 +1775,8 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
 
   METHOD width_of.
 
-    DATA(lv_tenths) = nmax( val1 = chars
+    DATA lv_tenths TYPE i.
+    lv_tenths = nmax( val1 = chars
                             val2 = 0 ) * 6.
     result = |{ lv_tenths DIV 10 }.{ lv_tenths MOD 10 }em|.
 
@@ -1566,13 +1792,21 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
     DATA lo_line TYPE REF TO z2ui5_cl_ui5_view_builder.
     DATA lv_line TYPE i.
     DATA lv_col  TYPE i.
-    DATA lt_columned TYPE SORTED TABLE OF i WITH UNIQUE KEY table_line.
+    TYPES temp2 TYPE SORTED TABLE OF i WITH UNIQUE KEY table_line.
+DATA lt_columned TYPE temp2.
 
-    LOOP AT items REFERENCE INTO DATA(lr_pos) WHERE pos > 0.
+    DATA temp124 LIKE LINE OF items.
+    DATA lr_pos LIKE REF TO temp124.
+    DATA temp125 LIKE LINE OF items.
+    DATA lr_item LIKE REF TO temp125.
+      DATA temp126 TYPE i.
+      DATA lv_width LIKE temp126.
+      DATA temp127 LIKE sy-subrc.
+    LOOP AT items REFERENCE INTO lr_pos WHERE pos > 0.
       INSERT lr_pos->line INTO TABLE lt_columned.
     ENDLOOP.
 
-    LOOP AT items REFERENCE INTO DATA(lr_item).
+    LOOP AT items REFERENCE INTO lr_item.
 
       IF lr_item->kind = cs_kind-skip OR lr_item->kind = cs_kind-uline OR lr_item->kind = cs_kind-page.
         render_item( node   = node
@@ -1598,10 +1832,17 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
         lv_col = lr_item->pos - 1.
       ENDIF.
 
-      DATA(lv_width) = COND i( WHEN lr_item->len > 0 THEN lr_item->len
-                               WHEN lr_item->no_gap = abap_true THEN strlen( lr_item->text )
-                               ELSE strlen( lr_item->text ) + 1 ).
-      IF line_exists( lt_columned[ table_line = lr_item->line ] ) AND lv_width > 0.
+      IF lr_item->len > 0.
+        temp126 = lr_item->len.
+      ELSEIF lr_item->no_gap = abap_true.
+        temp126 = strlen( lr_item->text ).
+      ELSE.
+        temp126 = strlen( lr_item->text ) + 1.
+      ENDIF.
+      lv_width = temp126.
+      READ TABLE lt_columned WITH KEY table_line = lr_item->line TRANSPORTING NO FIELDS.
+      temp127 = sy-subrc.
+      IF temp127 = 0 AND lv_width > 0.
         render_item( node   = lo_line->ele( `HBox`
                                   )->a( n = `width` v = width_of( lv_width ) )
                      client = client
@@ -1623,34 +1864,74 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
     FIELD-SYMBOLS <input> TYPE ty_s_input.
 
     " NO-GAP: no space to the next item
-    DATA(lv_class) = COND string( WHEN item-no_gap = abap_true THEN `` ELSE `sapUiTinyMarginEnd` ).
+    DATA temp128 TYPE string.
+    DATA lv_class LIKE temp128.
+      DATA ls_bind TYPE z2ui5_cl_cgui_list=>ty_s_input_bind.
+      DATA lv_bound TYPE abap_bool.
+      DATA temp3 TYPE xsdboolean.
+      DATA temp129 TYPE i.
+      DATA lv_index LIKE temp129.
+          DATA temp130 TYPE string.
+          DATA lv_flag_bind LIKE temp130.
+          DATA temp131 TYPE string.
+          DATA lv_value_bind LIKE temp131.
+          DATA temp132 TYPE i.
+          DATA temp133 TYPE string.
+          DATA temp134 TYPE string_table.
+          DATA temp10 LIKE LINE OF temp134.
+          DATA temp11 LIKE LINE OF temp134.
+          DATA temp12 TYPE z2ui5_if_client=>ty_s_event_control.
+            DATA temp136 TYPE string.
+          DATA lo_rule TYPE REF TO z2ui5_cl_ui5_view_builder.
+          DATA temp137 TYPE string.
+    IF item-no_gap = abap_true.
+      temp128 = ``.
+    ELSE.
+      temp128 = `sapUiTinyMarginEnd`.
+    ENDIF.
+    lv_class = temp128.
 
     " an input field is bound to its line of inputs - by the app
     " (set_input_binds( )), or here
     IF item-input = abap_true.
-      READ TABLE mt_input_bind INTO DATA(ls_bind) WITH KEY id = item-id.
-      DATA(lv_bound) = xsdbool( sy-subrc = 0 ).
+      READ TABLE mt_input_bind INTO ls_bind WITH KEY id = item-id.
+      temp3 = boolc( sy-subrc = 0 ).
+      lv_bound = temp3.
       READ TABLE inputs TRANSPORTING NO FIELDS WITH KEY id = item-id.
-      DATA(lv_index) = COND i( WHEN sy-subrc = 0 THEN sy-tabix ).
+      IF sy-subrc = 0.
+        temp129 = sy-tabix.
+      ELSE.
+        CLEAR temp129.
+      ENDIF.
+      lv_index = temp129.
       IF lv_bound = abap_true OR lv_index > 0.
         IF lv_index > 0.
-          ASSIGN inputs[ lv_index ] TO <input>.
+          READ TABLE inputs INDEX lv_index ASSIGNING <input>.
         ENDIF.
         IF item-kind = cs_kind-checkbox.
-          DATA(lv_flag_bind) = COND string( WHEN lv_bound = abap_true THEN ls_bind-flag
-                                            ELSE client->_bind( val       = <input>-flag
-                                                                tab       = inputs
-                                                                tab_index = lv_index ) ).
+          IF lv_bound = abap_true.
+            temp130 = ls_bind-flag.
+          ELSE.
+            temp130 = client->_bind( val = <input>-flag tab = inputs tab_index = lv_index ).
+          ENDIF.
+          lv_flag_bind = temp130.
           node->tag( `CheckBox`
               )->a( n = `selected` v = lv_flag_bind ).
         ELSE.
-          DATA(lv_value_bind) = COND string( WHEN lv_bound = abap_true THEN ls_bind-value
-                                             ELSE client->_bind( val       = <input>-value
-                                                                 tab       = inputs
-                                                                 tab_index = lv_index ) ).
+          IF lv_bound = abap_true.
+            temp131 = ls_bind-value.
+          ELSE.
+            temp131 = client->_bind( val = <input>-value tab = inputs tab_index = lv_index ).
+          ENDIF.
+          lv_value_bind = temp131.
+          IF item-len > 0.
+            temp132 = item-len.
+          ELSE.
+            temp132 = nmax( val1 = strlen( item-text ) val2 = 10 ).
+          ENDIF.
           node->tag( `Input`
               )->a( n = `value` v = lv_value_bind
-              )->a( n = `width` v = width_of( COND i( WHEN item-len > 0 THEN item-len ELSE nmax( val1 = strlen( item-text ) val2 = 10 ) ) + 2 )
+              )->a( n = `width` v = width_of( temp132 + 2 )
               )->a( n = `class` t = lv_class ).
         ENDIF.
         RETURN.
@@ -1669,9 +1950,14 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
 
       WHEN cs_kind-text.
         IF item-hotspot = abap_false AND ( item-inverse = abap_true OR ( item-intensified = abap_true AND item-color IS NOT INITIAL ) ).
+          IF item-color IS NOT INITIAL.
+            temp133 = item-color.
+          ELSE.
+            temp133 = `Information`.
+          ENDIF.
           node->tag( `ObjectStatus`
               )->a( n = `text`     t = item-text
-              )->a( n = `state`    t = COND #( WHEN item-color IS NOT INITIAL THEN item-color ELSE `Information` )
+              )->a( n = `state`    t = temp133
               )->a( n = `inverted` b = item-inverse
               )->a( n = `class`    t = lv_class ).
           RETURN.
@@ -1687,14 +1973,20 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
           RETURN.
         ENDIF.
         IF item-hotspot = abap_true.
+          CLEAR temp134.
+          temp10 = |{ item-line }|.
+          INSERT temp10 INTO TABLE temp134.
+          INSERT item-hide INTO TABLE temp134.
+          temp11 = |{ item-id }|.
+          INSERT temp11 INTO TABLE temp134.
+          CLEAR temp12.
+          temp12-check_arg_literal = abap_true.
           node->tag( `Link`
               )->a( n = `text`  t = item-text
               )->a( n = `class` t = lv_class
               )->a( n = `press` v = client->_event( val   = cs_event-line_selection
-                                                    t_arg = VALUE #( ( |{ item-line }| )
-                                                                     ( item-hide )
-                                                                     ( |{ item-id }| ) )
-                                                    s_ctrl = VALUE #( check_arg_literal = abap_true ) ) ).
+                                                    t_arg = temp134
+                                                    s_ctrl = temp12 ) ).
         ELSEIF item-color IS NOT INITIAL.
           node->tag( `ObjectStatus`
               )->a( n = `text`  t = item-text
@@ -1707,11 +1999,16 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
               )->a( n = `wrapping`         b = abap_false
               )->a( n = `class`            t = lv_class ).
           IF item-len > 0.
+            CASE item-justify.
+              WHEN cs_justify-right.
+                temp136 = `End`.
+              WHEN cs_justify-center.
+                temp136 = `Center`.
+              WHEN OTHERS.
+                temp136 = `Begin`.
+            ENDCASE.
             node->a( n = `width`     v = width_of( item-len )
-               )->a( n = `textAlign` v = SWITCH #( item-justify
-                                                   WHEN cs_justify-right THEN `End`
-                                                   WHEN cs_justify-center THEN `Center`
-                                                   ELSE `Begin` ) ).
+               )->a( n = `textAlign` v = temp136 ).
           ENDIF.
         ENDIF.
 
@@ -1739,14 +2036,19 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
       WHEN cs_kind-uline.
         IF item-pos > 1 OR item-len > 0.
           " ULINE AT pos(len)
-          DATA(lo_rule) = node->ele( `HBox` ).
+          lo_rule = node->ele( `HBox` ).
           IF item-pos > 1.
             lo_rule->tag( `HBox`
                 )->a( n = `width` v = width_of( item-pos - 1 ) ).
           ENDIF.
+          IF item-len > 0.
+            temp137 = width_of( item-len ).
+          ELSE.
+            temp137 = `100%`.
+          ENDIF.
           lo_rule->tag( `Toolbar`
               )->a( n = `height` v = `2px`
-              )->a( n = `width`  v = COND #( WHEN item-len > 0 THEN width_of( item-len ) ELSE `100%` )
+              )->a( n = `width`  v = temp137
               )->a( n = `design` v = `Solid` ).
         ELSE.
           node->tag( `Toolbar`
@@ -1766,14 +2068,16 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
 
   METHOD stringify.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory(
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
+    view = z2ui5_cl_ui5_view_builder=>factory(
         )->ele( n = `View` ns = `mvc`
             )->a( n = `xmlns`        v = `sap.m`
             )->a( n = `xmlns:mvc`    v = `sap.ui.core.mvc`
             )->a( n = `displayBlock` v = `true`
             )->a( n = `height`       v = `100%` ).
 
-    DATA(page) = view->ele( `Page`
+    page = view->ele( `Page`
         )->a( n = `title` t = title ).
 
     render( node   = page
