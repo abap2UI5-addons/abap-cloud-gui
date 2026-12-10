@@ -12,6 +12,29 @@ CLASS ltcl_variant_store DEFINITION FINAL INHERITING FROM z2ui5_cl_utk_var_store
     DATA mt_variant TYPE z2ui5_cl_cgui_variant=>ty_t_variant.
 ENDCLASS.
 
+" the store every report of the tests starts with - what the table
+" Z2UI5_UTK1 of ui-kit is to a report on a system: one set of variants
+" behind every store object, whichever report holds it, and none of it in
+" the draft. In memory and emptied before each test, because the table
+" keeps what a test saved under names that are the same on every run and
+" for every user: the next user's run found a private layout it may not
+" save over (alv_layout_without_store) and customizing parameters that
+" were there before the test set any (parameter_levels)
+CLASS ltcl_server_store DEFINITION FINAL INHERITING FROM z2ui5_cl_utk_var_store.
+  PUBLIC SECTION.
+    METHODS load REDEFINITION.
+    METHODS save REDEFINITION.
+    METHODS delete REDEFINITION.
+    CLASS-METHODS reset.
+  PRIVATE SECTION.
+    TYPES:
+      BEGIN OF ty_s_row,
+        app     TYPE string,
+        variant TYPE z2ui5_cl_utk_var_store=>ty_s_variant,
+      END OF ty_s_row.
+    CLASS-DATA gt_row TYPE STANDARD TABLE OF ty_s_row WITH EMPTY KEY.
+ENDCLASS.
+
 " a layout store of a customer - in memory, plugged in with
 " set_layout_store( ); the tests keep the default store, the table
 " Z2UI5_UTK1 of ui-kit, out of the way with it
@@ -45,6 +68,36 @@ CLASS ltcl_layout_store IMPLEMENTATION.
 
   METHOD check_sharing.
     result = abap_true.
+  ENDMETHOD.
+ENDCLASS.
+
+CLASS ltcl_server_store IMPLEMENTATION.
+  METHOD load.
+    DATA(lv_app) = to_upper( app ).
+    LOOP AT gt_row INTO DATA(ls_row) WHERE app = lv_app.
+      INSERT ls_row-variant INTO TABLE result.
+    ENDLOOP.
+    SORT result BY name.
+  ENDMETHOD.
+
+  METHOD save.
+    DATA(ls_row) = VALUE ty_s_row( app     = to_upper( app )
+                                   variant = variant ).
+    " a variant belongs to the user who saved it first
+    IF ls_row-variant-owner IS INITIAL.
+      ls_row-variant-owner = sy-uname.
+    ENDIF.
+    DELETE gt_row WHERE app = ls_row-app AND variant-name = variant-name.
+    INSERT ls_row INTO TABLE gt_row.
+  ENDMETHOD.
+
+  METHOD delete.
+    DATA(lv_app) = to_upper( app ).
+    DELETE gt_row WHERE app = lv_app AND variant-name = name.
+  ENDMETHOD.
+
+  METHOD reset.
+    CLEAR gt_row.
   ENDMETHOD.
 ENDCLASS.
 
@@ -155,6 +208,8 @@ CLASS ltcl_report DEFINITION INHERITING FROM z2ui5_cl_cgui_classic FINAL FRIENDS
     " a field whose value help is an entity - the variant table stands in
     " for a CDS view entity
     DATA p_var TYPE c LENGTH 40.
+
+    METHODS constructor.
 
     "! the callback of a popup with then = `ON_SURE`
     METHODS on_sure
@@ -291,6 +346,7 @@ CLASS ltcl_test DEFINITION FINAL FOR TESTING
     METHODS current_screen_afresh FOR TESTING.
     METHODS dynpro_call_and_leave FOR TESTING.
     METHODS dynpro_of_another_class FOR TESTING.
+    METHODS dynpro_number_four_digits FOR TESTING.
     METHODS dynpro_text_editor FOR TESTING.
     METHODS dynpro_tabstrip FOR TESTING.
     METHODS dynpro_table_control FOR TESTING.
@@ -389,6 +445,15 @@ ENDCLASS.
 
 
 CLASS ltcl_report IMPLEMENTATION.
+
+  METHOD constructor.
+
+    super->constructor( ).
+    " never the table of the variants - see ltcl_server_store. A test that
+    " wants another store, or none, says so after this
+    set_variant_store( NEW ltcl_server_store( ) ).
+
+  ENDMETHOD.
 
   METHOD cgui_report_new.
 
@@ -1004,6 +1069,7 @@ CLASS ltcl_test IMPLEMENTATION.
 
   METHOD setup.
 
+    ltcl_server_store=>reset( ).
     mo_report = NEW #( ).
     mo_cut = mo_report.
     mo_client = NEW #( ).
@@ -1538,6 +1604,25 @@ CLASS ltcl_test IMPLEMENTATION.
                                         exp = `PBO0100;PBO0110;PAI0100:TAB2;PAI0110:TAB2;PBO0100;PBO0120;` ).
     cl_abap_unit_assert=>assert_true( xsdbool( mo_client->mv_view CS `selectedKey="TAB2"` AND mo_client->mv_view CS `Second tab` ) ).
     cl_abap_unit_assert=>assert_false( xsdbool( mo_client->mv_view CS `First` ) ).
+
+  ENDMETHOD.
+
+  METHOD dynpro_number_four_digits.
+
+    " a screen number as CALL SCREEN and SET SCREEN take it - a literal, a
+    " number written into a field, with or without its zeros
+    cl_abap_unit_assert=>assert_equals( act = mo_report->cgui_dynnr_norm( `100` )
+                                        exp = `0100` ).
+    cl_abap_unit_assert=>assert_equals( act = mo_report->cgui_dynnr_norm( '0200' )
+                                        exp = `0200` ).
+    cl_abap_unit_assert=>assert_equals( act = mo_report->cgui_dynnr_norm( ` 20 ` )
+                                        exp = `0020` ).
+    cl_abap_unit_assert=>assert_equals( act = mo_report->cgui_dynnr_norm( `0` )
+                                        exp = `0000` ).
+    cl_abap_unit_assert=>assert_equals( act = mo_report->cgui_dynnr_norm( `` )
+                                        exp = `0000` ).
+    cl_abap_unit_assert=>assert_equals( act = mo_report->cgui_dynnr_norm( `12345` )
+                                        exp = `2345` ).
 
   ENDMETHOD.
 
@@ -2412,7 +2497,10 @@ CLASS ltcl_test IMPLEMENTATION.
 
     FIELD-SYMBOLS <rows> TYPE STANDARD TABLE.
 
-    " a row in the entity: the user parameters of the server store
+    " a row in the entity: the user parameters of the server store - the
+    " one test that needs the table itself, and the row it writes is the
+    " user's own (its name is the user's), so no other user's run meets it
+    mo_cut->set_variant_store( z2ui5_cl_cgui_variant=>store( ) ).
     init( ).
     mo_cut->set_parameter_id( id    = `ZCGUI_ENT`
                               value = `X` ).

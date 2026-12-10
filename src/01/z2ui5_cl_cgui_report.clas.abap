@@ -2647,10 +2647,31 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
 
   METHOD cgui_dynnr_norm.
 
-    DATA lv_dynnr TYPE n LENGTH 4.
+    " the digits, right-aligned in four places, written out. The move into a
+    " TYPE n field that stood here (lv_dynnr = condense( dynnr )) answered
+    " `1000` for `100` on a system (S/4HANA, 2026-12) and `0100` in the
+    " transpiled runtime - CALL SCREEN 100 then ran no PBO of the report
+    DATA(lv_text) = condense( CONV string( dynnr ) ).
+    DATA(lv_digits) = ``.
+    DATA(lv_off) = 0.
+    WHILE lv_off < strlen( lv_text ).
+      DATA(lv_char) = substring( val = lv_text
+                                 off = lv_off
+                                 len = 1 ).
+      IF lv_char CO `0123456789`.
+        lv_digits = lv_digits && lv_char.
+      ENDIF.
+      lv_off = lv_off + 1.
+    ENDWHILE.
 
-    lv_dynnr = condense( dynnr ).
-    result = lv_dynnr.
+    DATA(lv_len) = strlen( lv_digits ).
+    IF lv_len > 4.
+      result = substring( val = lv_digits
+                          off = lv_len - 4 ).
+    ELSE.
+      result = repeat( val = `0`
+                       occ = 4 - lv_len ) && lv_digits.
+    ENDIF.
 
   ENDMETHOD.
 
@@ -4533,6 +4554,13 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
     LOOP AT lo_class->attributes REFERENCE INTO DATA(lr_attri)
          WHERE visibility = cl_abap_classdescr=>public AND is_constant = abap_false AND is_class = abap_false.
       IF line_exists( lo_base->attributes[ name = lr_attri->name ] ).
+        CONTINUE.
+      ENDIF.
+      " a READ-ONLY attribute of the report is the report's to write: this
+      " class is not the one that declares it, and the restore that wrote
+      " it by name ended in MOVE_TO_LIT_NOTALLOWED_NODATA on a system (the
+      " transpiled runtime knows no write protection)
+      IF lr_attri->is_read_only = abap_true.
         CONTINUE.
       ENDIF.
       UNASSIGN <attri>.
