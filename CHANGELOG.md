@@ -425,6 +425,22 @@ release.
   chart finds the category of a row with a hashed lookup - both scanned
   all nodes or categories per row, which a tree of thousands of nodes or a
   chart over a large ALV felt on every roundtrip.
+- Found by a unit-test run on a system (S/4HANA), green in the transpiled
+  runtime:
+  - The fresh start of a report - its attributes back to their start
+    values - ended in the runtime error `MOVE_TO_LIT_NOTALLOWED_NODATA` for
+    a report class with a public `READ-ONLY` attribute: the runtime wrote
+    it by name, and only the class that declares it may. Such an attribute
+    is left as it is.
+  - ``call_screen( `100` )`` showed a dynpro without its PBO: the screen
+    number came back as `1000`, not `0100`. `cgui_dynnr_norm( )` writes the
+    digits out, right-aligned in four places, without a move into a
+    numeric text field.
+  - The unit tests of `z2ui5_cl_cgui_classic` saved variants, ALV layouts
+    and parameters into the table of ui-kit under names that are the same
+    on every run, so the run of a second user met the rows of the first (a
+    private layout it may not save over, customizing parameters set before
+    the test set any). They use a store in memory now.
 
 **Breaking: object names of at most 25 characters**
 
