@@ -149,6 +149,11 @@ release.
 
 **Fixes**
 
+- `z2ui5_cl_cgui_memory`: 13 methods declared `RAISING
+  z2ui5_cx_utk_util_error`, a CX_NO_CHECK class - a RAISING clause takes
+  one only from 7.55 on, so the class did not activate on 7.50. They declare
+  nothing now; the exception is raised and caught as before. ui-kit's pin
+  moves to its `main` tip, whose classes dropped the same clauses.
 - report2UI5: the refusal of `REUSE_ALV_POPUP_TO_SELECT` pointed at
   `z2ui5_cl_popup_to_select` of the popups addon, which this addon no longer
   depends on - it names `z2ui5_cl_cgui_popup=>select( )` now.
