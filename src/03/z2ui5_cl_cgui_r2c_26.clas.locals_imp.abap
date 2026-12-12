@@ -15,11 +15,14 @@ CLASS z2ui5_cl_cgui_r2c_26 DEFINITION LOCAL FRIENDS lcl_app.
 CLASS lcl_app IMPLEMENTATION.
 
   METHOD create.
-    mo_cont = NEW #( container_name = 'CC' ).
+    mo_cont = NEW #( 'CC' ).
     mo_split = NEW #( parent  = mo_cont
                       rows    = 2
                       columns = 1 ).
-    mo_toolbar = NEW #( parent = mo_split->get_container( row = 1 column = 1 ) ).
+    " the container first: the 7.02 downport of NEW #( call( a = 1 ) ) passes a
+    " and drops the call
+    DATA(lo_top) = mo_split->get_container( row = 1 column = 1 ).
+    mo_toolbar = NEW #( lo_top ).
     mo_toolbar->add_button( fcode     = 'REFRESH'
                             icon      = `sap-icon://refresh`
                             butn_type = z2ui5_cl_cgui_toolbar=>cntb_btype_button
@@ -35,7 +38,8 @@ CLASS lcl_app IMPLEMENTATION.
                              method  = `ON_FUNCTION`
                              event   = `FUNCTION_SELECTED` ).
 
-    mo_html = NEW #( parent = mo_split->get_container( row = 2 column = 1 ) ).
+    DATA(lo_bottom) = mo_split->get_container( row = 2 column = 1 ).
+    mo_html = NEW #( lo_bottom ).
     mo_html->set_handler( handler = me
                           method  = `ON_SAPEVENT`
                           event   = `SAPEVENT` ).

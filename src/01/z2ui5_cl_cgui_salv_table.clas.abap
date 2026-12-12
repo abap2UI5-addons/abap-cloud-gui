@@ -240,7 +240,7 @@ CLASS z2ui5_cl_cgui_salv_table IMPLEMENTATION.
     ENDIF.
     ASSIGN lr_table->* TO <table>.
     IF mo_grid IS NOT BOUND.
-      mo_grid = NEW #( i_parent = mo_container ).
+      mo_grid = NEW #( mo_container ).
       mo_grid->set_handler( event   = `USER_COMMAND`
                             method  = `ON_GRID_COMMAND`
                             handler = me ).
