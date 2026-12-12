@@ -69,11 +69,13 @@ CLASS z2ui5_cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
         ctx TYPE ty_s_ctx.
 
     "! a variant into the store, or into the catalog of the browser
+    "! Raises z2ui5_cx_utk_util_error: the store refused, its text says why
     CLASS-METHODS variant_put
       IMPORTING
         ctx     TYPE ty_s_ctx
         variant TYPE z2ui5_cl_cgui_variant=>ty_s_variant.
 
+    "! Raises z2ui5_cx_utk_util_error: the store refused, its text says why
     CLASS-METHODS variant_remove
       IMPORTING
         ctx  TYPE ty_s_ctx
@@ -92,6 +94,7 @@ CLASS z2ui5_cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
     "! Save as Variant answered: the fields of the screen under the name of
     "! the popup, with its sharing, its protected and hidden fields and the
     "! dynamic dates - the name saved, an error when there is none
+    "! Raises z2ui5_cx_utk_util_error: the store refused, its text says why
     CLASS-METHODS variant_save
       IMPORTING
         ctx           TYPE ty_s_ctx
@@ -99,6 +102,7 @@ CLASS z2ui5_cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
       RETURNING
         VALUE(result) TYPE string.
 
+    "! Raises z2ui5_cx_utk_util_error: the store refused, its text says why
     CLASS-METHODS variant_delete
       IMPORTING
         ctx  TYPE ty_s_ctx
@@ -120,6 +124,7 @@ CLASS z2ui5_cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
         VALUE(result) TYPE z2ui5_if_client=>ty_t_name_value.
 
     "! the user parameters set - into the store for the user, or the browser
+    "! Raises z2ui5_cx_utk_util_error: the store refused, its text says why
     CLASS-METHODS spa_set
       IMPORTING
         ctx    TYPE ty_s_ctx
@@ -139,6 +144,7 @@ CLASS z2ui5_cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
       RETURNING
         VALUE(result) TYPE string.
 
+    "! Raises z2ui5_cx_utk_util_error: the store refused, its text says why
     CLASS-METHODS param_set
       IMPORTING
         ctx   TYPE ty_s_ctx
@@ -152,6 +158,7 @@ CLASS z2ui5_cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
 
     "! SU3 answered: the parameters of the popup, a new one added -
     "! abap_true when they were saved
+    "! Raises z2ui5_cx_utk_util_error: the store refused, its text says why
     CLASS-METHODS su3_result
       IMPORTING
         ctx           TYPE ty_s_ctx
@@ -161,6 +168,7 @@ CLASS z2ui5_cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
 
     "! SPRO answered: the customizing parameters of the popup saved, shared
     "! - every user reads them
+    "! Raises z2ui5_cx_utk_util_error: the store refused, its text says why
     CLASS-METHODS spro_result
       IMPORTING
         ctx           TYPE ty_s_ctx
@@ -174,6 +182,7 @@ CLASS z2ui5_cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
         ctx TYPE ty_s_ctx.
 
     "! MEMORY ID: the run sets the parameter ID of every field with a value
+    "! Raises z2ui5_cx_utk_util_error: the store refused, its text says why
     CLASS-METHODS memory_id_store
       IMPORTING
         ctx TYPE ty_s_ctx.
@@ -202,6 +211,7 @@ CLASS z2ui5_cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
         VALUE(result) TYPE string.
 
     "! the entries of the selection screen as the draft - when they changed
+    "! Raises z2ui5_cx_utk_util_error: the store refused, its text says why
     CLASS-METHODS draft_keep
       IMPORTING
         ctx TYPE ty_s_ctx.
@@ -214,6 +224,7 @@ CLASS z2ui5_cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
       RETURNING
         VALUE(result) TYPE abap_bool.
 
+    "! Raises z2ui5_cx_utk_util_error: the store refused, its text says why
     CLASS-METHODS draft_drop
       IMPORTING
         ctx TYPE ty_s_ctx.
@@ -228,6 +239,7 @@ CLASS z2ui5_cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
   PRIVATE SECTION.
 
     "! save into the store - its refusal as z2ui5_cx_utk_util_error
+    "! Raises z2ui5_cx_utk_util_error: the store refused, its text says why
     CLASS-METHODS store_save
       IMPORTING
         store   TYPE REF TO z2ui5_cl_utk_var_store
@@ -235,6 +247,7 @@ CLASS z2ui5_cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
         variant TYPE z2ui5_cl_utk_var_store=>ty_s_variant.
 
     "! delete in the store - its refusal as z2ui5_cx_utk_util_error
+    "! Raises z2ui5_cx_utk_util_error: the store refused, its text says why
     CLASS-METHODS store_delete
       IMPORTING
         store TYPE REF TO z2ui5_cl_utk_var_store

@@ -149,6 +149,9 @@ release.
 
 **Fixes**
 
+- `z2ui5_cl_cgui_memory` activates below 7.55 again: 13 methods declared
+  ui-kit's `z2ui5_cx_utk_util_error`, a CX_NO_CHECK, in RAISING, which those
+  releases refuse; the ABAP Doc names it instead.
 - report2UI5: the refusal of `REUSE_ALV_POPUP_TO_SELECT` pointed at
   `z2ui5_cl_popup_to_select` of the popups addon, which this addon no longer
   depends on - it names `z2ui5_cl_cgui_popup=>select( )` now.
