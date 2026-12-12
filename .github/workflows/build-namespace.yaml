@@ -50,7 +50,7 @@ jobs:
       github.repository == 'abap2UI5-addons/abap-cloud-gui'
       && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     permissions:
       contents: write
     strategy:
