@@ -916,14 +916,15 @@ CLASS /z2ui5/cl_cgui_alv DEFINITION PUBLIC FINAL CREATE PUBLIC.
         format TYPE clike DEFAULT cs_format-csv.
 
     "! answer the events of the grid's own toolbar - select all, deselect
-    "! all and export. abap_true when the event was one of them
+    "! all and export. result is abap_true when the event was one of them -
+    "! exported, not returned: 7.02 has no RETURNING next to CHANGING
     METHODS handle_event
       IMPORTING
-        client        TYPE REF TO /z2ui5/if_client
+        client TYPE REF TO /z2ui5/if_client
+      EXPORTING
+        result TYPE abap_bool
       CHANGING
-        tab           TYPE STANDARD TABLE
-      RETURNING
-        VALUE(result) TYPE abap_bool.
+        tab    TYPE STANDARD TABLE.
 
     "! append the grid to node, a container of an existing view whose
     "! default namespace is sap.m; sums, a table like tab, holds the rows
@@ -1091,17 +1092,17 @@ CLASS /z2ui5/cl_cgui_alv DEFINITION PUBLIC FINAL CREATE PUBLIC.
 
     "! the range of column name of tab typed like the column - with pattern
     "! a range of strings, for CP / NP on the text of the cell - filled with
-    "! rows; not bound when the column is not there or not elementary
+    "! rows; not bound when the column is not there or not elementary.
+    "! Both exported: 7.02 has no RETURNING next to EXPORTING
     METHODS filter_range
       IMPORTING
-        name          TYPE clike
-        rows          TYPE /z2ui5/cl_utk_pop_range=>ty_t_row
-        tab           TYPE STANDARD TABLE
-        pattern       TYPE abap_bool DEFAULT abap_false
+        name    TYPE clike
+        rows    TYPE /z2ui5/cl_utk_pop_range=>ty_t_row
+        tab     TYPE STANDARD TABLE
+        pattern TYPE abap_bool DEFAULT abap_false
       EXPORTING
-        error         TYPE string
-      RETURNING
-        VALUE(result) TYPE REF TO data.
+        result  TYPE REF TO data
+        error   TYPE string.
 
     "! the lines of a filter apart: typed - checked against the cell, and
     "! pattern - CP / NP against its text
@@ -2507,7 +2508,7 @@ CLASS /z2ui5/cl_cgui_alv IMPLEMENTATION.
 
     FIELD-SYMBOLS <range> TYPE STANDARD TABLE.
 
-    CLEAR error.
+    CLEAR: result, error.
     DATA(lo_table) = CAST cl_abap_tabledescr( cl_abap_typedescr=>describe_by_data( tab ) ).
     DATA(lo_struct) = CAST cl_abap_structdescr( lo_table->get_table_line_type( ) ).
     DATA(lv_name) = to_upper( name ).
@@ -2584,28 +2585,32 @@ CLASS /z2ui5/cl_cgui_alv IMPLEMENTATION.
       DELETE lt_incl WHERE sign = `E`.
       lt_excl = lt_typed.
       DELETE lt_excl WHERE sign <> `E`.
-      ls_check-incl_typed = filter_range( EXPORTING name  = ls_filter-name
-                                                    rows  = lt_incl
-                                                    tab   = tab
-                                          IMPORTING error = lv_error ).
-      ls_check-excl_typed = filter_range( EXPORTING name  = ls_filter-name
-                                                    rows  = lt_excl
-                                                    tab   = tab
-                                          IMPORTING error = lv_error ).
+      filter_range( EXPORTING name   = ls_filter-name
+                              rows   = lt_incl
+                              tab    = tab
+                    IMPORTING result = ls_check-incl_typed
+                              error  = lv_error ).
+      filter_range( EXPORTING name   = ls_filter-name
+                              rows   = lt_excl
+                              tab    = tab
+                    IMPORTING result = ls_check-excl_typed
+                              error  = lv_error ).
       lt_incl = lt_pattern.
       DELETE lt_incl WHERE sign = `E`.
       lt_excl = lt_pattern.
       DELETE lt_excl WHERE sign <> `E`.
-      ls_check-incl_pattern = filter_range( EXPORTING name    = ls_filter-name
-                                                      rows    = lt_incl
-                                                      tab     = tab
-                                                      pattern = abap_true
-                                            IMPORTING error   = lv_error ).
-      ls_check-excl_pattern = filter_range( EXPORTING name    = ls_filter-name
-                                                      rows    = lt_excl
-                                                      tab     = tab
-                                                      pattern = abap_true
-                                            IMPORTING error   = lv_error ).
+      filter_range( EXPORTING name    = ls_filter-name
+                              rows    = lt_incl
+                              tab     = tab
+                              pattern = abap_true
+                    IMPORTING result  = ls_check-incl_pattern
+                              error   = lv_error ).
+      filter_range( EXPORTING name    = ls_filter-name
+                              rows    = lt_excl
+                              tab     = tab
+                              pattern = abap_true
+                    IMPORTING result  = ls_check-excl_pattern
+                              error   = lv_error ).
       " the signs once per filter, not per row
       filter_include( ls_check-incl_typed ).
       filter_include( ls_check-excl_typed ).
