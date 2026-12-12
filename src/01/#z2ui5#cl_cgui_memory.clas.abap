@@ -72,16 +72,12 @@ CLASS /z2ui5/cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
     CLASS-METHODS variant_put
       IMPORTING
         ctx     TYPE ty_s_ctx
-        variant TYPE /z2ui5/cl_cgui_variant=>ty_s_variant
-      RAISING
-        /z2ui5/cx_utk_util_error.
+        variant TYPE /z2ui5/cl_cgui_variant=>ty_s_variant.
 
     CLASS-METHODS variant_remove
       IMPORTING
         ctx  TYPE ty_s_ctx
-        name TYPE string
-      RAISING
-        /z2ui5/cx_utk_util_error.
+        name TYPE string.
 
     "! the values of the variant into the fields of the screen - only
     "! those; abap_false when there is no such variant
@@ -101,16 +97,12 @@ CLASS /z2ui5/cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
         ctx           TYPE ty_s_ctx
         popup         TYPE REF TO /z2ui5/cl_utk_pop_values
       RETURNING
-        VALUE(result) TYPE string
-      RAISING
-        /z2ui5/cx_utk_util_error.
+        VALUE(result) TYPE string.
 
     CLASS-METHODS variant_delete
       IMPORTING
         ctx  TYPE ty_s_ctx
-        name TYPE string
-      RAISING
-        /z2ui5/cx_utk_util_error.
+        name TYPE string.
 
     "! the attributes of the variant loaded: its protected fields read-only,
     "! its hidden fields off the screen
@@ -131,9 +123,7 @@ CLASS /z2ui5/cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
     CLASS-METHODS spa_set
       IMPORTING
         ctx    TYPE ty_s_ctx
-        values TYPE /z2ui5/if_client=>ty_t_name_value
-      RAISING
-        /z2ui5/cx_utk_util_error.
+        values TYPE /z2ui5/if_client=>ty_t_name_value.
 
     "! the user's and the customizing parameters from the server store
     CLASS-METHODS spa_load
@@ -153,9 +143,7 @@ CLASS /z2ui5/cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
       IMPORTING
         ctx   TYPE ty_s_ctx
         id    TYPE clike
-        value TYPE simple
-      RAISING
-        /z2ui5/cx_utk_util_error.
+        value TYPE simple.
 
     CLASS-METHODS system_set
       IMPORTING
@@ -169,9 +157,7 @@ CLASS /z2ui5/cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
         ctx           TYPE ty_s_ctx
         popup         TYPE REF TO /z2ui5/cl_utk_pop_values
       RETURNING
-        VALUE(result) TYPE abap_bool
-      RAISING
-        /z2ui5/cx_utk_util_error.
+        VALUE(result) TYPE abap_bool.
 
     "! SPRO answered: the customizing parameters of the popup saved, shared
     "! - every user reads them
@@ -180,9 +166,7 @@ CLASS /z2ui5/cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
         ctx           TYPE ty_s_ctx
         popup         TYPE REF TO /z2ui5/cl_utk_pop_values
       RETURNING
-        VALUE(result) TYPE abap_bool
-      RAISING
-        /z2ui5/cx_utk_util_error.
+        VALUE(result) TYPE abap_bool.
 
     "! MEMORY ID: an empty field takes the value of its parameter ID
     CLASS-METHODS memory_id_apply
@@ -192,9 +176,7 @@ CLASS /z2ui5/cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
     "! MEMORY ID: the run sets the parameter ID of every field with a value
     CLASS-METHODS memory_id_store
       IMPORTING
-        ctx TYPE ty_s_ctx
-      RAISING
-        /z2ui5/cx_utk_util_error.
+        ctx TYPE ty_s_ctx.
 
     " ---- the last entries
     CLASS-METHODS history_get
@@ -222,9 +204,7 @@ CLASS /z2ui5/cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
     "! the entries of the selection screen as the draft - when they changed
     CLASS-METHODS draft_keep
       IMPORTING
-        ctx TYPE ty_s_ctx
-      RAISING
-        /z2ui5/cx_utk_util_error.
+        ctx TYPE ty_s_ctx.
 
     "! the draft back into the fields - abap_true when there was one
     CLASS-METHODS draft_restore
@@ -236,9 +216,7 @@ CLASS /z2ui5/cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
 
     CLASS-METHODS draft_drop
       IMPORTING
-        ctx TYPE ty_s_ctx
-      RAISING
-        /z2ui5/cx_utk_util_error.
+        ctx TYPE ty_s_ctx.
 
     "! the lines of ID=value as name and value
     CLASS-METHODS spa_pairs
@@ -254,18 +232,14 @@ CLASS /z2ui5/cl_cgui_memory DEFINITION PUBLIC FINAL CREATE PUBLIC.
       IMPORTING
         store   TYPE REF TO /z2ui5/cl_utk_var_store
         app     TYPE clike
-        variant TYPE /z2ui5/cl_utk_var_store=>ty_s_variant
-      RAISING
-        /z2ui5/cx_utk_util_error.
+        variant TYPE /z2ui5/cl_utk_var_store=>ty_s_variant.
 
     "! delete in the store - its refusal as z2ui5_cx_utk_util_error
     CLASS-METHODS store_delete
       IMPORTING
         store TYPE REF TO /z2ui5/cl_utk_var_store
         app   TYPE clike
-        name  TYPE clike
-      RAISING
-        /z2ui5/cx_utk_util_error.
+        name  TYPE clike.
 
     "! ID=value lines of the values of a variant
     CLASS-METHODS spa_lines

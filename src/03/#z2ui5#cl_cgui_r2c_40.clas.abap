@@ -36,7 +36,7 @@ CLASS /z2ui5/cl_cgui_r2c_40 IMPLEMENTATION.
 
   METHOD start_of_selection.
 
-    go_html = NEW /z2ui5/cl_cgui_html_viewer( parent = /z2ui5/cl_cgui_container=>default_screen ).
+    go_html = NEW /z2ui5/cl_cgui_html_viewer( /z2ui5/cl_cgui_container=>default_screen ).
     APPEND VALUE #( eventid = /z2ui5/cl_cgui_html_viewer=>m_id_sapevent appl_event = abap_true ) TO lt_event.
     go_html->set_registered_events( lt_event ).
     go_menu = NEW lcl_menu( ).
