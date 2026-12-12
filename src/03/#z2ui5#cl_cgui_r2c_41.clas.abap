@@ -1,0 +1,54 @@
+CLASS /z2ui5/cl_cgui_r2c_41 DEFINITION PUBLIC
+  INHERITING FROM /z2ui5/cl_cgui_classic
+  FINAL
+  CREATE PUBLIC.
+
+  PUBLIC SECTION.
+    " selection screen
+    DATA p_fit TYPE abap_bool.
+
+  PROTECTED SECTION.
+    METHODS initialization REDEFINITION.
+    METHODS selection_screen REDEFINITION.
+    METHODS start_of_selection REDEFINITION.
+    METHODS at_roundtrip_start REDEFINITION.
+
+  PRIVATE SECTION.
+    " global data of the report typed with its local classes - local types
+    " can type the private section only
+    DATA go_stamp TYPE REF TO lcl_stamp.
+
+ENDCLASS.
+
+
+CLASS /z2ui5/cl_cgui_r2c_41 IMPLEMENTATION.
+
+  METHOD initialization.
+
+    set_title( `A Stamp` ).
+    p_fit = abap_true.
+
+  ENDMETHOD.
+
+  METHOD selection_screen.
+
+    screen->checkbox( val  = p_fit
+                      text = `Fit to width` ).
+
+  ENDMETHOD.
+
+  METHOD start_of_selection.
+
+    go_stamp = NEW lcl_stamp( ).
+    new_line(
+        )->write( 'Click the stamp' ).
+
+  ENDMETHOD.
+
+  METHOD at_roundtrip_start.
+
+    lcl_r2c=>app = me.
+
+  ENDMETHOD.
+
+ENDCLASS.
