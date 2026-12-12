@@ -77,8 +77,23 @@ CLASS z2ui5_cl_cgui_r2c_54 IMPLEMENTATION.
 
   METHOD start_of_selection.
 
-    gt_item = VALUE ty_t_item( ( id = 1 name = 'Rent'  amount = '1200.50' curr = 'EUR' due = '20260105' )
-                                 ( id = 2 name = 'Train' amount = '89.00'   curr = 'JPY' due = '20260212' ) ).
+    DATA temp1 TYPE ty_t_item.
+    DATA temp2 LIKE LINE OF temp1.
+      DATA temp3 TYPE REF TO lcl_lines.
+    CLEAR temp1.
+    temp2-id = 1.
+    temp2-name = 'Rent'.
+    temp2-amount = '1200.50'.
+    temp2-curr = 'EUR'.
+    temp2-due = '20260105'.
+    INSERT temp2 INTO TABLE temp1.
+    temp2-id = 2.
+    temp2-name = 'Train'.
+    temp2-amount = '89.00'.
+    temp2-curr = 'JPY'.
+    temp2-due = '20260212'.
+    INSERT temp2 INTO TABLE temp1.
+    gt_item = temp1.
     mark_due( CHANGING
                 ut_item = gt_item ).
 
@@ -103,7 +118,8 @@ CLASS z2ui5_cl_cgui_r2c_54 IMPLEMENTATION.
     ENDLOOP.
 
     IF p_total = abap_true.
-      NEW lcl_lines( )->write_totals( ).
+      CREATE OBJECT temp3 TYPE lcl_lines.
+      temp3->write_totals( ).
     ENDIF.
 
     message( text = 'List written'
@@ -121,10 +137,19 @@ CLASS z2ui5_cl_cgui_r2c_54 IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD at_value_request.
+        DATA temp4 LIKE gt_value.
+        DATA temp5 LIKE LINE OF temp4.
 
     CASE field.
       WHEN `P_ID`.
-        gt_value = VALUE #( ( id = 'A01' text = 'First' ) ( id = 'B02' text = 'Second' ) ).
+        CLEAR temp4.
+        temp5-id = 'A01'.
+        temp5-text = 'First'.
+        INSERT temp5 INTO TABLE temp4.
+        temp5-id = 'B02'.
+        temp5-text = 'Second'.
+        INSERT temp5 INTO TABLE temp4.
+        gt_value = temp4.
         CLEAR gt_ret.
         value_help_popup( tab = gt_value
                           col = `ID` ).

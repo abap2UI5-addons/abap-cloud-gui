@@ -418,14 +418,23 @@ CLASS z2ui5_cl_cgui_classic IMPLEMENTATION.
 
   METHOD call_subscreen.
 
-    DATA(lv_area) = to_upper( condense( CONV string( area ) ) ).
-    DATA(lv_dynnr) = cgui_dynnr_norm( condense( CONV string( dynnr ) ) ).
+    DATA temp415 TYPE string.
+    DATA lv_area TYPE string.
+    DATA temp416 TYPE string.
+    DATA lv_dynnr TYPE string.
+    DATA temp417 TYPE z2ui5_cl_cgui_report=>ty_s_cgui_subscreen.
+    temp415 = area.
+    lv_area = to_upper( condense( temp415 ) ).
+    temp416 = dynnr.
+    lv_dynnr = cgui_dynnr_norm( condense( temp416 ) ).
     DELETE mt_cgui_subscreen WHERE area = lv_area.
     IF lv_dynnr IS INITIAL OR lv_dynnr = `0000`.
       RETURN.
     ENDIF.
-    INSERT VALUE #( area  = lv_area
-                    dynnr = lv_dynnr ) INTO TABLE mt_cgui_subscreen.
+    CLEAR temp417.
+    temp417-area = lv_area.
+    temp417-dynnr = lv_dynnr.
+    INSERT temp417 INTO TABLE mt_cgui_subscreen.
     dynpro_pbo( lv_dynnr ).
 
   ENDMETHOD.
@@ -433,8 +442,12 @@ CLASS z2ui5_cl_cgui_classic IMPLEMENTATION.
   METHOD call_subscreen_pai.
 
     " the key in a variable: a built-in function is no READ TABLE key operand before 7.40
-    DATA(lv_key) = to_upper( condense( CONV string( area ) ) ).
-    READ TABLE mt_cgui_subscreen INTO DATA(ls_sub) WITH KEY area = lv_key.
+    DATA temp418 TYPE string.
+    DATA lv_key TYPE string.
+    DATA ls_sub TYPE z2ui5_cl_cgui_report=>ty_s_cgui_subscreen.
+    temp418 = area.
+    lv_key = to_upper( condense( temp418 ) ).
+    READ TABLE mt_cgui_subscreen INTO ls_sub WITH KEY area = lv_key.
     IF sy-subrc = 0.
       dynpro_pai( dynnr = ls_sub-dynnr
                   ucomm = ucomm ).
@@ -444,7 +457,9 @@ CLASS z2ui5_cl_cgui_classic IMPLEMENTATION.
 
   METHOD tablecontrol_begin.
 
-    mv_cgui_tc = to_upper( condense( CONV string( name ) ) ).
+    DATA temp419 TYPE string.
+    temp419 = name.
+    mv_cgui_tc = to_upper( condense( temp419 ) ).
     CLEAR mt_cgui_tc_row.
 
   ENDMETHOD.
@@ -453,14 +468,18 @@ CLASS z2ui5_cl_cgui_classic IMPLEMENTATION.
 
     DATA ls_row TYPE ty_s_cgui_tc_row.
 
-    IF to_upper( condense( CONV string( name ) ) ) <> mv_cgui_tc.
+    DATA temp420 TYPE string.
+    DATA lv_value LIKE LINE OF values.
+      FIELD-SYMBOLS <cell> TYPE any.
+    temp420 = name.
+    IF to_upper( condense( temp420 ) ) <> mv_cgui_tc.
       RETURN.
     ENDIF.
-    LOOP AT values INTO DATA(lv_value).
+    LOOP AT values INTO lv_value.
       IF sy-tabix > cv_cgui_tc_columns.
         EXIT.
       ENDIF.
-      ASSIGN COMPONENT sy-tabix OF STRUCTURE ls_row TO FIELD-SYMBOL(<cell>).
+      ASSIGN COMPONENT sy-tabix OF STRUCTURE ls_row TO <cell>.
       <cell> = lv_value.
     ENDLOOP.
     INSERT ls_row INTO TABLE mt_cgui_tc_row.
@@ -469,7 +488,9 @@ CLASS z2ui5_cl_cgui_classic IMPLEMENTATION.
 
   METHOD tablecontrol_count.
 
-    IF to_upper( condense( CONV string( name ) ) ) = mv_cgui_tc.
+    DATA temp421 TYPE string.
+    temp421 = name.
+    IF to_upper( condense( temp421 ) ) = mv_cgui_tc.
       result = lines( mt_cgui_tc_row ).
     ENDIF.
 
@@ -477,12 +498,16 @@ CLASS z2ui5_cl_cgui_classic IMPLEMENTATION.
 
   METHOD tablecontrol_cell.
 
-    IF to_upper( condense( CONV string( name ) ) ) <> mv_cgui_tc OR col < 1 OR col > cv_cgui_tc_columns.
+    DATA temp422 TYPE string.
+    FIELD-SYMBOLS <row> TYPE z2ui5_cl_cgui_report=>ty_s_cgui_tc_row.
+      FIELD-SYMBOLS <cell> TYPE any.
+    temp422 = name.
+    IF to_upper( condense( temp422 ) ) <> mv_cgui_tc OR col < 1 OR col > cv_cgui_tc_columns.
       RETURN.
     ENDIF.
-    READ TABLE mt_cgui_tc_row ASSIGNING FIELD-SYMBOL(<row>) INDEX row.
+    READ TABLE mt_cgui_tc_row ASSIGNING <row> INDEX row.
     IF sy-subrc = 0.
-      ASSIGN COMPONENT col OF STRUCTURE <row> TO FIELD-SYMBOL(<cell>).
+      ASSIGN COMPONENT col OF STRUCTURE <row> TO <cell>.
       result = <cell>.
     ENDIF.
 
@@ -491,17 +516,22 @@ CLASS z2ui5_cl_cgui_classic IMPLEMENTATION.
   METHOD set_pf_status.
 
     FIELD-SYMBOLS <excl> TYPE any.
+      DATA temp423 TYPE string.
+      DATA temp1 TYPE string.
 
     mt_cgui_pf = functions.
     mt_cgui_pf_keys = shortcuts.
     CLEAR mt_cgui_excl_out.
     LOOP AT excluding ASSIGNING <excl>.
-      INSERT condense( to_upper( CONV string( <excl> ) ) ) INTO TABLE mt_cgui_excl_out.
+      temp423 = <excl>.
+      temp1 = condense( to_upper( temp423 ) ).
+      INSERT temp1 INTO TABLE mt_cgui_excl_out.
     ENDLOOP.
 
   ENDMETHOD.
 
   METHOD call_screen.
+    DATA temp424 TYPE z2ui5_cl_cgui_report=>ty_s_cgui_call.
 
     " the dynpro of another class runs as an app of its own
     IF owner IS BOUND AND owner <> me.
@@ -513,12 +543,14 @@ CLASS z2ui5_cl_cgui_classic IMPLEMENTATION.
       RETURN.
     ENDIF.
 
-    INSERT VALUE #( screen  = mv_cgui_screen
-                    dynnr   = mv_cgui_dynpro
-                    called  = cgui_dynnr_norm( dynnr )
-                    pf      = mt_cgui_pf
-                    pf_keys = mt_cgui_pf_keys
-                    pf_excl = mt_cgui_excl_out ) INTO TABLE mt_cgui_dynpro_stack.
+    CLEAR temp424.
+    temp424-screen = mv_cgui_screen.
+    temp424-dynnr = mv_cgui_dynpro.
+    temp424-called = cgui_dynnr_norm( dynnr ).
+    temp424-pf = mt_cgui_pf.
+    temp424-pf_keys = mt_cgui_pf_keys.
+    temp424-pf_excl = mt_cgui_excl_out.
+    INSERT temp424 INTO TABLE mt_cgui_dynpro_stack.
     mv_cgui_dynpro = cgui_dynnr_norm( dynnr ).
     mv_cgui_screen = cs_cgui_screen-dynpro.
     CLEAR: mv_cgui_dynpro_next, mv_cgui_dynpro_left.
@@ -546,14 +578,21 @@ CLASS z2ui5_cl_cgui_classic IMPLEMENTATION.
 
   METHOD screen_left.
 
-    result = xsdbool( mv_cgui_dynpro_left = abap_true OR mv_cgui_stop = abap_true ).
+    DATA temp1 TYPE xsdboolean.
+    temp1 = boolc( mv_cgui_dynpro_left = abap_true OR mv_cgui_stop = abap_true ).
+    result = temp1.
 
   ENDMETHOD.
 
   METHOD value_request_part.
 
-    result = COND #( WHEN mv_cgui_value_part IS NOT INITIAL THEN mv_cgui_value_part
-                     ELSE z2ui5_cl_cgui_selscreen=>cs_part-low ).
+    DATA temp425 TYPE string.
+    IF mv_cgui_value_part IS NOT INITIAL.
+      temp425 = mv_cgui_value_part.
+    ELSE.
+      temp425 = z2ui5_cl_cgui_selscreen=>cs_part-low.
+    ENDIF.
+    result = temp425.
 
   ENDMETHOD.
 
@@ -569,12 +608,13 @@ CLASS z2ui5_cl_cgui_classic IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD set_parameter_id.
+        DATA lx_error TYPE REF TO z2ui5_cx_utk_util_error.
 
     TRY.
         z2ui5_cl_cgui_memory=>param_set( ctx   = cgui_memory_ctx( )
                                          id    = id
                                          value = value ).
-      CATCH z2ui5_cx_utk_util_error INTO DATA(lx_error).
+      CATCH z2ui5_cx_utk_util_error INTO lx_error.
         message( text = lx_error->get_text( )
                  type = `W` ).
     ENDTRY.
@@ -608,13 +648,20 @@ CLASS z2ui5_cl_cgui_classic IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD messages_from_log.
+    DATA temp426 TYPE z2ui5_if_cgui_log=>ty_t_message.
+    DATA ls_message LIKE LINE OF temp426.
+      DATA temp427 TYPE ty_s_cgui_msg.
+      DATA ls_msg LIKE temp427.
 
     IF log IS NOT BOUND.
       RETURN.
     ENDIF.
-    LOOP AT log->get( ) INTO DATA(ls_message).
-      DATA(ls_msg) = VALUE ty_s_cgui_msg( type = to_upper( ls_message-type )
-                                          text = ls_message-text ).
+    temp426 = log->get( ).
+    LOOP AT temp426 INTO ls_message.
+      CLEAR temp427.
+      temp427-type = to_upper( ls_message-type ).
+      temp427-text = ls_message-text.
+      ls_msg = temp427.
       IF ls_msg-type = `S`.
         INSERT ls_msg INTO TABLE mt_cgui_msg.
       ELSE.
@@ -625,48 +672,104 @@ CLASS z2ui5_cl_cgui_classic IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD log_display.
+    DATA temp428 TYPE string.
 
     IF log IS NOT BOUND OR client IS NOT BOUND.
       RETURN.
     ENDIF.
     mv_cgui_nav = abap_true.
+    IF title IS INITIAL.
+      temp428 = 'Application Log'(060).
+    ELSE.
+      temp428 = title.
+    ENDIF.
     client->nav_app_call( z2ui5_cl_utk_pop_messages=>factory(
         i_messages = log->get( )
-        i_title    = COND string( WHEN title IS INITIAL THEN 'Application Log'(060) ELSE title ) ) ).
+        i_title    = temp428 ) ).
 
   ENDMETHOD.
 
   METHOD set_fresh_start.
 
-    mv_cgui_fresh_off = xsdbool( val = abap_false ).
+    DATA temp2 TYPE xsdboolean.
+    temp2 = boolc( val = abap_false ).
+    mv_cgui_fresh_off = temp2.
 
   ENDMETHOD.
 
   METHOD format.
 
     DATA lt_param TYPE abap_parmbind_tab.
+      DATA temp429 TYPE REF TO data.
+DATA temp24 TYPE abap_parmbind.
+      DATA temp430 LIKE REF TO intensified.
+DATA temp25 TYPE abap_parmbind.
+      DATA temp431 LIKE REF TO inverse.
+DATA temp26 TYPE abap_parmbind.
+      DATA temp432 LIKE REF TO hotspot.
+DATA temp27 TYPE abap_parmbind.
+      DATA temp433 LIKE REF TO input.
+DATA temp28 TYPE abap_parmbind.
+    DATA temp434 LIKE REF TO reset.
+DATA temp29 TYPE abap_parmbind.
+    DATA temp435 LIKE REF TO result.
+DATA temp30 TYPE abap_parmbind.
+    DATA lo_list TYPE REF TO z2ui5_cl_cgui_list.
 
     IF color IS SUPPLIED.
-      INSERT VALUE #( name = `COLOR` kind = cl_abap_objectdescr=>exporting value = REF #( color ) ) INTO TABLE lt_param.
+      GET REFERENCE OF color INTO temp429.
+CLEAR temp24.
+temp24-name = `COLOR`.
+temp24-kind = cl_abap_objectdescr=>exporting.
+temp24-value = temp429.
+INSERT temp24 INTO TABLE lt_param.
     ENDIF.
     IF intensified IS SUPPLIED.
-      INSERT VALUE #( name = `INTENSIFIED` kind = cl_abap_objectdescr=>exporting value = REF #( intensified ) ) INTO TABLE lt_param.
+      GET REFERENCE OF intensified INTO temp430.
+CLEAR temp25.
+temp25-name = `INTENSIFIED`.
+temp25-kind = cl_abap_objectdescr=>exporting.
+temp25-value = temp430.
+INSERT temp25 INTO TABLE lt_param.
     ENDIF.
     IF inverse IS SUPPLIED.
-      INSERT VALUE #( name = `INVERSE` kind = cl_abap_objectdescr=>exporting value = REF #( inverse ) ) INTO TABLE lt_param.
+      GET REFERENCE OF inverse INTO temp431.
+CLEAR temp26.
+temp26-name = `INVERSE`.
+temp26-kind = cl_abap_objectdescr=>exporting.
+temp26-value = temp431.
+INSERT temp26 INTO TABLE lt_param.
     ENDIF.
     IF hotspot IS SUPPLIED.
-      INSERT VALUE #( name = `HOTSPOT` kind = cl_abap_objectdescr=>exporting value = REF #( hotspot ) ) INTO TABLE lt_param.
+      GET REFERENCE OF hotspot INTO temp432.
+CLEAR temp27.
+temp27-name = `HOTSPOT`.
+temp27-kind = cl_abap_objectdescr=>exporting.
+temp27-value = temp432.
+INSERT temp27 INTO TABLE lt_param.
     ENDIF.
     IF input IS SUPPLIED.
-      INSERT VALUE #( name = `INPUT` kind = cl_abap_objectdescr=>exporting value = REF #( input ) ) INTO TABLE lt_param.
+      GET REFERENCE OF input INTO temp433.
+CLEAR temp28.
+temp28-name = `INPUT`.
+temp28-kind = cl_abap_objectdescr=>exporting.
+temp28-value = temp433.
+INSERT temp28 INTO TABLE lt_param.
     ENDIF.
-    INSERT VALUE #( name = `RESET` kind = cl_abap_objectdescr=>exporting value = REF #( reset ) ) INTO TABLE lt_param.
-    INSERT VALUE #( name  = `RESULT`
-                    kind  = cl_abap_objectdescr=>receiving
-                    value = REF #( result ) ) INTO TABLE lt_param.
+    GET REFERENCE OF reset INTO temp434.
+CLEAR temp29.
+temp29-name = `RESET`.
+temp29-kind = cl_abap_objectdescr=>exporting.
+temp29-value = temp434.
+INSERT temp29 INTO TABLE lt_param.
+    GET REFERENCE OF result INTO temp435.
+CLEAR temp30.
+temp30-name = `RESULT`.
+temp30-kind = cl_abap_objectdescr=>receiving.
+temp30-value = temp435.
+INSERT temp30 INTO TABLE lt_param.
 
-    DATA(lo_list) = list( ).
+    lo_list = list( ).
     CALL METHOD lo_list->(`FORMAT`)
       PARAMETER-TABLE lt_param.
 
@@ -691,15 +794,29 @@ CLASS z2ui5_cl_cgui_classic IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD read_list.
+      DATA temp436 TYPE REF TO z2ui5_cl_cgui_list.
+      FIELD-SYMBOLS <temp437> LIKE LINE OF mt_cgui_level.
+      DATA temp438 LIKE sy-tabix.
 
     " at_user_command( ) before it wrote: the list shown - an ALV or a
     " tree has none, an empty one reads no line
     IF mv_cgui_level_new = abap_true.
-      result = COND #( WHEN mo_cgui_list IS BOUND THEN mo_cgui_list ELSE z2ui5_cl_cgui_list=>factory( ) ).
+      IF mo_cgui_list IS BOUND.
+        temp436 = mo_cgui_list.
+      ELSE.
+        temp436 = z2ui5_cl_cgui_list=>factory( ).
+      ENDIF.
+      result = temp436.
       RETURN.
     ENDIF.
     IF ( mv_cgui_on_line = abap_true OR mv_cgui_on_command = abap_true ) AND mt_cgui_level IS NOT INITIAL.
-      result = mt_cgui_level[ lines( mt_cgui_level ) ]-list.
+      temp438 = sy-tabix.
+      READ TABLE mt_cgui_level INDEX lines( mt_cgui_level ) ASSIGNING <temp437>.
+      sy-tabix = temp438.
+      IF sy-subrc <> 0.
+        ASSERT 1 = 0.
+      ENDIF.
+      result = <temp437>-list.
     ENDIF.
     IF result IS NOT BOUND.
       result = list( ).
@@ -714,9 +831,12 @@ CLASS z2ui5_cl_cgui_classic IMPLEMENTATION.
     FIELD-SYMBOLS <line> TYPE any.
     FIELD-SYMBOLS <comp> TYPE any.
     FIELD-SYMBOLS <flag> TYPE any.
+      DATA lv_index LIKE sy-tabix.
+      DATA temp439 TYPE string.
+      DATA temp1 TYPE string.
 
     LOOP AT list ASSIGNING <line>.
-      DATA(lv_index) = sy-tabix.
+      lv_index = sy-tabix.
       " HIDE: not offered; INACTIVE: not to be picked - left out as well
       UNASSIGN <flag>.
       ASSIGN COMPONENT `HIDE` OF STRUCTURE <line> TO <flag>.
@@ -733,7 +853,9 @@ CLASS z2ui5_cl_cgui_classic IMPLEMENTATION.
       IF <comp> IS NOT ASSIGNED.
         ASSIGN <line> TO <comp>.
       ENDIF.
-      INSERT condense( CONV string( <comp> ) ) INTO TABLE lt_option.
+      temp439 = <comp>.
+      temp1 = condense( temp439 ).
+      INSERT temp1 INTO TABLE lt_option.
       INSERT lv_index INTO TABLE lt_line.
       UNASSIGN <comp>.
     ENDLOOP.
@@ -753,9 +875,13 @@ CLASS z2ui5_cl_cgui_classic IMPLEMENTATION.
     DATA lt_field TYPE z2ui5_cl_cgui_popup=>ty_t_field.
     FIELD-SYMBOLS <line> TYPE any.
     FIELD-SYMBOLS <comp> TYPE any.
+      DATA temp440 TYPE z2ui5_cl_cgui_popup=>ty_s_field.
+      DATA ls_field LIKE temp440.
+        DATA temp3 TYPE xsdboolean.
 
     LOOP AT sval ASSIGNING <line>.
-      DATA(ls_field) = VALUE z2ui5_cl_cgui_popup=>ty_s_field( ).
+      CLEAR temp440.
+      ls_field = temp440.
       UNASSIGN <comp>.
       ASSIGN COMPONENT `FIELDNAME` OF STRUCTURE <line> TO <comp>.
       IF <comp> IS ASSIGNED.
@@ -777,7 +903,8 @@ CLASS z2ui5_cl_cgui_classic IMPLEMENTATION.
       UNASSIGN <comp>.
       ASSIGN COMPONENT `FIELD_OBL` OF STRUCTURE <line> TO <comp>.
       IF <comp> IS ASSIGNED.
-        ls_field-required = xsdbool( <comp> IS NOT INITIAL ).
+        temp3 = boolc( <comp> IS NOT INITIAL ).
+        ls_field-required = temp3.
       ENDIF.
       UNASSIGN <comp>.
       INSERT ls_field INTO TABLE lt_field.
@@ -796,9 +923,12 @@ CLASS z2ui5_cl_cgui_classic IMPLEMENTATION.
     FIELD-SYMBOLS <line> TYPE any.
     FIELD-SYMBOLS <comp> TYPE any.
     DATA lr_line TYPE REF TO data.
+      DATA temp441 LIKE LINE OF mt_cgui_popup_values.
+      DATA lr_field LIKE REF TO temp441.
+      DATA lv_name TYPE string.
 
     IF sval IS INITIAL.
-      LOOP AT mt_cgui_popup_values REFERENCE INTO DATA(lr_field).
+      LOOP AT mt_cgui_popup_values REFERENCE INTO lr_field.
         CREATE DATA lr_line LIKE LINE OF sval.
         ASSIGN lr_line->* TO <line>.
         UNASSIGN <comp>.
@@ -828,7 +958,7 @@ CLASS z2ui5_cl_cgui_classic IMPLEMENTATION.
       IF <comp> IS NOT ASSIGNED.
         RETURN.
       ENDIF.
-      DATA(lv_name) = to_upper( <comp> ).
+      lv_name = to_upper( <comp> ).
       UNASSIGN <comp>.
       READ TABLE mt_cgui_popup_values REFERENCE INTO lr_field WITH KEY name = lv_name.
       IF sy-subrc <> 0.
@@ -845,10 +975,14 @@ CLASS z2ui5_cl_cgui_classic IMPLEMENTATION.
 
   METHOD vrm_set_values.
 
-    DATA(lv_name) = to_upper( name ).
+    DATA lv_name TYPE string.
+    DATA temp442 TYPE z2ui5_cl_cgui_report=>ty_s_cgui_vrm.
+    lv_name = to_upper( name ).
     DELETE mt_cgui_vrm WHERE name = lv_name.
-    INSERT VALUE #( name   = lv_name
-                    values = values ) INTO TABLE mt_cgui_vrm.
+    CLEAR temp442.
+    temp442-name = lv_name.
+    temp442-values = values.
+    INSERT temp442 INTO TABLE mt_cgui_vrm.
 
   ENDMETHOD.
 
