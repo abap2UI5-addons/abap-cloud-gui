@@ -1,0 +1,54 @@
+CLASS /z2ui5/cl_cgui_r2c_39 DEFINITION PUBLIC
+  INHERITING FROM /z2ui5/cl_cgui_classic
+  FINAL
+  CREATE PUBLIC.
+
+  PUBLIC SECTION.
+    " selection screen
+    DATA p_text TYPE string.
+
+  PROTECTED SECTION.
+    METHODS initialization REDEFINITION.
+    METHODS selection_screen REDEFINITION.
+    METHODS start_of_selection REDEFINITION.
+    METHODS at_roundtrip_start REDEFINITION.
+
+  PRIVATE SECTION.
+    " global data of the report typed with its local classes - local types
+    " can type the private section only
+    DATA go_note TYPE REF TO lcl_note.
+
+ENDCLASS.
+
+
+CLASS /z2ui5/cl_cgui_r2c_39 IMPLEMENTATION.
+
+  METHOD initialization.
+
+    set_title( `A Note Editor` ).
+    p_text = 'Buy milk'.
+
+  ENDMETHOD.
+
+  METHOD selection_screen.
+
+    screen->parameter( val        = p_text
+                       text       = `Note`
+                       lower_case = abap_true ).
+
+  ENDMETHOD.
+
+  METHOD start_of_selection.
+
+    go_note = NEW lcl_note( ).
+    write( space ).
+
+  ENDMETHOD.
+
+  METHOD at_roundtrip_start.
+
+    lcl_r2c=>app = me.
+
+  ENDMETHOD.
+
+ENDCLASS.
