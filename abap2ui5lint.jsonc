@@ -52,7 +52,14 @@
       "exclude": [
         "z2ui5_cl_cgui_report\\."
       ]
-    }
+    },
+    // Opt-in rules of the linter, on since 2026-12-12 (0.13.2) where they report
+    // nothing here: a list bound to a table seeded past the model's 100-entry
+    // size limit, a timer tick that sets state from a value that differs on
+    // every call, a raw view whose indentation does not follow its tree
+    "bound-aggregation-over-size-limit": "error",
+    "timer-tick-changes-state": "error",
+    "xml-indentation": { "severity": "warning" }
   },
 
   "failOn": "warning"
