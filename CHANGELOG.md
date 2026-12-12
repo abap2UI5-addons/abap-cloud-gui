@@ -149,6 +149,14 @@ release.
 
 **Fixes**
 
+- The branch `702` builds again (breaking for a caller of `handle_event( )`):
+  `z2ui5_cl_cgui_alv=>handle_event( )` exports `result` instead of returning
+  it, since 7.02 has no RETURNING next to CHANGING - write
+  `alv->handle_event( EXPORTING client = client IMPORTING result = lv_handled
+  CHANGING tab = mt_row )`, or leave `result` out where the answer is not
+  read. The same for the private `filter_range( )`. abaplint 2.120.144 checks
+  this for 7.02; `check:702` and the job `ci-702` had failed since the update
+  to it, so `702` and `702-#z2ui5#` stood at the state before.
 - `z2ui5_cl_cgui_memory` activates below 7.55 again: 13 methods declared
   ui-kit's `z2ui5_cx_utk_util_error`, a CX_NO_CHECK, in RAISING, which those
   releases refuse; the ABAP Doc names it instead.
