@@ -227,7 +227,9 @@ CLASS z2ui5_cl_cgui_layout IMPLEMENTATION.
       DATA(lv_seq) = 0.
       IF ls_row-sort IS NOT INITIAL.
         READ TABLE lt_rank TRANSPORTING NO FIELDS WITH KEY name = ls_row-name.
-        lv_seq = sy-tabix.
+        IF sy-subrc = 0.
+          lv_seq = sy-tabix.
+        ENDIF.
       ENDIF.
       INSERT VALUE #( name     = ls_row-name
                       text     = ls_row-text
