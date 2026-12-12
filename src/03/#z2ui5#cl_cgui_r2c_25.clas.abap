@@ -133,7 +133,7 @@ CLASS /z2ui5/cl_cgui_r2c_25 IMPLEMENTATION.
   METHOD status_0100.
 
     IF go_editor IS INITIAL.
-      go_notes = NEW #( container_name = 'NOTES' ).
+      go_notes = NEW #( 'NOTES' ).
       go_editor = NEW #( parent                     = go_notes
                          wordwrap_mode              = /z2ui5/cl_cgui_textedit=>wordwrap_at_fixed_position
                          wordwrap_position          = 72
@@ -142,8 +142,8 @@ CLASS /z2ui5/cl_cgui_r2c_25 IMPLEMENTATION.
       go_editor->set_statusbar_mode( /z2ui5/cl_cgui_textedit=>false ).
       go_editor->set_text_as_r3table( gt_notes ).
 
-      go_preview = NEW #( container_name = 'PREVIEW' ).
-      go_html = NEW #( parent = go_preview ).
+      go_preview = NEW #( 'PREVIEW' ).
+      go_html = NEW #( go_preview ).
       preview( ).
     ENDIF.
 

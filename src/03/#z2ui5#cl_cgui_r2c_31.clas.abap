@@ -35,7 +35,7 @@ CLASS /z2ui5/cl_cgui_r2c_31 IMPLEMENTATION.
 
   METHOD start_of_selection.
 
-    go_toolbar = NEW /z2ui5/cl_cgui_toolbar( parent = /z2ui5/cl_cgui_container=>default_screen ).
+    go_toolbar = NEW /z2ui5/cl_cgui_toolbar( /z2ui5/cl_cgui_container=>default_screen ).
     go_toolbar->add_button( fcode = 'UP'   icon = `sap-icon://add` butn_type = /z2ui5/cl_cgui_toolbar=>cntb_btype_button text = 'Up' ).
     go_toolbar->add_button( fcode = 'DOWN' icon = `sap-icon://less` butn_type = /z2ui5/cl_cgui_toolbar=>cntb_btype_button text = 'Down' ).
 
@@ -45,7 +45,7 @@ CLASS /z2ui5/cl_cgui_r2c_31 IMPLEMENTATION.
                              method  = `ON_FUNCTION`
                              event   = `FUNCTION_SELECTED` ).
 
-    lcl_counter=>go_html = NEW /z2ui5/cl_cgui_html_viewer( parent = /z2ui5/cl_cgui_container=>default_screen ).
+    lcl_counter=>go_html = NEW /z2ui5/cl_cgui_html_viewer( /z2ui5/cl_cgui_container=>default_screen ).
     lcl_counter=>show( ).
     write( space ).
 

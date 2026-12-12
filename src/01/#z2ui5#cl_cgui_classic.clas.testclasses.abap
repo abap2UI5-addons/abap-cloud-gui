@@ -548,7 +548,10 @@ CLASS ltcl_report IMPLEMENTATION.
 
     " the classic PBO: the control once, in the container of the area
     IF mv_gui = abap_true AND mo_edit IS NOT BOUND.
-      mo_edit = NEW #( parent = NEW /z2ui5/cl_cgui_container( container_name = 'CC' ) ).
+      " the container first: the 7.02 downport of NEW #( NEW c( a = 1 ) )
+      " passes a and drops the inner object
+      DATA(lo_cont) = NEW /z2ui5/cl_cgui_container( container_name = 'CC' ).
+      mo_edit = NEW #( lo_cont ).
       mo_edit->set_textstream( `first note` ).
       mo_edit->set_registered_events( VALUE /z2ui5/cl_cgui_gui=>ty_t_simple_events( ( eventid = /z2ui5/cl_cgui_textedit=>event_f1 ) ) ).
       mo_edit->set_handler( event   = `F1`
@@ -1203,7 +1206,8 @@ CLASS ltcl_test IMPLEMENTATION.
   METHOD controls_released.
 
     init( ).
-    DATA(lo_edit) = NEW /z2ui5/cl_cgui_textedit( parent = NEW /z2ui5/cl_cgui_container( container_name = 'CC' ) ).
+    DATA(lo_cont) = NEW /z2ui5/cl_cgui_container( container_name = 'CC' ).
+    DATA(lo_edit) = NEW /z2ui5/cl_cgui_textedit( lo_cont ).
     lo_edit->set_textstream( `a long note` ).
     DATA(lv_id) = lo_edit->get_id( ).
     event( `NOTHING` ).

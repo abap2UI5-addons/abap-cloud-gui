@@ -217,7 +217,7 @@ CLASS /z2ui5/cl_cgui_browser IMPLEMENTATION.
                            event  = `CLOSE` ).
       lo_parent = go_box.
     ENDIF.
-    result = NEW /z2ui5/cl_cgui_html_viewer( parent = lo_parent ).
+    result = NEW /z2ui5/cl_cgui_html_viewer( lo_parent ).
 
   ENDMETHOD.
 

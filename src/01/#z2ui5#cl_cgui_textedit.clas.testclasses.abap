@@ -298,7 +298,7 @@ CLASS ltcl_test IMPLEMENTATION.
 
     mo_gui = NEW #( ).
     /z2ui5/cl_cgui_gui=>set_report( mo_gui ).
-    mo_cont = NEW #( container_name = 'cc' ).
+    mo_cont = NEW #( 'cc' ).
 
   ENDMETHOD.
 
@@ -313,7 +313,7 @@ CLASS ltcl_test IMPLEMENTATION.
     DATA lt_out TYPE ty_t_line.
     DATA lv_text TYPE string.
 
-    DATA(lo_edit) = NEW /z2ui5/cl_cgui_textedit( parent = mo_cont ).
+    DATA(lo_edit) = NEW /z2ui5/cl_cgui_textedit( mo_cont ).
     cl_abap_unit_assert=>assert_equals( act = mo_gui->mt_control[ 1 ]-name
                                         exp = `CC` ).
     cl_abap_unit_assert=>assert_equals( act = mo_gui->mt_control[ 2 ]-parent
@@ -356,7 +356,7 @@ CLASS ltcl_test IMPLEMENTATION.
     DATA lv_status TYPE i.
     DATA lv_text TYPE string.
 
-    DATA(lo_edit) = NEW /z2ui5/cl_cgui_textedit( parent = mo_cont ).
+    DATA(lo_edit) = NEW /z2ui5/cl_cgui_textedit( mo_cont ).
     lo_edit->set_textstream( `set` ).
     lo_edit->get_textmodified_status( IMPORTING status = lv_status ).
     cl_abap_unit_assert=>assert_equals( act = lv_status
@@ -425,7 +425,7 @@ CLASS ltcl_test IMPLEMENTATION.
     DATA lv_selected TYPE c LENGTH 12.
 
     DATA(lo_handler) = NEW ltcl_handler( ).
-    DATA(lo_tree) = NEW /z2ui5/cl_cgui_simple_tree( parent = mo_cont ).
+    DATA(lo_tree) = NEW /z2ui5/cl_cgui_simple_tree( mo_cont ).
     cl_abap_unit_assert=>assert_equals( act = mo_gui->mt_control[ lo_tree->get_id( ) ]-kind
                                         exp = /z2ui5/if_cgui_gui=>cs_kind-simple_tree ).
     " MTREESNODE: a root folder, a carrier below it, its flights on expand
@@ -589,7 +589,7 @@ CLASS ltcl_test IMPLEMENTATION.
                                         exp = |CLOSE { lo_dialog->get_id( ) };| ).
     cl_abap_unit_assert=>assert_true( mo_gui->mt_control[ lo_dialog->get_id( ) ]-freed ).
 
-    DATA(lo_html) = NEW /z2ui5/cl_cgui_html_viewer( parent = mo_cont ).
+    DATA(lo_html) = NEW /z2ui5/cl_cgui_html_viewer( mo_cont ).
     lo_html->set_handler( handler = lo_handler
                           method  = 'on_sapevent'
                           event   = 'sapevent' ).
@@ -624,7 +624,7 @@ CLASS ltcl_test IMPLEMENTATION.
     DATA lt_group TYPE STANDARD TABLE OF ty_s_button WITH EMPTY KEY.
 
     DATA(lo_handler) = NEW ltcl_handler( ).
-    DATA(lo_bar) = NEW /z2ui5/cl_cgui_toolbar( parent = mo_cont ).
+    DATA(lo_bar) = NEW /z2ui5/cl_cgui_toolbar( mo_cont ).
     lo_bar->add_button( fcode     = 'refresh'
                         icon      = 'sap-icon://refresh'
                         butn_type = /z2ui5/cl_cgui_toolbar=>cntb_btype_button
@@ -665,7 +665,7 @@ CLASS ltcl_test IMPLEMENTATION.
     DATA lt_html TYPE STANDARD TABLE OF ty_html WITH EMPTY KEY.
     DATA lv_url TYPE c LENGTH 250.
 
-    DATA(lo_html) = NEW /z2ui5/cl_cgui_html_viewer( parent = mo_cont ).
+    DATA(lo_html) = NEW /z2ui5/cl_cgui_html_viewer( mo_cont ).
     " a line filled to its end goes on in the next one, a shorter one ends
     lt_html = VALUE #( ( CONV ty_html( `<p>Hello w` ) ) ( CONV ty_html( `orld</p>` ) ) ( CONV ty_html( `<p>Bye</p>` ) ) ).
     lo_html->load_data( IMPORTING assigned_url = lv_url
@@ -715,7 +715,7 @@ CLASS ltcl_test IMPLEMENTATION.
     " a form of the document posted to SAPEVENT:save - its fields, urlencoded,
     " reach the handler as postdata in lines of 255 characters
     DATA(lo_handler) = NEW ltcl_handler( ).
-    DATA(lo_html) = NEW /z2ui5/cl_cgui_html_viewer( parent = mo_cont ).
+    DATA(lo_html) = NEW /z2ui5/cl_cgui_html_viewer( mo_cont ).
     lo_html->set_handler( handler = lo_handler
                           method  = 'ON_SAPEVENT_POST'
                           event   = 'SAPEVENT' ).
@@ -763,7 +763,7 @@ CLASS ltcl_test IMPLEMENTATION.
     FIELD-SYMBOLS <tab> TYPE STANDARD TABLE.
 
     DATA(lo_handler) = NEW ltcl_handler( ).
-    DATA(lo_grid) = NEW /z2ui5/cl_cgui_alv_grid( i_parent = mo_cont ).
+    DATA(lo_grid) = NEW /z2ui5/cl_cgui_alv_grid( mo_cont ).
     cl_abap_unit_assert=>assert_equals( act = mo_gui->mt_control[ lo_grid->get_id( ) ]-kind
                                         exp = /z2ui5/if_cgui_gui=>cs_kind-grid ).
     lo_grid->set_handler( handler = lo_handler method = 'ON_TOOLBAR' event = 'TOOLBAR' ).
