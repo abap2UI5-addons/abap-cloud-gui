@@ -13,8 +13,8 @@ CLASS /z2ui5/cx_cgui_salv DEFINITION
 
     METHODS constructor
       IMPORTING
-        val       TYPE clike          OPTIONAL
-        !previous TYPE REF TO cx_root OPTIONAL
+        val      TYPE clike          OPTIONAL
+        previous TYPE REF TO cx_root OPTIONAL
           PREFERRED PARAMETER val.
 
     METHODS if_message~get_text REDEFINITION.
