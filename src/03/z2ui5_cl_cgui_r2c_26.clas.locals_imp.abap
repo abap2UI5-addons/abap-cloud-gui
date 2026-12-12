@@ -15,14 +15,14 @@ CLASS z2ui5_cl_cgui_r2c_26 DEFINITION LOCAL FRIENDS lcl_app.
 CLASS lcl_app IMPLEMENTATION.
 
   METHOD create.
-    mo_cont = NEW #( 'CC' ).
-    mo_split = NEW #( parent  = mo_cont
-                      rows    = 2
-                      columns = 1 ).
+    DATA lo_top TYPE REF TO z2ui5_cl_cgui_container.
+    DATA lo_bottom TYPE REF TO z2ui5_cl_cgui_container.
+    CREATE OBJECT mo_cont EXPORTING CONTAINER_NAME = 'CC'.
+    CREATE OBJECT mo_split EXPORTING parent = mo_cont rows = 2 columns = 1.
     " the container first: the 7.02 downport of NEW #( call( a = 1 ) ) passes a
     " and drops the call
-    DATA(lo_top) = mo_split->get_container( row = 1 column = 1 ).
-    mo_toolbar = NEW #( lo_top ).
+    lo_top = mo_split->get_container( row = 1 column = 1 ).
+    CREATE OBJECT mo_toolbar EXPORTING PARENT = lo_top.
     mo_toolbar->add_button( fcode     = 'REFRESH'
                             icon      = `sap-icon://refresh`
                             butn_type = z2ui5_cl_cgui_toolbar=>cntb_btype_button
@@ -38,8 +38,8 @@ CLASS lcl_app IMPLEMENTATION.
                              method  = `ON_FUNCTION`
                              event   = `FUNCTION_SELECTED` ).
 
-    DATA(lo_bottom) = mo_split->get_container( row = 2 column = 1 ).
-    mo_html = NEW #( lo_bottom ).
+    lo_bottom = mo_split->get_container( row = 2 column = 1 ).
+    CREATE OBJECT mo_html EXPORTING PARENT = lo_bottom.
     mo_html->set_handler( handler = me
                           method  = `ON_SAPEVENT`
                           event   = `SAPEVENT` ).
@@ -49,8 +49,10 @@ CLASS lcl_app IMPLEMENTATION.
   METHOD show_flights.
     DATA lt_html TYPE STANDARD TABLE OF z2ui5_cl_cgui_r2c_26=>ty_line WITH DEFAULT KEY.
     DATA lv_url  TYPE c LENGTH 250.
+    DATA temp1 LIKE LINE OF lt_html.
     mv_count = mv_count + 1.
-    APPEND |<p>Shown { mv_count } time(s)</p>| TO lt_html.
+    temp1 = |<p>Shown { mv_count } time(s)</p>|.
+    APPEND temp1 TO lt_html.
     APPEND '<a href="SAPEVENT:SHOW?CONNID=0400">Flight 0400</a>' TO lt_html.
     APPEND '<a href="SAPEVENT:SHOW?CONNID=0402">Flight 0402</a>' TO lt_html.
     mo_html->load_data( IMPORTING assigned_url = lv_url
@@ -64,9 +66,7 @@ CLASS lcl_app IMPLEMENTATION.
         show_flights( ).
       WHEN 'DETAILS'.
         IF mo_box IS INITIAL.
-          mo_box = NEW #( caption = 'Details'
-                          width   = 400
-                          height  = 200 ).
+          CREATE OBJECT mo_box EXPORTING caption = 'Details' width = 400 height = 200.
           mo_box->set_handler( handler = me
                                method  = `ON_CLOSE`
                                event   = `CLOSE` ).
@@ -75,7 +75,8 @@ CLASS lcl_app IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD on_sapevent.
-    READ TABLE query_table INTO DATA(ls_query) WITH KEY name = 'CONNID'.
+    DATA ls_query TYPE z2ui5_cl_cgui_html_viewer=>ty_s_query.
+    READ TABLE query_table INTO ls_query WITH KEY name = 'CONNID'.
     lcl_r2c=>app->message( |{ action } { ls_query-value }| ).
   ENDMETHOD.
 

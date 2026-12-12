@@ -179,105 +179,195 @@ CLASS z2ui5_cl_cgui_popup IMPLEMENTATION.
 
   METHOD decide.
 
-    DATA(lv_title) = CONV string( title ).
+    DATA temp1 TYPE string.
+    DATA lv_title LIKE temp1.
+    DATA temp2 TYPE string.
+    DATA temp3 TYPE string.
+    DATA temp4 TYPE string.
+    DATA temp5 TYPE string.
+    temp1 = title.
+    lv_title = temp1.
     IF lv_title IS INITIAL.
       lv_title = 'Decide'(001).
     ENDIF.
     " the caller reads the answer: Cancel leaves with the same event
-    result = z2ui5_cl_utk_pop_decide=>factory( i_question_text      = CONV #( question )
+    temp2 = question.
+    temp3 = 'Cancel'(005).
+    temp4 = event.
+    temp5 = event.
+    result = z2ui5_cl_utk_pop_decide=>factory( i_question_text      = temp2
                                                i_options            = options
                                                i_title              = lv_title
                                                i_icon               = ``
                                                i_cancel             = cancel
-                                               i_button_text_cancel = CONV #( 'Cancel'(005) )
-                                               i_event_decided      = CONV #( event )
-                                               i_event_cancel       = CONV #( event ) ).
+                                               i_button_text_cancel = temp3
+                                               i_event_decided      = temp4
+                                               i_event_cancel       = temp5 ).
 
   ENDMETHOD.
 
   METHOD get_values.
 
-    DATA(lv_title) = CONV string( title ).
+    DATA temp3 TYPE string.
+    DATA lv_title LIKE temp3.
+    DATA temp4 TYPE string.
+    DATA temp5 TYPE string.
+    DATA temp6 TYPE string.
+    DATA temp7 TYPE string.
+    DATA temp1 TYPE string.
+    DATA temp2 TYPE string.
+    temp3 = title.
+    lv_title = temp3.
     IF lv_title IS INITIAL.
       lv_title = 'Enter Values'(002).
     ENDIF.
+    temp4 = text.
+    temp5 = 'OK'(004).
+    temp6 = 'Cancel'(005).
+    temp7 = 'Fill in the required field &1'(003).
+    temp1 = event.
+    temp2 = event.
     result = z2ui5_cl_utk_pop_values=>factory( i_fields              = fields
                                                i_title               = lv_title
-                                               i_text                = CONV #( text )
+                                               i_text                = temp4
                                                i_listbox             = listbox
-                                               i_button_text_confirm = CONV #( 'OK'(004) )
-                                               i_button_text_cancel  = CONV #( 'Cancel'(005) )
-                                               i_text_required       = CONV #( 'Fill in the required field &1'(003) )
-                                               i_event_confirm       = CONV #( event )
-                                               i_event_cancel        = CONV #( event ) ).
+                                               i_button_text_confirm = temp5
+                                               i_button_text_cancel  = temp6
+                                               i_text_required       = temp7
+                                               i_event_confirm       = temp1
+                                               i_event_cancel        = temp2 ).
 
   ENDMETHOD.
 
   METHOD confirm.
 
-    DATA(lv_title) = CONV string( title ).
+    DATA temp5 TYPE string.
+    DATA lv_title LIKE temp5.
+    DATA temp6 TYPE string.
+    DATA temp7 TYPE string.
+    DATA temp8 TYPE string.
+    DATA temp9 TYPE string.
+    DATA temp2 TYPE string.
+    temp5 = title.
+    lv_title = temp5.
     IF lv_title IS INITIAL.
       lv_title = 'Confirm'(006).
     ENDIF.
-    result = z2ui5_cl_utk_pop_confirm=>factory( i_question_text       = CONV #( question )
+    temp6 = question.
+    temp7 = 'OK'(004).
+    temp8 = 'Cancel'(005).
+    temp9 = event.
+    temp2 = event_cancel.
+    result = z2ui5_cl_utk_pop_confirm=>factory( i_question_text       = temp6
                                                 i_title               = lv_title
                                                 i_icon                = ``
-                                                i_button_text_confirm = CONV #( 'OK'(004) )
-                                                i_button_text_cancel  = CONV #( 'Cancel'(005) )
-                                                i_event_confirm       = CONV #( event )
-                                                i_event_cancel        = CONV #( event_cancel ) ).
+                                                i_button_text_confirm = temp7
+                                                i_button_text_cancel  = temp8
+                                                i_event_confirm       = temp9
+                                                i_event_cancel        = temp2 ).
 
   ENDMETHOD.
 
   METHOD transport.
 
-    DATA(lv_title) = CONV string( title ).
+    DATA temp7 TYPE string.
+    DATA lv_title LIKE temp7.
+    DATA temp8 TYPE string.
+    DATA temp9 TYPE string.
+    DATA temp10 TYPE string.
+    DATA temp11 TYPE string.
+    DATA temp3 TYPE string.
+    DATA temp4 TYPE string.
+    DATA temp1 TYPE string.
+    DATA temp2 TYPE string.
+    DATA temp5 TYPE string.
+    DATA temp6 TYPE string.
+    temp7 = title.
+    lv_title = temp7.
     IF lv_title IS INITIAL.
       lv_title = 'Transport Request'(007).
     ENDIF.
+    temp8 = event.
+    temp9 = event.
+    temp10 = 'Select'(008).
+    temp11 = 'No Transport'(009).
+    temp3 = 'Cancel'(005).
+    temp4 = 'No modifiable transport request of yours'(010).
+    temp1 = 'Select a transport request'(011).
+    temp2 = 'Request'(012).
+    temp5 = 'Task'(013).
+    temp6 = 'Description'(014).
     result = z2ui5_cl_utk_pop_show_tr=>factory( i_title              = lv_title
-                                                i_event_confirm      = CONV #( event )
-                                                i_event_cancel       = CONV #( event )
-                                                i_button_text_select = CONV #( 'Select'(008) )
-                                                i_button_text_local  = CONV #( 'No Transport'(009) )
-                                                i_button_text_cancel = CONV #( 'Cancel'(005) )
-                                                i_text_no_data       = CONV #( 'No modifiable transport request of yours'(010) )
-                                                i_text_select        = CONV #( 'Select a transport request'(011) )
-                                                i_text_request       = CONV #( 'Request'(012) )
-                                                i_text_task          = CONV #( 'Task'(013) )
-                                                i_text_description   = CONV #( 'Description'(014) ) ).
+                                                i_event_confirm      = temp8
+                                                i_event_cancel       = temp9
+                                                i_button_text_select = temp10
+                                                i_button_text_local  = temp11
+                                                i_button_text_cancel = temp3
+                                                i_text_no_data       = temp4
+                                                i_text_select        = temp1
+                                                i_text_request       = temp2
+                                                i_text_task          = temp5
+                                                i_text_description   = temp6 ).
 
   ENDMETHOD.
 
   METHOD file.
 
-    DATA(lv_title) = CONV string( title ).
+    DATA temp9 TYPE string.
+    DATA lv_title LIKE temp9.
+    DATA temp10 TYPE string.
+    DATA temp11 TYPE string.
+    DATA temp12 TYPE string.
+    DATA temp13 TYPE string.
+    DATA temp4 TYPE string.
+    DATA temp5 TYPE string.
+    temp9 = title.
+    lv_title = temp9.
     IF lv_title IS INITIAL.
       lv_title = 'Upload File'(015).
     ENDIF.
+    temp10 = 'OK'(004).
+    temp11 = 'Cancel'(005).
+    temp12 = 'Choose a file'(016).
+    temp13 = filter.
+    temp4 = event.
+    temp5 = event.
     result = z2ui5_cl_utk_pop_file_ul=>factory( i_text                = ``
                                                 i_title               = lv_title
-                                                i_button_text_confirm = CONV #( 'OK'(004) )
-                                                i_button_text_cancel  = CONV #( 'Cancel'(005) )
-                                                i_placeholder         = CONV #( 'Choose a file'(016) )
+                                                i_button_text_confirm = temp10
+                                                i_button_text_cancel  = temp11
+                                                i_placeholder         = temp12
                                                 i_multiple            = multiple
-                                                i_filter              = CONV #( filter )
-                                                i_event_confirm       = CONV #( event )
-                                                i_event_cancel        = CONV #( event ) ).
+                                                i_filter              = temp13
+                                                i_event_confirm       = temp4
+                                                i_event_cancel        = temp5 ).
 
   ENDMETHOD.
 
   METHOD select.
 
-    DATA(lv_title) = CONV string( title ).
+    DATA temp11 TYPE string.
+    DATA lv_title LIKE temp11.
+      DATA temp12 TYPE string.
+    DATA temp13 TYPE string.
+    DATA temp14 TYPE string.
+    temp11 = title.
+    lv_title = temp11.
     IF lv_title IS INITIAL.
-      lv_title = COND #( WHEN multiselect = abap_true THEN 'Select Values'(017) ELSE 'Select a Value'(018) ).
+      IF multiselect = abap_true.
+        temp12 = 'Select Values'(017).
+      ELSE.
+        temp12 = 'Select a Value'(018).
+      ENDIF.
+      lv_title = temp12.
     ENDIF.
+    temp13 = event.
+    temp14 = event_cancel.
     result = z2ui5_cl_utk_pop_select=>factory( i_tab             = tab
                                                i_title           = lv_title
                                                i_multiselect     = multiselect
-                                               i_event_confirmed = CONV #( event )
-                                               i_event_canceled  = CONV #( event_cancel ) ).
+                                               i_event_confirmed = temp13
+                                               i_event_canceled  = temp14 ).
 
   ENDMETHOD.
 
@@ -327,16 +417,21 @@ CLASS z2ui5_cl_cgui_popup IMPLEMENTATION.
   METHOD transport_result.
 
     DATA lo_popup TYPE REF TO z2ui5_cl_utk_pop_show_tr.
+    DATA temp15 TYPE string.
+    DATA temp16 TYPE string.
 
     TRY.
         lo_popup ?= popup.
       CATCH cx_sy_move_cast_error.
         RETURN.
     ENDTRY.
-    result = VALUE #( confirmed = lo_popup->check_confirmed( )
-                      local     = lo_popup->ms_transport-locl
-                      transport = condense( CONV string( lo_popup->ms_transport-transport ) )
-                      task      = condense( CONV string( lo_popup->ms_transport-task ) ) ).
+    CLEAR result.
+    result-confirmed = lo_popup->check_confirmed( ).
+    result-local = lo_popup->ms_transport-locl.
+    temp15 = lo_popup->ms_transport-transport.
+    result-transport = condense( temp15 ).
+    temp16 = lo_popup->ms_transport-task.
+    result-task = condense( temp16 ).
 
   ENDMETHOD.
 
@@ -381,8 +476,10 @@ CLASS z2ui5_cl_cgui_popup IMPLEMENTATION.
 
   METHOD field_keys.
 
-    DATA(lv_name) = to_upper( name ).
-    READ TABLE fields REFERENCE INTO DATA(lr_field) WITH KEY name = lv_name.
+    DATA lv_name TYPE string.
+    DATA lr_field TYPE REF TO z2ui5_cl_utk_pop_values=>ty_s_field.
+    lv_name = to_upper( name ).
+    READ TABLE fields REFERENCE INTO lr_field WITH KEY name = lv_name.
     IF sy-subrc = 0.
       result = lr_field->keys.
     ENDIF.
