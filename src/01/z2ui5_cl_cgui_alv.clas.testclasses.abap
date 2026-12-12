@@ -322,17 +322,22 @@ CLASS ltcl_test IMPLEMENTATION.
 
   METHOD handle_event_select_all.
 
+    DATA lv_handled TYPE abap_bool.
     DATA(lo_alv) = z2ui5_cl_cgui_alv=>factory( )->set_selection_mode( ).
 
     mo_client->mv_event = z2ui5_cl_cgui_alv=>cs_event-select_all.
-    cl_abap_unit_assert=>assert_true( lo_alv->handle_event( EXPORTING client = mo_client
-                                                            CHANGING  tab    = mo_app->mt_row ) ).
+    lo_alv->handle_event( EXPORTING client = mo_client
+                          IMPORTING result = lv_handled
+                          CHANGING  tab    = mo_app->mt_row ).
+    cl_abap_unit_assert=>assert_true( lv_handled ).
     cl_abap_unit_assert=>assert_equals( act = lines( lo_alv->get_selected_rows( mo_app->mt_row ) )
                                         exp = 3 ).
 
     mo_client->mv_event = `OTHER`.
-    cl_abap_unit_assert=>assert_false( lo_alv->handle_event( EXPORTING client = mo_client
-                                                             CHANGING  tab    = mo_app->mt_row ) ).
+    lo_alv->handle_event( EXPORTING client = mo_client
+                          IMPORTING result = lv_handled
+                          CHANGING  tab    = mo_app->mt_row ).
+    cl_abap_unit_assert=>assert_false( lv_handled ).
 
   ENDMETHOD.
 
@@ -826,6 +831,7 @@ CLASS ltcl_test IMPLEMENTATION.
 
   METHOD aggregates_search_single.
 
+    DATA lv_handled TYPE abap_bool.
     mo_app->mt_row = VALUE #( ( carrid = `LH` price = 10 note = `x` )
                               ( carrid = `AA` price = 30 )
                               ( carrid = `LH` price = 20 ) ).
@@ -863,8 +869,10 @@ CLASS ltcl_test IMPLEMENTATION.
 
     " details of the row selected, footer on the printout
     mo_client->mv_event = z2ui5_cl_cgui_alv=>cs_event-details.
-    cl_abap_unit_assert=>assert_true( lo_alv->handle_event( EXPORTING client = mo_client
-                                                            CHANGING  tab    = mo_app->mt_row ) ).
+    lo_alv->handle_event( EXPORTING client = mo_client
+                          IMPORTING result = lv_handled
+                          CHANGING  tab    = mo_app->mt_row ).
+    cl_abap_unit_assert=>assert_true( lv_handled ).
     cl_abap_unit_assert=>assert_true( xsdbool( mo_client->mv_popup CS `Details` ) ).
     mo_client->mv_event = z2ui5_cl_cgui_alv=>cs_event-details_close.
     lo_alv->handle_event( EXPORTING client = mo_client
