@@ -15,14 +15,12 @@ CLASS /z2ui5/cl_cgui_r2c_26 DEFINITION LOCAL FRIENDS lcl_app.
 CLASS lcl_app IMPLEMENTATION.
 
   METHOD create.
-    DATA lo_top TYPE REF TO /z2ui5/cl_cgui_container.
-    DATA lo_bottom TYPE REF TO /z2ui5/cl_cgui_container.
+    DATA lo_parent TYPE REF TO /z2ui5/cl_cgui_container.
+    DATA lo_parent2 TYPE REF TO /z2ui5/cl_cgui_container.
     CREATE OBJECT mo_cont EXPORTING CONTAINER_NAME = 'CC'.
     CREATE OBJECT mo_split EXPORTING parent = mo_cont rows = 2 columns = 1.
-    " the container first: the 7.02 downport of NEW #( call( a = 1 ) ) passes a
-    " and drops the call
-    lo_top = mo_split->get_container( row = 1 column = 1 ).
-    CREATE OBJECT mo_toolbar EXPORTING PARENT = lo_top.
+    lo_parent = mo_split->get_container( row = 1 column = 1 ).
+    CREATE OBJECT mo_toolbar EXPORTING PARENT = lo_parent.
     mo_toolbar->add_button( fcode     = 'REFRESH'
                             icon      = `sap-icon://refresh`
                             butn_type = /z2ui5/cl_cgui_toolbar=>cntb_btype_button
@@ -38,8 +36,8 @@ CLASS lcl_app IMPLEMENTATION.
                              method  = `ON_FUNCTION`
                              event   = `FUNCTION_SELECTED` ).
 
-    lo_bottom = mo_split->get_container( row = 2 column = 1 ).
-    CREATE OBJECT mo_html EXPORTING PARENT = lo_bottom.
+    lo_parent2 = mo_split->get_container( row = 2 column = 1 ).
+    CREATE OBJECT mo_html EXPORTING PARENT = lo_parent2.
     mo_html->set_handler( handler = me
                           method  = `ON_SAPEVENT`
                           event   = `SAPEVENT` ).
