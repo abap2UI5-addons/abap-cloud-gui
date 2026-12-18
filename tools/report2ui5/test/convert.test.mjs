@@ -141,9 +141,10 @@ test("ABAP SQL in strict mode: host variables escaped, the lists separated", () 
   const abap = classOf("zr2c_02_flights");
   assert.match(abap, /SELECT carrid, connid, fldate, price, currency, seatsmax, seatsocc/);
   // INTO and UP TO behind WHERE and ORDER BY, as strict mode wants them
-  assert.match(abap, /\n {6}WHERE carrid = @p_carrid\n {8}AND fldate IN @s_fldate\n {6}INTO TABLE @gt_flight\n {6}UP TO @p_max ROWS\./);
+  // and ORDER BY PRIMARY KEY in front of them (select_add_order_by)
+  assert.match(abap, /\n {6}WHERE carrid = @p_carrid\n {8}AND fldate IN @s_fldate\n {6}ORDER BY PRIMARY KEY\n {6}INTO TABLE @gt_flight\n {6}UP TO @p_max ROWS\./);
   assert.match(classOf("zr2c_04_salv"), /ORDER BY carrid, connid\n {6}INTO TABLE @gt_spfli\n {6}UP TO @p_rows ROWS\./, "ORDER BY is a list as well");
-  assert.match(classOf("zr2c_05_reuse"), /SELECT \* FROM scarr WHERE currcode = @p_curr INTO TABLE @gt_scarr\./, "one line stays one line");
+  assert.match(classOf("zr2c_05_reuse"), /SELECT \* FROM scarr WHERE currcode = @p_curr ORDER BY PRIMARY KEY INTO TABLE @gt_scarr\./, "one line stays one line");
 });
 
 test("MESSAGE: literal, text symbol, message class short and long form, DISPLAY LIKE, sy-msgty", () => {
@@ -1104,7 +1105,7 @@ test("F4IF_INT_TABLE_VALUE_REQUEST: the IF sy-subrc after it that reads RETURN_T
 
 test("ABAP SQL: a dynamic WHERE in strict mode is a TODO", () => {
   const r = conv("REPORT zt.\nDATA: gt TYPE STANDARD TABLE OF sflight, gv_where TYPE string.\nSTART-OF-SELECTION.\n  SELECT * FROM sflight INTO TABLE gt WHERE (gv_where).\n");
-  assert.match(r.files["zcl_t.clas.abap"], /SELECT \* FROM sflight WHERE \(gv_where\) INTO TABLE @gt\./);
+  assert.match(r.files["zcl_t.clas.abap"], /SELECT \* FROM sflight WHERE \(gv_where\) ORDER BY PRIMARY KEY INTO TABLE @gt\./);
   assert.equal(r.todos.filter((x) => /dynamic WHERE/.test(x.message)).length, 1);
 });
 
@@ -1347,7 +1348,9 @@ test("SAP GUI controls: the containers, the text editor and the HTML viewer beco
   assert.match(cls, /DATA go_notes\s+TYPE REF TO z2ui5_cl_cgui_container\./);
   assert.match(cls, /DATA go_editor\s+TYPE REF TO z2ui5_cl_cgui_textedit\./);
   assert.match(cls, /DATA go_html\s+TYPE REF TO z2ui5_cl_cgui_html_viewer\./);
-  assert.match(cls, /go_notes = NEW #\( container_name = 'NOTES' \)\./);
+  // the preferred parameter of the container without its name (omit_parameter_name)
+  assert.match(cls, /go_notes = NEW #\( 'NOTES' \)\./);
+  assert.match(cls, /go_html = NEW #\( go_preview \)\./);
   assert.match(cls, /go_editor = NEW #\( parent {21}= go_notes\n\s+wordwrap_mode {14}= z2ui5_cl_cgui_textedit=>wordwrap_at_fixed_position/);
   assert.match(cls, /go_editor->set_toolbar_mode\( z2ui5_cl_cgui_textedit=>false \)\./);
   assert.match(cls, /go_html->load_data\( IMPORTING assigned_url = lv_url\n\s+CHANGING {2}data_table {3}= lt_html \)\./);
@@ -1451,7 +1454,8 @@ test("SAP GUI controls: a grid in a local class is the grid stand-in - VALUE #( 
   const r = convert(src("sender->refresh_table_display( is_stable = VALUE #( row = abap_true ) )."), { file: "zt.prog.abap", className: "zcl_t" });
   assert.deepEqual(r.refusals.map((x) => x.message), []);
   const text = Object.values(r.files).join("\n");
-  assert.match(text, /mo_grid = NEW z2ui5_cl_cgui_alv_grid\( i_parent = NEW z2ui5_cl_cgui_container\( container_name = 'CC' \) \)\./);
+  // the container first, in a variable: the 7.02 downport of NEW #( NEW #( ... ) ) without names loses the inner one
+  assert.match(text, /DATA\(lo_parent\) = NEW z2ui5_cl_cgui_container\( 'CC' \)\.\n\s+mo_grid = NEW z2ui5_cl_cgui_alv_grid\( lo_parent \)\./);
   assert.match(text, /is_layout = VALUE lvc_s_layo\( zebra = abap_true \)/);
   assert.match(text, /it_toolbar_excluding = VALUE ui_functions\( \( z2ui5_cl_cgui_alv_grid=>mc_fc_excl_all \) \)/);
   assert.match(text, /sender->refresh_table_display\( EXPORTING is_stable = VALUE lvc_s_stbl\( row = abap_true \) CHANGING it_outtab = mt \)\./);

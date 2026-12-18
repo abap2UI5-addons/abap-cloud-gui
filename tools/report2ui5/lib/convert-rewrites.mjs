@@ -373,6 +373,40 @@ export const rewritesMethods = {
   },
 
 
+  /** SELECT ... INTO without ORDER BY: ORDER BY PRIMARY KEY, as
+   *  select_add_order_by asks - the rows come in the same order on every
+   *  database, as the report read them on its own. Only where PRIMARY KEY is
+   *  allowed: one table, no join, no FOR ALL ENTRIES, no aggregate, GROUP BY,
+   *  DISTINCT or UNION. In front of INTO when INTO comes after WHERE (strict
+   *  mode takes nothing but UP TO and OFFSET behind INTO), else at the end. */
+  orderByPrimaryKey(s, ov) {
+    if (!["Select", "SelectLoop"].includes(kind(s))) return;
+    const toks = stmtTokens(s);
+    const w = toks.map((t) => uc(t.getStr()));
+    if (w[1] === "SINGLE" || findAll(s, "DatabaseTable").length !== 1) return;
+    if (["SQLOrderBy", "SQLJoin", "SQLForAllEntries", "SQLGroupBy", "SQLAggregation"].some((e) => findAll(s, e).length)) return;
+    if (w.includes("DISTINCT") || w.includes("UNION") || w.includes("HAVING")) return;
+    const into = w.findIndex((x) => x === "INTO" || x === "APPENDING");
+    const where = w.indexOf("WHERE");
+    const at = into >= 0 && (where < 0 || into > where) ? toks[into] : undefined;
+    if (at) {
+      ov.set(key(at), `ORDER BY PRIMARY KEY ${ov.has(key(at)) ? ov.get(key(at)) : at.getStr()}`);
+    } else {
+      if (w.slice(where).includes("UP")) return;
+      const last = toks[toks.length - 1];
+      // a statement over more lines: ORDER BY on a line of its own, as deep
+      // as the line of WHERE starts (or the last line)
+      const ref = toks.find((t) => t.getRow() === (where >= 0 ? toks[where] : last).getRow());
+      const sep = last.getRow() === toks[0].getRow() ? " " : `\n${" ".repeat(Math.max(ref.getCol() - toks[0].getCol(), 2))}`;
+      ov.set(key(last), `${ov.has(key(last)) ? ov.get(key(last)) : last.getStr()}${sep}ORDER BY PRIMARY KEY`);
+    }
+    this.orderMapped ??= new Set();
+    if (this.orderMapped.has(key(toks[0]))) return;
+    this.orderMapped.add(key(toks[0]));
+    this.map(s, "`ORDER BY PRIMARY KEY` added - the same order of the rows on every database");
+  },
+
+
   /** ABAP SQL in strict mode, as ABAP Cloud demands it: host variables
    *  escaped with @, the field list, ORDER BY and GROUP BY separated by
    *  commas. Syntax only - the parser tells a host variable (SQLSource,
@@ -382,6 +416,7 @@ export const rewritesMethods = {
    *  n ROWS` to 7.02. */
   strictSql(s, ov) {
     if (!["Select", "SelectLoop", "UpdateDatabase", "ModifyDatabase", "InsertDatabase", "DeleteDatabase", "OpenCursor"].includes(kind(s))) return;
+    this.orderByPrimaryKey(s, ov);
     const short = this.shortForm?.get(s);
     if (short) {
       // INTO the work area right after FROM dbtab; a field list goes into

@@ -66,6 +66,7 @@ CLASS z2ui5_cl_cgui_r2c_14 IMPLEMENTATION.
     CLEAR gt_sum.
     SELECT * FROM sflight
       WHERE carrid = @p_carrid AND fldate IN @s_fldate
+      ORDER BY PRIMARY KEY
       INTO TABLE @gt_flight.
 
     LOOP AT gt_flight INTO wa_gt_flight.

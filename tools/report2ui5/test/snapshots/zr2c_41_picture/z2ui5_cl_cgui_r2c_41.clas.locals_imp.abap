@@ -34,7 +34,7 @@ CLASS lcl_stamp IMPLEMENTATION.
     ENDIF.
 
     mo_dock = NEW z2ui5_cl_cgui_container( side = z2ui5_cl_cgui_container=>dock_at_top ).
-    mo_picture = NEW z2ui5_cl_cgui_picture( parent = mo_dock ).
+    mo_picture = NEW z2ui5_cl_cgui_picture( mo_dock ).
     IF lcl_r2c=>app->p_fit = abap_true.
       mo_picture->set_display_mode( z2ui5_cl_cgui_picture=>display_mode_fit ).
     ENDIF.

@@ -334,7 +334,8 @@ export const screenMethods = {
       } else {
         this.refuse(s, `SELECTION-SCREEN TAB ${field}${w.includes("PROGRAM") ? " ... DEFAULT PROGRAM" : " without DEFAULT SCREEN"} - the subscreen of the tab is set at runtime or in another program; give the tab a DEFAULT SCREEN of this report`);
       }
-      if (child(s, "Field")) this.note("SELECTION-SCREEN TAB ... USER-COMMAND - a click on a tab raises no user command here; the tabs switch in the browser");
+      // USER-COMMAND by its words: abaplint parses the code as UserCommand since 2.120.144, as Field before
+      if (hasSeq(w, "USER", "-", "COMMAND")) this.note("SELECTION-SCREEN TAB ... USER-COMMAND - a click on a tab raises no user command here; the tabs switch in the browser");
       this.map(s, `\`screen->tab( ${field} )\` - its text is the field ${field}, set in initialization( ); the fields of its subscreen follow`);
     } else if (w.includes("INCLUDE")) {
       this.refuse(s, "SELECTION-SCREEN INCLUDE - the included selection screen is not part of the input");

@@ -149,6 +149,17 @@ release.
 
 **Fixes**
 
+- report2UI5 writes what the rules of the repository ask for since abaplint
+  2.120.144 (`omit_parameter_name`, `select_add_order_by`), and its test is
+  green again: a constructor of a stand-in called with its default parameter
+  only takes it without the name (`NEW #( 'CC' )`); a call as that value goes
+  into a variable first, which the 7.02 downport needs; a `SELECT` into a
+  table without `ORDER BY` gets `ORDER BY PRIMARY KEY` where the statement
+  allows it (one table, no join, aggregate, `GROUP BY`, `DISTINCT` or
+  `FOR ALL ENTRIES`). The note on `SELECTION-SCREEN TAB ... USER-COMMAND`
+  is back - abaplint parses the code as `UserCommand` now. `src/03` and the
+  snapshots are written anew; `test/constructors.test.mjs` keeps the table
+  of default parameters in step with `src/01`.
 - The site's samples and playground run again: `runtime.json` carried
   ui-kit's `z2ui5_cl_utk_srt_aunit` (src/00/02), a FOR TESTING class, without
   its XML, and the abap2UI5 playground refused it ("CATEGORY is not 05 in the
