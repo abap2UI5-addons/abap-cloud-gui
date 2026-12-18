@@ -15,6 +15,8 @@ screen, `WRITE` list, ALV grid, `START-OF-SELECTION`, `AT LINE-SELECTION`,
 `MESSAGE` - the same concepts, running as a UI5 app in the browser. On ABAP
 Cloud as well as on NetWeaver down to 7.02.
 
+[![The sample report z2ui5_cl_cgui_app_smp_05: its selection screen with airline, flight date and a choice of ALV grid or classic list, and after Execute the flights in an ALV grid](docs/readme/report.webp)](#samples)
+
 > Part of [abap2UI5-addons](https://github.com/abap2UI5-addons) - addons and apps for [abap2UI5](https://github.com/abap2UI5/abap2UI5), installed with [abapGit](https://abapgit.org).
 
 ## Why
