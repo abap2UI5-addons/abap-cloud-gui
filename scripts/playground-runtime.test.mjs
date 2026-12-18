@@ -41,3 +41,19 @@ test("ui-kit's ajson goes along unchanged, its local classes included", () => {
   assert.match(context, /z2ui5_cl_utk_ajs/i);
   assert.doesNotMatch(context, /not available in the playground/);
 });
+
+test("no FOR TESTING class - the playground lints it without its XML and stops every Run", async () => {
+  // ui-kit's z2ui5_cl_utk_srt_aunit (src/00/02) is one: CATEGORY 05 in its XML
+  assert.ok(!names.includes("z2ui5_cl_utk_srt_aunit.clas.abap"));
+  // the rules of the playground that judge a file by itself (abap2UI5/browser-playground,
+  // src/editor/registry-core.mjs) - the others need the abap2UI5 core and open-abap beside it
+  const { Config, Registry, MemoryFile } = await import("@abaplint/core");
+  const conf = Config.getDefault().get();
+  conf.syntax.version = "v750";
+  for (const rule of Object.keys(conf.rules)) conf.rules[rule] = false;
+  Object.assign(conf.rules, { parser_error: true, global_class: true, begin_end_names: true, method_implemented_twice: true });
+  const reg = new Registry(new Config(JSON.stringify(conf)));
+  for (const f of files) reg.addFile(new MemoryFile(f.name, f.source));
+  const issues = reg.parse().findIssues().map((i) => `${i.getFilename()}:${i.getStart().getRow()} ${i.getKey()} ${i.getMessage()}`);
+  assert.deepEqual(issues, []);
+});
