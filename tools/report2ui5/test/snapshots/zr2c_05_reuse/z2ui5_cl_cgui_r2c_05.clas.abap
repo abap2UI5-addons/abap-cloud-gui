@@ -33,9 +33,9 @@ CLASS z2ui5_cl_cgui_r2c_05 IMPLEMENTATION.
   METHOD start_of_selection.
 
     IF p_curr IS INITIAL.
-      SELECT * FROM scarr INTO TABLE @gt_scarr.
+      SELECT * FROM scarr ORDER BY PRIMARY KEY INTO TABLE @gt_scarr.
     ELSE.
-      SELECT * FROM scarr WHERE currcode = @p_curr INTO TABLE @gt_scarr.
+      SELECT * FROM scarr WHERE currcode = @p_curr ORDER BY PRIMARY KEY INTO TABLE @gt_scarr.
     ENDIF.
 
     alv( gt_scarr

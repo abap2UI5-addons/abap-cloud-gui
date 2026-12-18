@@ -88,6 +88,7 @@ CLASS z2ui5_cl_cgui_r2c_02 IMPLEMENTATION.
       FROM sflight
       WHERE carrid = @p_carrid
         AND fldate IN @s_fldate
+      ORDER BY PRIMARY KEY
       INTO TABLE @gt_flight
       UP TO @p_max ROWS.
     IF sy-subrc <> 0.

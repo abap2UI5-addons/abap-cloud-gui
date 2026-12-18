@@ -49,7 +49,7 @@ import {
   CHAINABLE, CLOSERS, DECL, EVENTS, GUI, GUI_CONTROL, LAYOUT_ONLY, OPENERS, REFUSED,
   REFUSED_LIST, RESERVED_METHODS, SALV, SCREEN_FIELDS, UNCATALOGUED,
   caseBody, declName, defaultClassName, dropEmptyIfs, findTo, frontendName, guiClass, guiEvent,
-  hasHeaderLine, indent, lineFieldNames, renderChain, renderNamedCall, renderScreenChain,
+  hasHeaderLine, indent, lineFieldNames, omitConstructorNames, renderChain, renderNamedCall, renderScreenChain,
   renderTableCall, salvRelations, setSalvMode, sameColon, shift, shortText, tokenParents, trimBlank,
   underName,
 } from "./convert-shared.mjs";
@@ -1228,6 +1228,9 @@ class Converter {
     // converted method bodies with them
     if (locals.def) files[`${base}.clas.locals_def.abap`] = normalizeAbap(this.reindent(locals.def, "zr2c_locals_def.prog.abap"));
     if (locals.imp) files[`${base}.clas.locals_imp.abap`] = normalizeAbap(this.reindent(locals.imp, "zr2c_locals_imp.prog.abap"));
+
+    // a constructor with its default parameter only: without its name
+    omitConstructorNames(files);
 
     files[`${base}.clas.xml`] = classXml(cls, this.pool.title || `report2UI5 - ${this.programName}`);
 

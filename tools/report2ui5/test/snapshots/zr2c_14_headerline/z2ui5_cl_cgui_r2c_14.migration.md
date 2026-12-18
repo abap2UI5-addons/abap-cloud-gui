@@ -5,7 +5,7 @@
 | Source | `zr2c_14_headerline.prog.abap` |
 | Text pool | none - texts are placeholders, see the TODOs |
 | Result | **converted** - `z2ui5_cl_cgui_r2c_14.clas.abap`, `z2ui5_cl_cgui_r2c_14.clas.xml` |
-| Mapped | 29 construct(s) |
+| Mapped | 30 construct(s) |
 | TODO | 2 |
 
 ## TODO
@@ -25,6 +25,7 @@
 | 23 | `PARAMETERS p_carrid TYPE sflight-carrid DEFAULT 'LH'` | attribute `p_carrid`, `screen->parameter( )` |
 | 24 | `SELECT-OPTIONS s_fldate FOR sflight-fldate` | range attribute `s_fldate`, `screen->select_option( )` |
 | 26 | `START-OF-SELECTION` | `start_of_selection( )` |
+| 28 | `SELECT * FROM sflight INTO TABLE gt_flight WHERE carrid = p_carrid ...` | `ORDER BY PRIMARY KEY` added - the same order of the rows on every database |
 | 31 | `LOOP AT gt_flight` | `INTO wa_gt_flight` - the header line is a work area |
 | 32 | `CLEAR gt_sum` | `CLEAR wa_gt_sum` - the header line is a work area |
 | 36 | `COLLECT gt_sum` | `COLLECT wa_gt_sum INTO gt_sum` - the header line is a work area |

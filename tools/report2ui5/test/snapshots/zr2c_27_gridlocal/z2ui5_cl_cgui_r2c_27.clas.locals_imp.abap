@@ -19,7 +19,8 @@ CLASS lcl_alv IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD display.
-    grid = NEW z2ui5_cl_cgui_alv_grid( i_parent = NEW z2ui5_cl_cgui_container( container_name = 'CC' ) ).
+    DATA(lo_parent) = NEW z2ui5_cl_cgui_container( 'CC' ).
+    grid = NEW z2ui5_cl_cgui_alv_grid( lo_parent ).
     fcat = VALUE #( ( fieldname = 'CARRID'   coltext = 'Airline' )
                     ( fieldname = 'CONNID'   coltext = 'Flight' )
                     ( fieldname = 'CITYFROM' coltext = 'From' hotspot = abap_true )

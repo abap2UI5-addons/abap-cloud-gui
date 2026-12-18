@@ -5,7 +5,7 @@
 | Source | `zr2c_05_reuse.prog.abap` |
 | Text pool | none - texts are placeholders, see the TODOs |
 | Result | **converted** - `z2ui5_cl_cgui_r2c_05.clas.abap`, `z2ui5_cl_cgui_r2c_05.clas.xml` |
-| Mapped | 31 construct(s) |
+| Mapped | 33 construct(s) |
 | TODO | 5 |
 
 ## TODO
@@ -34,6 +34,8 @@ Layout, formatting and behaviour of the classic report that the list, the ALV or
 | 17 | `DATA gs_layout TYPE slis_layout_alv` | dropped - the ALV object, field catalog or layout is the alv( ) chain now |
 | 19 | `PARAMETERS p_curr TYPE scarr-currcode` | attribute `p_curr`, `screen->parameter( )` |
 | 21 | `START-OF-SELECTION` | `start_of_selection( )` |
+| 23 | `SELECT * FROM scarr INTO TABLE gt_scarr` | `ORDER BY PRIMARY KEY` added - the same order of the rows on every database |
+| 25 | `SELECT * FROM scarr INTO TABLE gt_scarr WHERE currcode = p_curr` | `ORDER BY PRIMARY KEY` added - the same order of the rows on every database |
 | 28 | `PERFORM build_fieldcat` | dropped - FORM build_fieldcat only set up the ALV |
 | 30 | `gs_layout-zebra = 'X'` | dropped - ALV layout - the grid lays itself out |
 | 31 | `gs_layout-colwidth_optimize = 'X'` | dropped - ALV layout - the grid lays itself out |

@@ -1667,6 +1667,123 @@ export function batchInput(s) {
   return w.includes("USING") || w.includes("OPTIONS") || w.includes("MESSAGES");
 }
 
+/**
+ * The default importing parameter of the constructors of src/01 - what
+ * abaplint's omit_parameter_name takes as the one to write without its name
+ * (the only importing parameter, the PREFERRED PARAMETER or the only one not
+ * optional). test/constructors.test.mjs reads it from src/01 again, so the
+ * table cannot drift from the classes.
+ */
+export const CONSTRUCTOR_DEFAULT = {
+  z2ui5_cl_cgui_alv_grid: "i_parent",
+  z2ui5_cl_cgui_container: "container_name",
+  z2ui5_cl_cgui_dialog: "report",
+  z2ui5_cl_cgui_easy_split: "parent",
+  z2ui5_cl_cgui_html_viewer: "parent",
+  z2ui5_cl_cgui_list_tree: "parent",
+  z2ui5_cl_cgui_msg: "report",
+  z2ui5_cl_cgui_picture: "parent",
+  z2ui5_cl_cgui_salv_cols: "line",
+  z2ui5_cl_cgui_salv_column: "name",
+  z2ui5_cl_cgui_salv_nodes: "tree",
+  z2ui5_cl_cgui_salv_table: "container",
+  z2ui5_cl_cgui_simple_tree: "parent",
+  z2ui5_cl_cgui_textedit: "parent",
+  z2ui5_cl_cgui_toolbar: "parent",
+};
+
+/** the top-level `name = value` pairs of an argument list, or undefined
+ *  when it is not one - parentheses and literals skipped */
+function namedArguments(text) {
+  const pairs = [];
+  let depth = 0;
+  let quote = "";
+  let start = 0;
+  const cuts = [];
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quote) {
+      if (c === quote) quote = "";
+      continue;
+    }
+    if (c === "'" || c === "`" || c === "|") quote = c;
+    else if (c === "(" || c === "[") depth++;
+    else if (c === ")" || c === "]") depth--;
+    else if (depth === 0 && c === " " && /^ = /.test(text.slice(i))) cuts.push(i);
+  }
+  for (const cut of cuts) {
+    const head = text.slice(start, cut).trim();
+    const name = /(\w+)$/.exec(head);
+    if (!name) return undefined;
+    if (pairs.length) pairs[pairs.length - 1].value = head.slice(0, head.length - name[1].length).trim();
+    else if (head !== name[1]) return undefined;
+    pairs.push({ name: name[1] });
+    start = cut + 3;
+  }
+  if (!pairs.length) return undefined;
+  pairs[pairs.length - 1].value = text.slice(start).trim();
+  return pairs.every((p) => p.value) ? pairs : undefined;
+}
+
+/**
+ * `x = NEW cls( name = value ).` with the default importing parameter of the
+ * constructor (CONSTRUCTOR_DEFAULT) as its only parameter: without the name,
+ * as omit_parameter_name asks. A value that is itself a call goes into a
+ * variable first - the 7.02 downport of NEW #( call( a = 1 ) ) passes the
+ * argument of the inner call and drops the call. `NEW #` takes the class of
+ * the variable from its TYPE REF TO in any file of the class. files is
+ * changed in place.
+ */
+export function omitConstructorNames(files) {
+  const names = Object.keys(files).filter((f) => f.endsWith(".abap"));
+  const types = new Map();
+  for (const f of names) {
+    for (const m of files[f].matchAll(/([\w/]+)\s+TYPE\s+REF\s+TO\s+([\w/]+)/gi)) {
+      const v = lc(m[1]);
+      const t = lc(m[2]);
+      types.set(v, types.has(v) && types.get(v) !== t ? null : t);
+    }
+  }
+  const NEW_CALL = /^(\s*)(\S.*?) = NEW (#|[\w/]+)\( (.+) \)\.$/;
+  for (const f of names) {
+    const lines = files[f].split("\n");
+    const out = [];
+    let used = new Set();
+    lines.forEach((line, i) => {
+      // METHOD name. - not the parameter `method = ...` of a call
+      if (/^\s*METHOD\s+[\w~/]+/i.test(line)) {
+        // the identifiers of the method, so a variable of its own is new
+        const end = lines.findIndex((l, j) => j > i && /^\s*ENDMETHOD\./i.test(l));
+        used = new Set(lines.slice(i, end < 0 ? undefined : end).join("\n").toLowerCase().match(/[a-z_][\w]*/g) ?? []);
+      }
+      const queue = [line];
+      while (queue.length) {
+        const l = queue.shift();
+        const m = NEW_CALL.exec(l);
+        const args = m && namedArguments(m[4]);
+        const target = m && lc(m[2].split(/=>|->/).pop());
+        const cls = m && (m[3] === "#" ? types.get(target) : lc(m[3]));
+        if (!args || args.length !== 1 || !cls || CONSTRUCTOR_DEFAULT[cls] !== lc(args[0].name)) {
+          out.push(l);
+          continue;
+        }
+        const [ind, lhs, type] = [m[1], m[2], m[3]];
+        let value = args[0].value;
+        if (value.includes("(")) {
+          const base = `lo_${lc(args[0].name).replace(/^i_/, "")}`;
+          let v = base;
+          for (let n = 2; used.has(v); n++) v = `${base}${n}`;
+          used.add(v);
+          queue.unshift(`${ind}DATA(${v}) = ${value}.`, `${ind}${lhs} = NEW ${type}( ${v} ).`);
+          continue;
+        }
+        out.push(`${ind}${lhs} = NEW ${type}( ${value} ).`);
+      }
+    });
+    files[f] = out.join("\n");
+  }
+}
+
 export function renderNamedCall(method, params) {
   if (params.length === 1 && !params[0].name) return `${method}( ${params[0].value} ).`;
   const width = Math.max(...params.map((p) => p.name.length));

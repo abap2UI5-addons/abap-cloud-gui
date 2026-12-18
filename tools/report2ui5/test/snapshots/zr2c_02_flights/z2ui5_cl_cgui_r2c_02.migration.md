@@ -5,7 +5,7 @@
 | Source | `zr2c_02_flights.prog.abap` |
 | Text pool | `zr2c_02_flights.prog.xml` |
 | Result | **converted** - `z2ui5_cl_cgui_r2c_02.clas.abap`, `z2ui5_cl_cgui_r2c_02.clas.xml` |
-| Mapped | 38 construct(s) |
+| Mapped | 39 construct(s) |
 | TODO | 0 |
 
 ## Mapped
@@ -33,6 +33,7 @@
 | 46 | `FORMAT RESET` | applied to the following `write( )` calls of the method (color, hotspot, intensified, inverse, input) |
 | 47 | `ULINE` | `uline( )` |
 | 49 | `START-OF-SELECTION` | `start_of_selection( )` |
+| 50 | `SELECT carrid connid fldate price currency seatsmax seatsocc FROM s...` | `ORDER BY PRIMARY KEY` added - the same order of the rows on every database |
 | 57 | `MESSAGE s002 WITH p_carrid` | `MESSAGE ... INTO` + `message( )` |
 | 62 | `WRITE / gs_flight-carrid HOTSPOT` | `write( )`, hotspot |
 | 63 | `WRITE gs_flight-connid` | `write( )` |
