@@ -149,6 +149,11 @@ release.
 
 **Fixes**
 
+- The site's samples and playground run again: `runtime.json` carried
+  ui-kit's `z2ui5_cl_utk_srt_aunit` (src/00/02), a FOR TESTING class, without
+  its XML, and the abap2UI5 playground refused it ("CATEGORY is not 05 in the
+  XML"), which stopped every Run. A class of category 05 stays out of
+  `runtime.json` now, like the test includes.
 - The branch `702` builds again (breaking for a caller of `handle_event( )`):
   `z2ui5_cl_cgui_alv=>handle_event( )` exports `result` instead of returning
   it, since 7.02 has no RETURNING next to CHANGING - write
