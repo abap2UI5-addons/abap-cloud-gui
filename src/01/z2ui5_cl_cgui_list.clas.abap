@@ -1194,9 +1194,10 @@ CLASS z2ui5_cl_cgui_list IMPLEMENTATION.
         ELSEIF lv_numeric = abap_true AND currency IS NOT INITIAL.
           " WRITE ... CURRENCY: the decimals of the currency, a packed amount
           " shifted as the classic WRITE shifts it - its own decimals do not
-          " count. The decimals as ISO 4217 has them: TCURX is not released
-          " on ABAP Cloud, and the CURRENCY of a string template is not in
-          " the transpiled runtime
+          " count. The decimals of the currency from the system - TCURX on
+          " premise, I_Currency on ABAP Cloud, ISO 4217 where neither can be
+          " read -, as the CURRENCY of a string template is not in the
+          " transpiled runtime
           DATA(lv_cur_decimals) = z2ui5_cl_utk_util_context=>currency_get_decimals( currency ).
           " IF, not COND: abaplint's 7.02 downport runs the cast of a COND result for every kind
           DATA(lv_own_decimals) = 0.
