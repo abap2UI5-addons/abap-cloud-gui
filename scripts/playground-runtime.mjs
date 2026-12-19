@@ -30,7 +30,7 @@ export function isTestClass(file) {
 // SNODETEXT is a structure: the node of a tree list (zr2c_46_treelist)
 const DEMO_TABLES = ["scarr", "spfli", "sflight", "snodetext"];
 
-/** the packages of the report runtime - utilities and framework */
+/** the packages of the report runtime - its utilities are ui-kit's (uiKitUtil( )) */
 export const RUNTIME_PACKAGES = ["01"];
 
 export function runtimeFiles(root) {
