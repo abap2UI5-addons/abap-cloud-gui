@@ -227,7 +227,7 @@ CLASS /z2ui5/cl_cgui_chart IMPLEMENTATION.
     DATA lt_label TYPE HASHED TABLE OF ty_s_label WITH UNIQUE KEY label.
 
     DATA lv_name LIKE LINE OF values.
-        DATA temp1 TYPE string.
+        DATA temp6 TYPE string.
     DATA lv_count TYPE i.
     FIELD-SYMBOLS <row> TYPE ANY.
       DATA temp40 TYPE string.
@@ -260,8 +260,8 @@ CLASS /z2ui5/cl_cgui_chart IMPLEMENTATION.
       DATA temp55 LIKE sy-tabix.
     LOOP AT values INTO lv_name.
       IF lines( lt_name ) < cv_max_series.
-        temp1 = to_upper( lv_name ).
-        INSERT temp1 INTO TABLE lt_name.
+        temp6 = to_upper( lv_name ).
+        INSERT temp6 INTO TABLE lt_name.
       ENDIF.
     ENDLOOP.
     lv_count = nmax( val1 = 1 val2 = lines( lt_name ) ).

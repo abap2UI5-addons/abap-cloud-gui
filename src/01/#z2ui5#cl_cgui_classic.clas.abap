@@ -517,15 +517,15 @@ CLASS /z2ui5/cl_cgui_classic IMPLEMENTATION.
 
     FIELD-SYMBOLS <excl> TYPE any.
       DATA temp423 TYPE string.
-      DATA temp1 TYPE string.
+      DATA temp134 TYPE string.
 
     mt_cgui_pf = functions.
     mt_cgui_pf_keys = shortcuts.
     CLEAR mt_cgui_excl_out.
     LOOP AT excluding ASSIGNING <excl>.
       temp423 = <excl>.
-      temp1 = condense( to_upper( temp423 ) ).
-      INSERT temp1 INTO TABLE mt_cgui_excl_out.
+      temp134 = condense( to_upper( temp423 ) ).
+      INSERT temp134 INTO TABLE mt_cgui_excl_out.
     ENDLOOP.
 
   ENDMETHOD.
@@ -833,7 +833,7 @@ INSERT temp29 INTO TABLE lt_param.
     FIELD-SYMBOLS <flag> TYPE any.
       DATA lv_index LIKE sy-tabix.
       DATA temp439 TYPE string.
-      DATA temp1 TYPE string.
+      DATA temp48 TYPE string.
 
     LOOP AT list ASSIGNING <line>.
       lv_index = sy-tabix.
@@ -854,8 +854,8 @@ INSERT temp29 INTO TABLE lt_param.
         ASSIGN <line> TO <comp>.
       ENDIF.
       temp439 = <comp>.
-      temp1 = condense( temp439 ).
-      INSERT temp1 INTO TABLE lt_option.
+      temp48 = condense( temp439 ).
+      INSERT temp48 INTO TABLE lt_option.
       INSERT lv_index INTO TABLE lt_line.
       UNASSIGN <comp>.
     ENDLOOP.

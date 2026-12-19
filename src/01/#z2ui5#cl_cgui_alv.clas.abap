@@ -1069,8 +1069,8 @@ CLASS /z2ui5/cl_cgui_alv DEFINITION PUBLIC FINAL CREATE PUBLIC.
     DATA mv_no_search      TYPE abap_bool.
     DATA mv_search         TYPE string.
     DATA mv_single_row     TYPE i.
-    TYPES temp1_6defa0496a TYPE STANDARD TABLE OF ty_s_value WITH DEFAULT KEY.
-DATA mt_dropdown       TYPE temp1_6defa0496a.
+    TYPES temp7_6defa0496a TYPE STANDARD TABLE OF ty_s_value WITH DEFAULT KEY.
+DATA mt_dropdown       TYPE temp7_6defa0496a.
     DATA mt_dropdown_col   TYPE string_table.
 
   PRIVATE SECTION.
@@ -1479,9 +1479,9 @@ CLASS /z2ui5/cl_cgui_alv IMPLEMENTATION.
 
   METHOD set_export.
 
-    DATA temp1 TYPE xsdboolean.
-    temp1 = boolc( val = abap_false ).
-    mv_no_export = temp1.
+    DATA temp65 TYPE xsdboolean.
+    temp65 = boolc( val = abap_false ).
+    mv_no_export = temp65.
     mv_separator = separator.
     result = me.
 
@@ -1489,9 +1489,9 @@ CLASS /z2ui5/cl_cgui_alv IMPLEMENTATION.
 
   METHOD set_optimize.
 
-    DATA temp2 TYPE xsdboolean.
-    temp2 = boolc( val = abap_false ).
-    mv_no_optimize = temp2.
+    DATA temp66 TYPE xsdboolean.
+    temp66 = boolc( val = abap_false ).
+    mv_no_optimize = temp66.
     result = me.
 
   ENDMETHOD.
@@ -1506,11 +1506,11 @@ CLASS /z2ui5/cl_cgui_alv IMPLEMENTATION.
   METHOD set_column_edit.
 
     DATA lr_column TYPE REF TO /z2ui5/cl_cgui_alv=>ty_s_column.
-    DATA temp3 TYPE xsdboolean.
+    DATA temp67 TYPE xsdboolean.
     lr_column = column_get( name ).
     lr_column->edit = val.
-    temp3 = boolc( val = abap_false ).
-    lr_column->no_edit = temp3.
+    temp67 = boolc( val = abap_false ).
+    lr_column->no_edit = temp67.
     result = me.
 
   ENDMETHOD.
@@ -1519,27 +1519,27 @@ CLASS /z2ui5/cl_cgui_alv IMPLEMENTATION.
 
     DATA temp163 LIKE sy-subrc.
     DATA temp31 LIKE sy-subrc.
-    DATA temp4 TYPE xsdboolean.
+    DATA temp68 TYPE xsdboolean.
     READ TABLE mt_column WITH KEY edit = abap_true TRANSPORTING NO FIELDS.
     temp163 = sy-subrc.
     READ TABLE mt_column WITH KEY cell_type = cs_cell_type-checkbox_hotspot TRANSPORTING NO FIELDS.
     temp31 = sy-subrc.
-    temp4 = boolc( mv_edit = abap_true
+    temp68 = boolc( mv_edit = abap_true
 OR temp163 = 0
 OR temp31 = 0 ).
-    result = temp4.
+    result = temp68.
 
   ENDMETHOD.
 
   METHOD column_editable.
-    DATA temp5 TYPE xsdboolean.
+    DATA temp69 TYPE xsdboolean.
 
     IF column-icon = abap_true OR column-hotspot = abap_true OR column-no_edit = abap_true
         OR column-cell_type = cs_cell_type-button OR column-cell_type = cs_cell_type-checkbox_hotspot.
       RETURN.
     ENDIF.
-    temp5 = boolc( column-edit = abap_true OR mv_edit = abap_true ).
-    result = temp5.
+    temp69 = boolc( column-edit = abap_true OR mv_edit = abap_true ).
+    result = temp69.
 
   ENDMETHOD.
 
@@ -1685,12 +1685,12 @@ OR temp31 = 0 ).
   METHOD set_column_aggregation.
 
     DATA lr_column TYPE REF TO /z2ui5/cl_cgui_alv=>ty_s_column.
-    DATA temp6 TYPE xsdboolean.
+    DATA temp70 TYPE xsdboolean.
     lr_column = column_get( name ).
     lr_column->aggregation = to_upper( aggregation ).
     " totals and subtotals stay the sum
-    temp6 = boolc( lr_column->aggregation = cs_aggregation-sum ).
-    lr_column->sum = temp6.
+    temp70 = boolc( lr_column->aggregation = cs_aggregation-sum ).
+    lr_column->sum = temp70.
     result = me.
 
   ENDMETHOD.
@@ -1803,15 +1803,15 @@ OR temp31 = 0 ).
       DATA temp168 LIKE temp32.
       DATA lv_text_field LIKE LINE OF temp168.
         DATA lv_text TYPE string.
-      DATA temp7 TYPE xsdboolean.
-      DATA temp8 TYPE xsdboolean.
-      DATA temp9 TYPE xsdboolean.
-      DATA temp10 TYPE xsdboolean.
-      DATA temp11 TYPE xsdboolean.
-      DATA temp12 TYPE xsdboolean.
-      DATA temp13 TYPE xsdboolean.
+      DATA temp71 TYPE xsdboolean.
+      DATA temp72 TYPE xsdboolean.
+      DATA temp73 TYPE xsdboolean.
+      DATA temp74 TYPE xsdboolean.
+      DATA temp75 TYPE xsdboolean.
+      DATA temp76 TYPE xsdboolean.
+      DATA temp77 TYPE xsdboolean.
       DATA lr_column TYPE REF TO /z2ui5/cl_cgui_alv=>ty_s_column.
-      DATA temp14 TYPE xsdboolean.
+      DATA temp78 TYPE xsdboolean.
       DATA lv_length TYPE string.
       DATA temp169 TYPE i.
         DATA temp170 TYPE i.
@@ -1854,32 +1854,32 @@ OR temp31 = 0 ).
 
       " the flags as the field catalog has them - a catalog set again on
       " the grid that shows switches them off as well
-      temp7 = boolc( classic_value( row = <fcat> name = `NO_OUT` ) = abap_true ).
+      temp71 = boolc( classic_value( row = <fcat> name = `NO_OUT` ) = abap_true ).
       set_column_hidden( name   = lv_name
-                         hidden = temp7 ).
-      temp8 = boolc( classic_value( row = <fcat> name = `TECH` ) = abap_true ).
+                         hidden = temp71 ).
+      temp72 = boolc( classic_value( row = <fcat> name = `TECH` ) = abap_true ).
       set_column_technical( name = lv_name
-                            val  = temp8 ).
-      temp9 = boolc( classic_value( row = <fcat> name = `DO_SUM` ) = abap_true ).
+                            val  = temp72 ).
+      temp73 = boolc( classic_value( row = <fcat> name = `DO_SUM` ) = abap_true ).
       set_column_sum( name = lv_name
-                      val  = temp9 ).
-      temp10 = boolc( classic_value( row = <fcat> name = `HOTSPOT` ) = abap_true ).
+                      val  = temp73 ).
+      temp74 = boolc( classic_value( row = <fcat> name = `HOTSPOT` ) = abap_true ).
       set_column_hotspot( name = lv_name
-                          val  = temp10 ).
-      temp11 = boolc( classic_value( row = <fcat> name = `KEY` ) = abap_true ).
+                          val  = temp74 ).
+      temp75 = boolc( classic_value( row = <fcat> name = `KEY` ) = abap_true ).
       set_column_key( name = lv_name
-                      val  = temp11 ).
-      temp12 = boolc( classic_value( row = <fcat> name = `ICON` ) = abap_true ).
+                      val  = temp75 ).
+      temp76 = boolc( classic_value( row = <fcat> name = `ICON` ) = abap_true ).
       set_column_icon( name = lv_name
-                       val  = temp12 ).
-      temp13 = boolc( classic_value( row = <fcat> name = `NO_ZERO` ) = abap_true ).
+                       val  = temp76 ).
+      temp77 = boolc( classic_value( row = <fcat> name = `NO_ZERO` ) = abap_true ).
       set_column_no_zero( name = lv_name
-                          val  = temp13 ).
+                          val  = temp77 ).
       " EDIT makes this column an input column - not the whole grid, and
       " without it the column still follows the EDIT of the layout
       lr_column = column_get( lv_name ).
-      temp14 = boolc( classic_value( row = <fcat> name = `EDIT` ) = abap_true ).
-      lr_column->edit = temp14.
+      temp78 = boolc( classic_value( row = <fcat> name = `EDIT` ) = abap_true ).
+      lr_column->edit = temp78.
 
       lv_length = classic_value( row  = <fcat>
                                        name = `OUTPUTLEN` ).
@@ -1943,7 +1943,7 @@ OR temp31 = 0 ).
     DATA lo_struct TYPE REF TO cl_abap_structdescr.
     DATA lt_comp TYPE abap_component_view_tab.
     DATA temp173 LIKE sy-subrc.
-      DATA temp15 TYPE xsdboolean.
+      DATA temp79 TYPE xsdboolean.
     DATA lv_box TYPE string.
     DATA lv_info TYPE string.
     DATA lv_title TYPE string.
@@ -1959,8 +1959,8 @@ OR temp31 = 0 ).
     READ TABLE lt_comp WITH KEY name = `ZEBRA` TRANSPORTING NO FIELDS.
     temp173 = sy-subrc.
     IF temp173 = 0.
-      temp15 = boolc( classic_value( row = layout name = `ZEBRA` ) = abap_true ).
-      set_striped( temp15 ).
+      temp79 = boolc( classic_value( row = layout name = `ZEBRA` ) = abap_true ).
+      set_striped( temp79 ).
     ENDIF.
     IF classic_value( row = layout name = `COLWIDTH_OPTIMIZE` ) = abap_true
         OR classic_value( row = layout name = `CWIDTH_OPT` ) = abap_true.
@@ -2010,7 +2010,7 @@ OR temp31 = 0 ).
     DATA lr_column LIKE REF TO temp174.
     FIELD-SYMBOLS <sort> TYPE ANY.
       DATA lv_name TYPE string.
-      DATA temp16 TYPE xsdboolean.
+      DATA temp80 TYPE xsdboolean.
       DATA temp1 TYPE xsdboolean.
     LOOP AT mt_column REFERENCE INTO lr_column WHERE sort IS NOT INITIAL OR subtotal = abap_true.
       CLEAR: lr_column->sort, lr_column->sort_seq, lr_column->subtotal.
@@ -2021,10 +2021,10 @@ OR temp31 = 0 ).
       IF lv_name IS INITIAL.
         CONTINUE.
       ENDIF.
-      temp16 = boolc( classic_value( row = <sort> name = `DOWN` ) = abap_true ).
+      temp80 = boolc( classic_value( row = <sort> name = `DOWN` ) = abap_true ).
       temp1 = boolc( classic_value( row = <sort> name = `SUBTOT` ) = abap_true ).
       set_sort( name       = lv_name
-                descending = temp16
+                descending = temp80
                 subtotal   = temp1 ).
     ENDLOOP.
     result = me.
@@ -2046,18 +2046,18 @@ OR temp31 = 0 ).
 
   METHOD set_striped.
 
-    DATA temp17 TYPE xsdboolean.
-    temp17 = boolc( val = abap_false ).
-    mv_no_stripes = temp17.
+    DATA temp81 TYPE xsdboolean.
+    temp81 = boolc( val = abap_false ).
+    mv_no_stripes = temp81.
     result = me.
 
   ENDMETHOD.
 
   METHOD set_chart.
 
-    DATA temp18 TYPE xsdboolean.
-    temp18 = boolc( val = abap_false ).
-    mv_no_chart = temp18.
+    DATA temp82 TYPE xsdboolean.
+    temp82 = boolc( val = abap_false ).
+    mv_no_chart = temp82.
     result = me.
 
   ENDMETHOD.
@@ -2326,18 +2326,18 @@ OR temp31 = 0 ).
 
   METHOD set_details.
 
-    DATA temp19 TYPE xsdboolean.
-    temp19 = boolc( val = abap_false ).
-    mv_no_details = temp19.
+    DATA temp83 TYPE xsdboolean.
+    temp83 = boolc( val = abap_false ).
+    mv_no_details = temp83.
     result = me.
 
   ENDMETHOD.
 
   METHOD set_search_field.
 
-    DATA temp20 TYPE xsdboolean.
-    temp20 = boolc( val = abap_false ).
-    mv_no_search = temp20.
+    DATA temp84 TYPE xsdboolean.
+    temp84 = boolc( val = abap_false ).
+    mv_no_search = temp84.
     result = me.
 
   ENDMETHOD.
@@ -2358,9 +2358,9 @@ OR temp31 = 0 ).
 
   METHOD is_filtered.
 
-    DATA temp21 TYPE xsdboolean.
-    temp21 = boolc( mt_filter IS NOT INITIAL OR mv_search IS NOT INITIAL ).
-    result = temp21.
+    DATA temp85 TYPE xsdboolean.
+    temp85 = boolc( mt_filter IS NOT INITIAL OR mv_search IS NOT INITIAL ).
+    result = temp85.
 
   ENDMETHOD.
 
@@ -2383,10 +2383,10 @@ OR temp31 = 0 ).
 
   METHOD has_selection.
 
-    DATA temp22 TYPE xsdboolean.
-    temp22 = boolc( mv_selection_mode = cs_selection_mode-multiple
+    DATA temp86 TYPE xsdboolean.
+    temp86 = boolc( mv_selection_mode = cs_selection_mode-multiple
 OR mv_selection_mode = cs_selection_mode-single ).
-    result = temp22.
+    result = temp86.
 
   ENDMETHOD.
 
@@ -2416,7 +2416,7 @@ OR mv_selection_mode = cs_selection_mode-single ).
       DATA temp202 LIKE sy-subrc.
       DATA temp203 LIKE sy-subrc.
       DATA temp204 LIKE sy-tabix.
-      DATA temp23 TYPE xsdboolean.
+      DATA temp87 TYPE xsdboolean.
     lv_box = get_box_field( ).
     LOOP AT tab ASSIGNING <row>.
       lv_index = sy-tabix.
@@ -2430,8 +2430,8 @@ OR mv_selection_mode = cs_selection_mode-single ).
       temp202 = sy-subrc.
       sy-subrc = temp203.
       sy-tabix = temp204.
-      temp23 = boolc( temp202 = 0 ).
-      <box> = temp23.
+      temp87 = boolc( temp202 = 0 ).
+      <box> = temp87.
     ENDLOOP.
     IF mv_selection_mode = cs_selection_mode-single.
       single_normalize( CHANGING tab = tab ).
@@ -2503,8 +2503,8 @@ OR mv_selection_mode = cs_selection_mode-single ).
         value TYPE decfloat34,
         count TYPE i,
       END OF ty_s_part.
-    TYPES temp2 TYPE SORTED TABLE OF ty_s_part WITH UNIQUE KEY unit.
-DATA lt_part      TYPE temp2.
+    TYPES temp8 TYPE SORTED TABLE OF ty_s_part WITH UNIQUE KEY unit.
+DATA lt_part      TYPE temp8.
     DATA ls_part      TYPE ty_s_part.
     DATA ls_aggregate TYPE ty_s_aggregate.
     DATA lv_value     TYPE decfloat34.
@@ -2910,8 +2910,8 @@ DATA lt_part      TYPE temp2.
         excl_typed   TYPE REF TO data,
         excl_pattern TYPE REF TO data,
       END OF ty_s_check.
-    TYPES temp3 TYPE STANDARD TABLE OF ty_s_check WITH DEFAULT KEY.
-DATA lt_check   TYPE temp3.
+    TYPES temp9 TYPE STANDARD TABLE OF ty_s_check WITH DEFAULT KEY.
+DATA lt_check   TYPE temp9.
     DATA ls_check   TYPE ty_s_check.
     DATA lt_typed   TYPE /z2ui5/cl_utk_pop_range=>ty_t_row.
     DATA lt_pattern TYPE /z2ui5/cl_utk_pop_range=>ty_t_row.
@@ -2928,15 +2928,15 @@ DATA lt_check   TYPE temp3.
       DATA temp37 LIKE sy-subrc.
       DATA temp38 LIKE sy-subrc.
       DATA temp39 LIKE sy-tabix.
-      DATA temp24 TYPE xsdboolean.
-      DATA temp25 TYPE xsdboolean.
+      DATA temp88 TYPE xsdboolean.
+      DATA temp89 TYPE xsdboolean.
     DATA lt_visible TYPE /z2ui5/cl_utk_util_context=>ty_t_comp.
     FIELD-SYMBOLS <row> TYPE ANY.
       DATA lv_index LIKE sy-tabix.
       DATA lv_pass LIKE abap_true.
         DATA ls_visible LIKE LINE OF lt_visible.
         DATA lv_incl TYPE abap_bool.
-        DATA temp26 TYPE xsdboolean.
+        DATA temp90 TYPE xsdboolean.
     LOOP AT mt_filter INTO ls_filter.
       IF check_filter( name = ls_filter-name
                        rows = ls_filter-rows
@@ -2960,9 +2960,9 @@ DATA lt_check   TYPE temp3.
       temp37 = sy-subrc.
       sy-subrc = temp38.
       sy-tabix = temp39.
-      temp24 = boolc( temp221 = 0
+      temp88 = boolc( temp221 = 0
 OR temp37 = 0 ).
-      ls_check-has_incl = temp24.
+      ls_check-has_incl = temp88.
       lt_incl = lt_typed.
       DELETE lt_incl WHERE sign = `E`.
       lt_excl = lt_typed.
@@ -2998,8 +2998,8 @@ OR temp37 = 0 ).
       filter_include( ls_check-excl_typed ).
       filter_include( ls_check-incl_pattern ).
       filter_include( ls_check-excl_pattern ).
-      temp25 = boolc( lt_pattern IS NOT INITIAL ).
-      ls_check-has_pattern = temp25.
+      temp89 = boolc( lt_pattern IS NOT INITIAL ).
+      ls_check-has_pattern = temp89.
       IF ls_check-incl_typed IS BOUND.
         INSERT ls_check INTO TABLE lt_check.
       ENDIF.
@@ -3034,12 +3034,12 @@ OR temp37 = 0 ).
         IF ls_check-has_pattern = abap_true.
           lv_text = |{ <cell> }|.
         ENDIF.
-        temp26 = boolc( ls_check-has_incl = abap_false
+        temp90 = boolc( ls_check-has_incl = abap_false
 OR filter_match( val = <cell>
 range = ls_check-incl_typed ) = abap_true
 OR filter_match( val = lv_text
 range = ls_check-incl_pattern ) = abap_true ).
-        lv_incl = temp26.
+        lv_incl = temp90.
         IF lv_incl = abap_false
             OR filter_match( val   = <cell>
                              range = ls_check-excl_typed ) = abap_true
@@ -3095,9 +3095,9 @@ range = ls_check-incl_pattern ) = abap_true ).
 
   METHOD set_filter_change.
 
-    DATA temp27 TYPE xsdboolean.
-    temp27 = boolc( val = abap_false ).
-    mv_no_filter = temp27.
+    DATA temp91 TYPE xsdboolean.
+    temp91 = boolc( val = abap_false ).
+    mv_no_filter = temp91.
     result = me.
 
   ENDMETHOD.
@@ -3162,18 +3162,18 @@ range = ls_check-incl_pattern ) = abap_true ).
 
   METHOD set_layout_change.
 
-    DATA temp28 TYPE xsdboolean.
-    temp28 = boolc( val = abap_false ).
-    mv_no_layout = temp28.
+    DATA temp92 TYPE xsdboolean.
+    temp92 = boolc( val = abap_false ).
+    mv_no_layout = temp92.
     result = me.
 
   ENDMETHOD.
 
   METHOD get_layout_change.
 
-    DATA temp29 TYPE xsdboolean.
-    temp29 = boolc( mv_no_layout = abap_false ).
-    result = temp29.
+    DATA temp93 TYPE xsdboolean.
+    temp93 = boolc( mv_no_layout = abap_false ).
+    result = temp93.
 
   ENDMETHOD.
 
@@ -3312,15 +3312,15 @@ range = ls_check-incl_pattern ) = abap_true ).
     DATA lt_sorted LIKE mt_column.
     DATA ls_column LIKE LINE OF lt_sorted.
       DATA temp233 TYPE abap_sortorder.
-      DATA temp30 TYPE xsdboolean.
+      DATA temp94 TYPE xsdboolean.
     lt_sorted = mt_column.
     DELETE lt_sorted WHERE sort IS INITIAL.
     SORT lt_sorted BY sort_seq name.
     LOOP AT lt_sorted INTO ls_column.
       CLEAR temp233.
       temp233-name = ls_column-name.
-      temp30 = boolc( ls_column-sort = cs_sort-descending ).
-      temp233-descending = temp30.
+      temp94 = boolc( ls_column-sort = cs_sort-descending ).
+      temp233-descending = temp94.
       INSERT temp233 INTO TABLE result.
     ENDLOOP.
 
@@ -3377,10 +3377,10 @@ range = ls_check-incl_pattern ) = abap_true ).
     FIELD-SYMBOLS <cell> TYPE any.
     FIELD-SYMBOLS <unit> TYPE any.
     DATA lt_part     TYPE string_table.
-    TYPES temp4 TYPE SORTED TABLE OF ty_s_seen WITH UNIQUE KEY group column unit.
-DATA lt_seen     TYPE temp4.
-    TYPES temp5 TYPE STANDARD TABLE OF ty_s_unit_col WITH DEFAULT KEY.
-DATA lt_unit_col TYPE temp5.
+    TYPES temp10 TYPE SORTED TABLE OF ty_s_seen WITH UNIQUE KEY group column unit.
+DATA lt_seen     TYPE temp10.
+    TYPES temp11 TYPE STANDARD TABLE OF ty_s_unit_col WITH DEFAULT KEY.
+DATA lt_unit_col TYPE temp11.
     DATA lt_index    TYPE ty_t_index.
     DATA lv_value    TYPE decfloat34.
     DATA lv_number   TYPE i.
@@ -3492,10 +3492,10 @@ DATA lt_unit_col TYPE temp5.
         width TYPE i,
         right TYPE abap_bool,
       END OF ty_s_width.
-    TYPES temp6 TYPE STANDARD TABLE OF ty_s_width WITH DEFAULT KEY.
-DATA lt_width TYPE temp6.
-    TYPES temp7 TYPE STANDARD TABLE OF string_table WITH DEFAULT KEY.
-DATA lt_cells TYPE temp7.
+    TYPES temp12 TYPE STANDARD TABLE OF ty_s_width WITH DEFAULT KEY.
+DATA lt_width TYPE temp12.
+    TYPES temp13 TYPE STANDARD TABLE OF string_table WITH DEFAULT KEY.
+DATA lt_cells TYPE temp13.
     DATA lt_cell  TYPE string_table.
     DATA lv_line  TYPE string.
     DATA lv_text  TYPE string.
@@ -3853,13 +3853,13 @@ DATA lt_cells TYPE temp7.
     DATA lt_comp TYPE /z2ui5/cl_utk_util_context=>ty_t_comp.
     DATA lv_box TYPE string.
     DATA temp256 LIKE sy-subrc.
-    DATA temp31 TYPE xsdboolean.
+    DATA temp95 TYPE xsdboolean.
     lt_comp = /z2ui5/cl_utk_util_context=>rtti_get_t_comp( tab ).
     lv_box = get_box_field( ).
     READ TABLE lt_comp WITH KEY name = lv_box TRANSPORTING NO FIELDS.
     temp256 = sy-subrc.
-    temp31 = boolc( temp256 = 0 ).
-    result = temp31.
+    temp95 = boolc( temp256 = 0 ).
+    result = temp95.
 
   ENDMETHOD.
 
@@ -4014,11 +4014,11 @@ DATA lt_cells TYPE temp7.
 
     DATA lv_rows LIKE mv_visible_rows.
     DATA lv_multi TYPE abap_bool.
-    DATA temp32 TYPE xsdboolean.
+    DATA temp96 TYPE xsdboolean.
     DATA lv_sorter TYPE string.
     DATA temp261 TYPE string.
     DATA lo_table TYPE REF TO /z2ui5/cl_ui5_view_builder.
-    DATA temp33 TYPE xsdboolean.
+    DATA temp97 TYPE xsdboolean.
     DATA lv_fixed LIKE mv_fixed_columns.
       DATA temp262 TYPE /z2ui5/cl_utk_util_context=>ty_t_comp.
       DATA ls_visible LIKE LINE OF temp262.
@@ -4035,8 +4035,8 @@ DATA lt_cells TYPE temp7.
       ENDIF.
     ENDIF.
 
-    temp32 = boolc( has_selection( ) = abap_true AND has_box_field( tab ) = abap_true ).
-    lv_multi = temp32.
+    temp96 = boolc( has_selection( ) = abap_true AND has_box_field( tab ) = abap_true ).
+    lv_multi = temp96.
     lv_sorter = sorter( tab ).
     " a large table (set_paging): tab holds the page shown, in the order of
     " all rows (page_order( )), total the rows there are - a sorter in the
@@ -4050,14 +4050,14 @@ DATA lt_cells TYPE temp7.
     ELSE.
       temp261 = |\{path: '{ client->_bind_path( tab ) }', sorter: { lv_sorter }\}|.
     ENDIF.
-    temp33 = boolc( mv_no_stripes = abap_false ).
+    temp97 = boolc( mv_no_stripes = abap_false ).
     lo_table = node->ele( n = `Table` ns = `table`
         )->a( n = `xmlns:table`        v = `sap.ui.table`
         )->a( n = `xmlns:core`         v = `sap.ui.core`
         )->a( n = `core:require`       v = type_require( )
         )->a( n = `rows`               v = temp261
         )->a( n = `selectionMode`      v = `None`
-        )->a( n = `alternateRowColors` b = temp33
+        )->a( n = `alternateRowColors` b = temp97
         )->a( n = `visibleRowCount`    v = |{ lv_rows }|
         )->a( n = `class`              v = `sapUiSmallMargin` ).
 
@@ -4136,7 +4136,7 @@ DATA lt_cells TYPE temp7.
     DATA lv_count TYPE string.
       DATA lv_pages TYPE i.
       DATA lv_page TYPE i.
-      DATA temp34 TYPE xsdboolean.
+      DATA temp98 TYPE xsdboolean.
       DATA temp2 TYPE xsdboolean.
       DATA temp3 TYPE xsdboolean.
       DATA temp4 TYPE xsdboolean.
@@ -4170,13 +4170,13 @@ DATA lt_cells TYPE temp7.
       lv_pages = ( total + mv_page_size - 1 ) DIV mv_page_size.
       lv_page = nmin( val1 = get_page( )
                             val2 = lv_pages ).
-      temp34 = boolc( lv_page > 1 ).
+      temp98 = boolc( lv_page > 1 ).
       temp2 = boolc( lv_page > 1 ).
       temp3 = boolc( lv_page < lv_pages ).
       temp4 = boolc( lv_page < lv_pages ).
       lo_bar->tag( `Button`
           )->a( n = `icon`    v = `sap-icon://close-command-field`
-          )->a( n = `enabled` b = temp34
+          )->a( n = `enabled` b = temp98
           )->a( n = `press`   v = client->_event( val = cs_event-page
                                                   arg = cs_page-first )
           )->tag( `Button`

@@ -652,8 +652,8 @@ CLASS /z2ui5/cl_cgui_tree IMPLEMENTATION.
 
   METHOD sync.
 
-    TYPES temp1 TYPE HASHED TABLE OF ty_s_key_row WITH UNIQUE KEY key.
-DATA lt_row TYPE temp1.
+    TYPES temp2 TYPE HASHED TABLE OF ty_s_key_row WITH UNIQUE KEY key.
+DATA lt_row TYPE temp2.
     DATA ls_node LIKE LINE OF mt_node.
       DATA lv_row LIKE sy-tabix.
       DATA temp63 TYPE /z2ui5/cl_cgui_tree=>ty_s_key_row.

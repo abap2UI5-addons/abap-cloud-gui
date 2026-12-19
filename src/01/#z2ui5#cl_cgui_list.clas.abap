@@ -1249,7 +1249,7 @@ CLASS /z2ui5/cl_cgui_list IMPLEMENTATION.
     DATA lv_name TYPE string.
     DATA temp107 LIKE LINE OF mt_item.
     DATA lr_item LIKE REF TO temp107.
-          DATA temp1 TYPE xsdboolean.
+          DATA temp16 TYPE xsdboolean.
     IF NOT ( line < 1 ).
       READ TABLE mt_item WITH KEY line = line TRANSPORTING NO FIELDS.
       temp105 = sy-subrc.
@@ -1263,8 +1263,8 @@ CLASS /z2ui5/cl_cgui_list IMPLEMENTATION.
          AND ( kind = cs_kind-text OR kind = cs_kind-checkbox ).
       IF value IS SUPPLIED.
         IF lr_item->kind = cs_kind-checkbox.
-          temp1 = boolc( value IS NOT INITIAL ).
-          lr_item->flag = temp1.
+          temp16 = boolc( value IS NOT INITIAL ).
+          lr_item->flag = temp16.
         ELSE.
           lr_item->text = /z2ui5/cl_utk_util_context=>conv_to_text( value ).
         ENDIF.
@@ -1283,7 +1283,7 @@ CLASS /z2ui5/cl_cgui_list IMPLEMENTATION.
 
     DATA temp108 LIKE LINE OF mt_item.
     DATA lr_item LIKE REF TO temp108.
-        DATA temp2 TYPE xsdboolean.
+        DATA temp17 TYPE xsdboolean.
     LOOP AT mt_item REFERENCE INTO lr_item WHERE line = line
          AND ( kind = cs_kind-text OR kind = cs_kind-checkbox OR kind = cs_kind-icon ).
       lv_count = lv_count + 1.
@@ -1291,8 +1291,8 @@ CLASS /z2ui5/cl_cgui_list IMPLEMENTATION.
         CONTINUE.
       ENDIF.
       IF lr_item->kind = cs_kind-checkbox.
-        temp2 = boolc( value IS NOT INITIAL ).
-        lr_item->flag = temp2.
+        temp17 = boolc( value IS NOT INITIAL ).
+        lr_item->flag = temp17.
       ELSE.
         lr_item->text = /z2ui5/cl_utk_util_context=>conv_to_text( value ).
       ENDIF.
@@ -1759,8 +1759,8 @@ CLASS /z2ui5/cl_cgui_list IMPLEMENTATION.
   METHOD hide_restore.
 
     FIELD-SYMBOLS <comp> TYPE any.
-    TYPES temp1 TYPE STANDARD TABLE OF string WITH DEFAULT KEY.
-DATA lt_part TYPE temp1.
+    TYPES temp2 TYPE STANDARD TABLE OF string WITH DEFAULT KEY.
+DATA lt_part TYPE temp2.
     DATA lv_part LIKE LINE OF lt_part.
 
     IF cl_abap_typedescr=>describe_by_data( val )->kind <> cl_abap_typedescr=>kind_struct.
@@ -1800,8 +1800,8 @@ DATA lt_part TYPE temp1.
     DATA lo_line TYPE REF TO /z2ui5/cl_ui5_view_builder.
     DATA lv_line TYPE i.
     DATA lv_col  TYPE i.
-    TYPES temp2 TYPE SORTED TABLE OF i WITH UNIQUE KEY table_line.
-DATA lt_columned TYPE temp2.
+    TYPES temp3 TYPE SORTED TABLE OF i WITH UNIQUE KEY table_line.
+DATA lt_columned TYPE temp3.
 
     DATA temp124 LIKE LINE OF items.
     DATA lr_pos LIKE REF TO temp124.
@@ -1876,7 +1876,7 @@ DATA lt_columned TYPE temp2.
     DATA lv_class LIKE temp128.
       DATA ls_bind TYPE /z2ui5/cl_cgui_list=>ty_s_input_bind.
       DATA lv_bound TYPE abap_bool.
-      DATA temp3 TYPE xsdboolean.
+      DATA temp18 TYPE xsdboolean.
       DATA temp129 TYPE i.
       DATA lv_index LIKE temp129.
           DATA temp130 TYPE string.
@@ -1903,8 +1903,8 @@ DATA lt_columned TYPE temp2.
     " (set_input_binds( )), or here
     IF item-input = abap_true.
       READ TABLE mt_input_bind INTO ls_bind WITH KEY id = item-id.
-      temp3 = boolc( sy-subrc = 0 ).
-      lv_bound = temp3.
+      temp18 = boolc( sy-subrc = 0 ).
+      lv_bound = temp18.
       READ TABLE inputs TRANSPORTING NO FIELDS WITH KEY id = item-id.
       IF sy-subrc = 0.
         temp129 = sy-tabix.
