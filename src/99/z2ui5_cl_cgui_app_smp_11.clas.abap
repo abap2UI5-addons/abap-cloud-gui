@@ -132,10 +132,10 @@ CLASS z2ui5_cl_cgui_app_smp_11 IMPLEMENTATION.
       RETURN.
     ENDIF.
     IF booked = abap_true.
-      list( )->new_line(
+      new_line(
           )->write( |Booked: { seats } seat(s) on { p_carrid } { connid }{ COND #( WHEN window_seat = abap_true THEN ` (window)` ) }| ).
     ELSE.
-      list( )->new_line(
+      new_line(
           )->write( `Nothing booked` ).
     ENDIF.
 
