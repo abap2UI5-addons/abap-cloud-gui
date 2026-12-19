@@ -3460,7 +3460,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
         " an event of a SAP GUI control: id, event, value - or the switch to
         " a grid that does not show
         IF client->get_event_arg( 2 ) = z2ui5_cl_cgui_view=>cv_show.
-          grid_show( CONV #( client->get_event_arg( 1 ) ) ).
+          grid_show( CONV #( client->get_event_arg( ) ) ).
         ELSE.
           " the SAPEVENT of an HTMLFrame: action, query and posted fields
           " apart - the value is action?query, as a link of the document has it
@@ -3468,7 +3468,7 @@ CLASS z2ui5_cl_cgui_report IMPLEMENTATION.
           IF client->get_event_arg( 4 ) IS NOT INITIAL.
             lv_value = |{ lv_value }?{ client->get_event_arg( 4 ) }|.
           ENDIF.
-          gui_event( id    = CONV #( client->get_event_arg( 1 ) )
+          gui_event( id    = CONV #( client->get_event_arg( ) )
                      event = client->get_event_arg( 2 )
                      value = lv_value
                      post  = client->get_event_arg( 5 ) ).
