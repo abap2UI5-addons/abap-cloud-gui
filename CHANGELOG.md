@@ -149,6 +149,10 @@ release.
 
 **Fixes**
 
+- Samples: the toolbar of the grid in sample 03 answers its exports and its
+  chart (`handle_event( )`); its search, filter and layout buttons, which
+  only the report runtime answers, are off there. Sample 08 no longer offers
+  an F4 on the airline that had no value help behind it.
 - report2UI5 writes what the rules of the repository ask for since abaplint
   2.120.144 (`omit_parameter_name`, `select_add_order_by`), and its test is
   green again: a constructor of a stand-in called with its default parameter

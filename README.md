@@ -558,7 +558,7 @@ lo_report->cgui_run_in_background( EXPORTING values   = values
 |---|---|
 | `z2ui5_cl_cgui_app_smp_01` | the selection screen on its own — every field type, blocks, a line, a button |
 | `z2ui5_cl_cgui_app_smp_02` | the list on its own — colors, checkbox, icon, pages, hotspots with `HIDE` |
-| `z2ui5_cl_cgui_app_smp_03` | the ALV on its own — column texts, a hidden column, row click |
+| `z2ui5_cl_cgui_app_smp_03` | the ALV on its own — column texts, a hidden column, row click, the export and the chart of its toolbar (`handle_event( )`) |
 | `z2ui5_cl_cgui_app_smp_04` | the smallest report — hello world |
 | `z2ui5_cl_cgui_app_smp_05` | a complete report — select-option, F4 help, radio buttons for ALV or list, drilldown, reset with a confirmation popup, starts with the variant `DEFAULT` |
 | `z2ui5_cl_cgui_app_smp_06` | a dynamic selection screen — `MODIF ID`, `USER-COMMAND`, `LOOP AT SCREEN`, read-only and password fields, `NO-DISPLAY`, `AT SELECTION-SCREEN ON field` |

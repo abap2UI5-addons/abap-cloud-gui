@@ -19,8 +19,9 @@
  * The 7.02 configs carry the downported tag of the same release (`1.146.0`
  * there is `1.146.0-702`, `main` there is `702`), so one repository stays on
  * one framework version. `set main` is what a weekly canary run does in its
- * own checkout - it is never committed. bump-core moves the pin to `latest`
- * after the gates passed on it.
+ * own checkout - it is never committed. bump-deps moves the pin to `latest`
+ * once a month, in a pull request whose checks run the gates on it
+ * (bump-core does the same on its own, by hand).
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';

@@ -77,17 +77,17 @@ CLASS z2ui5_cl_cgui_app_smp_09 IMPLEMENTATION.
 
   METHOD start_of_selection.
 
-    list( )->new_line( ).
+    new_line( ).
     write( `P1:` ).
     write( p1 ).
     write( `Q1:` ).
     write( q1 ).
-    list( )->new_line( ).
+    new_line( ).
     write( `P2:` ).
     write( p2 ).
     write( `Q2:` ).
     write( q2 ).
-    list( )->new_line( ).
+    new_line( ).
     write( `P3:` ).
     write( p3 ).
     write( `Q3:` ).
