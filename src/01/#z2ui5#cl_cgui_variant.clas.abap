@@ -1,9 +1,10 @@
 "! Selection variants - the values of a selection screen under a name, the
 "! classic variant of a report. A variant holds every field of the screen:
 "! a parameter as one value, a select-option as its lines. The variants of
-"! a report form its catalog, which z2ui5_cl_cgui_report keeps in the
-"! browser's local storage - this class reads the fields out of the app,
-"! writes them back, and turns the catalog into the string that is stored.
+"! a report form its catalog, which z2ui5_cl_cgui_report keeps in ui-kit's
+"! store (store( ), table Z2UI5_UTK1), in a store of the report's own or in
+"! the browser's local storage - this class reads the fields out of the app,
+"! writes them back, and turns the catalog into the string the browser keeps.
 CLASS /z2ui5/cl_cgui_variant DEFINITION PUBLIC FINAL CREATE PUBLIC.
 
   PUBLIC SECTION.

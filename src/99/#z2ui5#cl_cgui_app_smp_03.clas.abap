@@ -59,6 +59,10 @@ CLASS /z2ui5/cl_cgui_app_smp_03 IMPLEMENTATION.
       IF sy-subrc = 0.
         client->message_toast_display( |{ ls_row-product } selected| ).
       ENDIF.
+    ELSE.
+      " the buttons of the grid's own toolbar - the exports and the chart
+      mo_alv->handle_event( EXPORTING client = client
+                            CHANGING  tab    = mt_row ).
     ENDIF.
 
   ENDMETHOD.
@@ -75,12 +79,17 @@ CLASS /z2ui5/cl_cgui_app_smp_03 IMPLEMENTATION.
         ( id = 7 product = `Headset`   category = `Hardware` created = `20260322` price = `79.00`  currency = `EUR` )
         ( id = 8 product = `Antivirus` category = `Software` created = `20260402` price = `39.95`  currency = `EUR` ) ).
 
+    " search, filter and layout are answered by the report runtime
+    " (z2ui5_cl_cgui_report), which a grid on its own does not have
     mo_alv = /z2ui5/cl_cgui_alv=>factory(
         )->set_title( `abap-cloud-gui - ALV Grid`
         )->set_column_text( name = `ID`
                             text = `No.`
         )->set_column_hidden( `CURRENCY`
-        )->set_line_selection( ).
+        )->set_line_selection(
+        )->set_search_field( abap_false
+        )->set_filter_change( abap_false
+        )->set_layout_change( abap_false ).
 
   ENDMETHOD.
 
