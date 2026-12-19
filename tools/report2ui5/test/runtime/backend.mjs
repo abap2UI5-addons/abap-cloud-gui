@@ -9,9 +9,9 @@
 // the transpiler the release names, and fetches open-abap-core at the
 // release's commit (lib/npm-backend.mjs); its app client operates the apps
 // over the real JSON protocol (lib/appclient.mjs). What it adds is what the
-// MCP server's build leaves out on purpose - database tables: the tables of
-// src/01 (the variant and layout stores) and the TABL stubs of test/ddic are
-// transpiled with the classes, their CREATE TABLE statements
+// MCP server's build leaves out on purpose - database tables: the table of
+// ui-kit's variant and layout stores (Z2UI5_UTK1, scripts/ui-kit.mjs) and the
+// TABL stubs of test/ddic are transpiled with the classes, their CREATE TABLE statements
 // are taken from the transpiler's own init.mjs, and the boot creates them and
 // inserts the seed rows (seed.mjs) before the apps load.
 //
@@ -124,15 +124,15 @@ export async function runtimeSources({ onLine = () => {} } = {}) {
 
 /**
  * Transpile `files` (generated classes, { name: text }) together with the
- * packages `sources` (default src/00 and src/01 - every class, interface, table and
- * data element), src/00 of ui-kit (scripts/ui-kit.mjs) and the DDIC stubs into a directory inside the
+ * packages `sources` (default src/01 - every class and interface there),
+ * src/00 of ui-kit and the objects of UI_KIT_OBJECTS (scripts/ui-kit.mjs) and the DDIC stubs into a directory inside the
  * runtime's install (the modules resolve the package through its
  * node_modules). `withTests` takes the test includes along and keeps the
  * transpiler's unit-test runner (index.mjs) beside init.mjs - what
  * scripts/unit.mjs runs; the tables are created by init.mjs either way.
  * Resolves { ok, dir, apps, version, reason? }.
  */
-export async function buildBackend({ files = {}, ddic, seed = [], sources = ["src/00", "src/01"], withTests = false, tolerant = false, onLine = () => {} }) {
+export async function buildBackend({ files = {}, ddic, seed = [], sources = ["src/01"], withTests = false, tolerant = false, onLine = () => {} }) {
   const mcp = resolveMcpServer();
   if (mcp.missing) return { ok: false, reason: mcp.missing };
   const pin = corePin();
@@ -192,7 +192,7 @@ export async function buildBackend({ files = {}, ddic, seed = [], sources = ["sr
   const stray = [];
   let rewritten = new Map();
   // the generated files of project/ - _ddic.mjs, the abap.DDIC entries of
-  // the tables and data elements of src/01 and test/ddic; no class, it
+  // the tables and data elements of ui-kit and test/ddic; no class, it
   // imports nothing. own-apps.mjs of @abap2ui5/node-runtime up to 1.149.0
   // takes it for a class named like the package's project/_ddic.mjs and
   // refuses the build (fixed in abap2UI5's node/setup/own-apps.mjs), so it

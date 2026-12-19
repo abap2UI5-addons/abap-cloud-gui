@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // The ABAP Unit tests of src/ in the transpiled abap2UI5 backend - no SAP
-// system. The classes, interfaces, tables and data elements of src/01 and
-// src/99 are transpiled with their
-// test includes against @abap2ui5/node-runtime at the release abaplint.jsonc
-// pins; the tables are created in the runtime's SQLite before the tests
-// start, so the RISK LEVEL DANGEROUS tests of the variant and layout stores
-// run against them. The build is the one the runtime test of report2UI5
+// system. The classes and interfaces of src/01 and src/99 are transpiled with
+// their test includes, beside the objects of ui-kit the runtime calls
+// (scripts/ui-kit.mjs), against @abap2ui5/node-runtime at the release
+// abaplint.jsonc pins; ui-kit's table Z2UI5_UTK1 is created in the runtime's
+// SQLite before the tests start, so the variant and layout stores work
+// there as well. The build is the one the runtime test of report2UI5
 // uses (tools/report2ui5/test/runtime/backend.mjs), the runner and the
 // report of its results are the abap2UI5 MCP server's (lib/runtime.mjs) - it
 // needs an mcp-server checkout at MCP_SERVER_HOME or ../mcp-server. The MCP server's own unit action
