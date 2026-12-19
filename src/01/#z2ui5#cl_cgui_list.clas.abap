@@ -128,8 +128,6 @@ CLASS /z2ui5/cl_cgui_list DEFINITION PUBLIC FINAL CREATE PUBLIC.
       END OF ty_s_input_bind.
     TYPES ty_t_input_bind TYPE STANDARD TABLE OF ty_s_input_bind WITH DEFAULT KEY.
 
-    "! the width of chars characters of a list or screen - in em, 0.6 em a character
-    "! (a CSSSize of UI5 has no unit ch)
     "! HIDE val as the text a line keeps - a structure component by
     "! component, separated by a tab (a string template takes no structure)
     CLASS-METHODS hide_text
@@ -154,6 +152,8 @@ CLASS /z2ui5/cl_cgui_list DEFINITION PUBLIC FINAL CREATE PUBLIC.
       CHANGING
         val  TYPE any.
 
+    "! the width of chars characters of a list or screen - in em, 0.6 em a character
+    "! (a CSSSize of UI5 has no unit ch)
     CLASS-METHODS width_of
       IMPORTING
         chars         TYPE i
@@ -1369,9 +1369,10 @@ CLASS /z2ui5/cl_cgui_list IMPLEMENTATION.
         ELSEIF lv_numeric = abap_true AND currency IS NOT INITIAL.
           " WRITE ... CURRENCY: the decimals of the currency, a packed amount
           " shifted as the classic WRITE shifts it - its own decimals do not
-          " count. The decimals as ISO 4217 has them: TCURX is not released
-          " on ABAP Cloud, and the CURRENCY of a string template is not in
-          " the transpiled runtime
+          " count. The decimals of the currency from the system - TCURX on
+          " premise, I_Currency on ABAP Cloud, ISO 4217 where neither can be
+          " read -, as the CURRENCY of a string template is not in the
+          " transpiled runtime
           lv_cur_decimals = /z2ui5/cl_utk_util_context=>currency_get_decimals( currency ).
           " IF, not COND: abaplint's 7.02 downport runs the cast of a COND result for every kind
           lv_own_decimals = 0.

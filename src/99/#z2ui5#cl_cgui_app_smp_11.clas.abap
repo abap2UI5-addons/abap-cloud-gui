@@ -148,10 +148,10 @@ CLASS /z2ui5/cl_cgui_app_smp_11 IMPLEMENTATION.
       ELSE.
         CLEAR temp4.
       ENDIF.
-      list( )->new_line(
+      new_line(
           )->write( |Booked: { seats } seat(s) on { p_carrid } { connid }{ temp4 }| ).
     ELSE.
-      list( )->new_line(
+      new_line(
           )->write( `Nothing booked` ).
     ENDIF.
 
