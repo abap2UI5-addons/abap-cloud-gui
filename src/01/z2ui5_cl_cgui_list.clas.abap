@@ -128,8 +128,6 @@ CLASS z2ui5_cl_cgui_list DEFINITION PUBLIC FINAL CREATE PUBLIC.
       END OF ty_s_input_bind.
     TYPES ty_t_input_bind TYPE STANDARD TABLE OF ty_s_input_bind WITH EMPTY KEY.
 
-    "! the width of chars characters of a list or screen - in em, 0.6 em a character
-    "! (a CSSSize of UI5 has no unit ch)
     "! HIDE val as the text a line keeps - a structure component by
     "! component, separated by a tab (a string template takes no structure)
     CLASS-METHODS hide_text
@@ -154,6 +152,8 @@ CLASS z2ui5_cl_cgui_list DEFINITION PUBLIC FINAL CREATE PUBLIC.
       CHANGING
         val  TYPE any.
 
+    "! the width of chars characters of a list or screen - in em, 0.6 em a character
+    "! (a CSSSize of UI5 has no unit ch)
     CLASS-METHODS width_of
       IMPORTING
         chars         TYPE i
