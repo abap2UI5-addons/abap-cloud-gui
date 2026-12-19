@@ -94,10 +94,9 @@ CLASS /z2ui5/cl_cgui_app_smp_08 IMPLEMENTATION.
     screen->tabbed_block_begin(
         )->tab( `Flights`
         )->block_begin( `Selection`
-        )->parameter( val        = p_carrid
-                      text       = `Airline`
-                      memory_id  = `CAR`
-                      value_help = abap_true
+        )->parameter( val       = p_carrid
+                      text      = `Airline`
+                      memory_id = `CAR`
         )->select_option( val  = s_fldate
                           text = `Flight date`
         )->select_option( val          = s_connid

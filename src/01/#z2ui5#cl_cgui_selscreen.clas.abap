@@ -11,8 +11,8 @@
 "!       )->block_end( ).
 "! render( ) appends the screen to a node of an existing view, stringify( )
 "! returns it as a complete view of its own. With preview the fields are
-"! shown but not bound - any data object will do, which is how the
-"! selection screen painter shows a screen before its report exists.
+"! shown but not bound - any data object will do, so a screen can be
+"! shown before its report exists.
 "! Two controls raise events the app answers: a select-option opens its
 "! range popup with cs_event-select_option, F4 on a field declared with
 "! value_help raises cs_event-value_request - both carry the attribute name

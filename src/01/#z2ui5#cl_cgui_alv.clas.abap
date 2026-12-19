@@ -3313,7 +3313,7 @@ CLASS /z2ui5/cl_cgui_alv IMPLEMENTATION.
       WHEN cs_event-details_close OR cs_event-chart_close.
         client->popup_destroy( ).
       WHEN cs_event-chart.
-        CASE client->get_event_arg( 1 ).
+        CASE client->get_event_arg( ).
           WHEN `CATEGORY`.
             mv_chart_category = to_upper( client->get_event_arg( 2 ) ).
           WHEN `VALUE`.
