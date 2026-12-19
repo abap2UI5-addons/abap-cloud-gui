@@ -141,9 +141,12 @@ CLASS z2ui5_cl_cgui_variant IMPLEMENTATION.
 
   METHOD store.
 
+    DATA temp35 TYPE z2ui5_cl_utk_var_store=>ty_s_texts.
+    CLEAR temp35.
+    temp35-private = 'Variant &1 is a private variant of user &2'(009).
+    temp35-protected = 'Variant &1 is protected by user &2'(010).
     result = z2ui5_cl_utk_var_store=>factory(
-        VALUE #( private   = 'Variant &1 is a private variant of user &2'(009)
-                 protected = 'Variant &1 is protected by user &2'(010) ) ).
+        temp35 ).
 
   ENDMETHOD.
 
@@ -174,6 +177,7 @@ CLASS z2ui5_cl_cgui_variant IMPLEMENTATION.
     FIELD-SYMBOLS <line> TYPE any.
     FIELD-SYMBOLS <comp> TYPE any.
     DATA ls_value TYPE ty_s_value.
+        DATA temp36 TYPE z2ui5_cl_utk_var_store=>ty_s_value-kind.
 
     LOOP AT table ASSIGNING <line>.
       CLEAR ls_value.
@@ -187,7 +191,12 @@ CLASS z2ui5_cl_cgui_variant IMPLEMENTATION.
       UNASSIGN <comp>.
       ASSIGN COMPONENT `KIND` OF STRUCTURE <line> TO <comp>.
       IF <comp> IS ASSIGNED.
-        ls_value-kind = COND #( WHEN <comp> = cs_kind-parameter THEN cs_kind-parameter ELSE cs_kind-select_option ).
+        IF <comp> = cs_kind-parameter.
+          temp36 = cs_kind-parameter.
+        ELSE.
+          temp36 = cs_kind-select_option.
+        ENDIF.
+        ls_value-kind = temp36.
       ENDIF.
       UNASSIGN <comp>.
       ASSIGN COMPONENT `SIGN` OF STRUCTURE <line> TO <comp>.
@@ -220,10 +229,13 @@ CLASS z2ui5_cl_cgui_variant IMPLEMENTATION.
     DATA lv_part TYPE string.
     DATA lv_name TYPE string.
 
-    LOOP AT values REFERENCE INTO DATA(lr_value)
+    DATA temp37 LIKE LINE OF values.
+    DATA lr_value LIKE REF TO temp37.
+      DATA lr_field TYPE REF TO z2ui5_cl_cgui_selscreen=>ty_s_field.
+    LOOP AT values REFERENCE INTO lr_value
          WHERE low IS NOT INITIAL OR high IS NOT INITIAL.
       lv_name = lr_value->name.
-      READ TABLE fields REFERENCE INTO DATA(lr_field) WITH KEY name = lr_value->name.
+      READ TABLE fields REFERENCE INTO lr_field WITH KEY name = lr_value->name.
       IF sy-subrc = 0 AND lr_field->text IS NOT INITIAL.
         lv_name = lr_field->text.
       ENDIF.
@@ -253,7 +265,8 @@ CLASS z2ui5_cl_cgui_variant IMPLEMENTATION.
 
     " ui-kit resolves them - it knows a year (YEAR, YEAR-1) too, which is
     " no date
-    DATA(lv_value) = z2ui5_cl_utk_var_store=>dynamic_value( dynamic = dynamic
+    DATA lv_value TYPE string.
+    lv_value = z2ui5_cl_utk_var_store=>dynamic_value( dynamic = dynamic
                                                             today   = today ).
     IF strlen( lv_value ) = 8.
       result = lv_value.
@@ -263,14 +276,50 @@ CLASS z2ui5_cl_cgui_variant IMPLEMENTATION.
 
   METHOD dynamic_values.
 
-    result = VALUE #( ( key = cs_dynamic-today            text = CONV #( 'Today'(001) ) )
-                      ( key = |{ cs_dynamic-today }-1|    text = CONV #( 'Yesterday'(002) ) )
-                      ( key = cs_dynamic-month_start      text = CONV #( 'First day of the month'(003) ) )
-                      ( key = cs_dynamic-month_end        text = CONV #( 'Last day of the month'(004) ) )
-                      ( key = cs_dynamic-prev_month_start text = CONV #( 'First day of the previous month'(005) ) )
-                      ( key = cs_dynamic-prev_month_end   text = CONV #( 'Last day of the previous month'(006) ) )
-                      ( key = cs_dynamic-year_start       text = CONV #( 'First day of the year'(007) ) )
-                      ( key = cs_dynamic-year_end         text = CONV #( 'Last day of the year'(008) ) ) ).
+    DATA temp38 TYPE z2ui5_cl_cgui_selscreen=>ty_t_value.
+    DATA temp39 LIKE LINE OF temp38.
+    DATA temp5 TYPE z2ui5_cl_cgui_selscreen=>ty_s_value-text.
+    DATA temp6 TYPE z2ui5_cl_cgui_selscreen=>ty_s_value-text.
+    DATA temp7 TYPE z2ui5_cl_cgui_selscreen=>ty_s_value-text.
+    DATA temp8 TYPE z2ui5_cl_cgui_selscreen=>ty_s_value-text.
+    DATA temp9 TYPE z2ui5_cl_cgui_selscreen=>ty_s_value-text.
+    DATA temp10 TYPE z2ui5_cl_cgui_selscreen=>ty_s_value-text.
+    DATA temp11 TYPE z2ui5_cl_cgui_selscreen=>ty_s_value-text.
+    DATA temp12 TYPE z2ui5_cl_cgui_selscreen=>ty_s_value-text.
+    CLEAR temp38.
+    temp39-key = cs_dynamic-today.
+    temp5 = 'Today'(001).
+    temp39-text = temp5.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-key = |{ cs_dynamic-today }-1|.
+    temp6 = 'Yesterday'(002).
+    temp39-text = temp6.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-key = cs_dynamic-month_start.
+    temp7 = 'First day of the month'(003).
+    temp39-text = temp7.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-key = cs_dynamic-month_end.
+    temp8 = 'Last day of the month'(004).
+    temp39-text = temp8.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-key = cs_dynamic-prev_month_start.
+    temp9 = 'First day of the previous month'(005).
+    temp39-text = temp9.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-key = cs_dynamic-prev_month_end.
+    temp10 = 'Last day of the previous month'(006).
+    temp39-text = temp10.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-key = cs_dynamic-year_start.
+    temp11 = 'First day of the year'(007).
+    temp39-text = temp11.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-key = cs_dynamic-year_end.
+    temp12 = 'Last day of the year'(008).
+    temp39-text = temp12.
+    INSERT temp39 INTO TABLE temp38.
+    result = temp38.
 
   ENDMETHOD.
 
