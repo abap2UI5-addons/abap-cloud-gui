@@ -8,10 +8,11 @@ CLASS /z2ui5/cl_cgui_r2c_40 DEFINITION PUBLIC
     TYPES ty_line TYPE c LENGTH 255.
 
     " global data of the report
-    DATA go_html  TYPE REF TO /z2ui5/cl_cgui_html_viewer.
-    DATA lt_html  TYPE STANDARD TABLE OF ty_line WITH DEFAULT KEY.
-    DATA lv_url   TYPE c LENGTH 255.
-    DATA lt_event TYPE /z2ui5/cl_cgui_gui=>ty_t_simple_events.
+    DATA go_html         TYPE REF TO /z2ui5/cl_cgui_html_viewer.
+    DATA lt_html         TYPE STANDARD TABLE OF ty_line WITH DEFAULT KEY.
+    DATA lv_url          TYPE c LENGTH 255.
+    DATA lt_event        TYPE /z2ui5/cl_cgui_gui=>ty_t_simple_events.
+    DATA lv_initial_line TYPE ty_line.
 
   PROTECTED SECTION.
     METHODS initialization REDEFINITION.
@@ -35,18 +36,26 @@ CLASS /z2ui5/cl_cgui_r2c_40 IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD start_of_selection.
+    DATA temp1 TYPE /z2ui5/cl_cgui_gui=>ty_s_simple_event.
 
-    go_html = NEW z2ui5_cl_cgui_html_viewer( z2ui5_cl_cgui_container=>default_screen ).
-    APPEND VALUE #( eventid = z2ui5_cl_cgui_html_viewer=>m_id_sapevent appl_event = abap_true ) TO lt_event.
+    CREATE OBJECT go_html TYPE /z2ui5/cl_cgui_html_viewer EXPORTING PARENT = /z2ui5/cl_cgui_container=>default_screen.
+    CLEAR temp1.
+    temp1-eventid = /z2ui5/cl_cgui_html_viewer=>m_id_sapevent.
+    temp1-appl_event = abap_true.
+    APPEND temp1 TO lt_event.
     go_html->set_registered_events( lt_event ).
-    go_menu = NEW lcl_menu( ).
+    CREATE OBJECT go_menu TYPE lcl_menu.
     go_html->set_handler( handler = go_menu
                           method  = `ON_SAPEVENT`
                           event   = `SAPEVENT` ).
 
-    lt_html = VALUE #( ( '<h2>Menu</h2>' )
-                       ( '<a href="sapevent:SOUP">Soup of the day</a><br>' )
-                       ( '<a href="sapevent:PASTA">Pasta</a>' ) ).
+    CLEAR lt_html.
+    lv_initial_line = '<h2>Menu</h2>'.
+    APPEND lv_initial_line TO lt_html.
+    lv_initial_line = '<a href="sapevent:SOUP">Soup of the day</a><br>'.
+    APPEND lv_initial_line TO lt_html.
+    lv_initial_line = '<a href="sapevent:PASTA">Pasta</a>'.
+    APPEND lv_initial_line TO lt_html.
     go_html->load_data( IMPORTING assigned_url = lv_url
                         CHANGING  data_table   = lt_html ).
     go_html->show_url( lv_url ).

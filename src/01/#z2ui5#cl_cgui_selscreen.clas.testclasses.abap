@@ -113,9 +113,6 @@ CLASS ltcl_client IMPLEMENTATION.
   METHOD /z2ui5/if_client~follow_up_action.
     RETURN. " todo, implement method
   ENDMETHOD.
-  METHOD /z2ui5/if_client~window_bind_tab.
-    RETURN. " todo, implement method
-  ENDMETHOD.
   METHOD /z2ui5/if_client~_bind_path.
     RETURN. " todo, implement method
   ENDMETHOD.

@@ -8,13 +8,14 @@ CLASS /z2ui5/cl_cgui_r2c_25 DEFINITION PUBLIC
     TYPES ty_line TYPE c LENGTH 72.
 
     " global data of the report
-    DATA ok_code       TYPE sy-ucomm.
-    DATA go_notes     TYPE REF TO /z2ui5/cl_cgui_container.
-    DATA go_editor   TYPE REF TO /z2ui5/cl_cgui_textedit.
-    DATA go_preview TYPE REF TO /z2ui5/cl_cgui_container.
-    DATA go_html       TYPE REF TO /z2ui5/cl_cgui_html_viewer.
-    DATA gt_notes     TYPE STANDARD TABLE OF ty_line WITH DEFAULT KEY.
-    DATA gv_saved     TYPE c LENGTH 1.
+    DATA ok_code            TYPE sy-ucomm.
+    DATA go_notes          TYPE REF TO /z2ui5/cl_cgui_container.
+    DATA go_editor        TYPE REF TO /z2ui5/cl_cgui_textedit.
+    DATA go_preview      TYPE REF TO /z2ui5/cl_cgui_container.
+    DATA go_html            TYPE REF TO /z2ui5/cl_cgui_html_viewer.
+    DATA gt_notes          TYPE STANDARD TABLE OF ty_line WITH DEFAULT KEY.
+    DATA gv_saved          TYPE c LENGTH 1.
+    DATA lv_initial_line TYPE ty_line.
 
     " selection screen
     DATA p_carrid TYPE c LENGTH 3.
@@ -56,7 +57,12 @@ CLASS /z2ui5/cl_cgui_r2c_25 IMPLEMENTATION.
   METHOD start_of_selection.
 
     CLEAR gv_saved.
-    gt_notes = VALUE #( ( 'First line of the notes' ) ( 'Second line' ) ).
+
+    CLEAR gt_notes.
+    lv_initial_line = 'First line of the notes'.
+    APPEND lv_initial_line TO gt_notes.
+    lv_initial_line = 'Second line'.
+    APPEND lv_initial_line TO gt_notes.
     call_screen( `0100` ).
 
   ENDMETHOD.
@@ -100,11 +106,12 @@ CLASS /z2ui5/cl_cgui_r2c_25 IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD after_call_screen.
+          DATA lv_note LIKE LINE OF gt_notes.
 
     CASE dynnr.
       WHEN `0100`.
         IF gv_saved = 'X'.
-          LOOP AT gt_notes INTO DATA(lv_note).
+          LOOP AT gt_notes INTO lv_note.
             new_line(
                 )->write( lv_note ).
           ENDLOOP.
@@ -120,9 +127,14 @@ CLASS /z2ui5/cl_cgui_r2c_25 IMPLEMENTATION.
 
     DATA lt_html TYPE STANDARD TABLE OF ty_line WITH DEFAULT KEY.
     DATA lv_url  TYPE c LENGTH 250.
-    APPEND |<h3>Notes of { p_carrid }</h3>| TO lt_html.
-    LOOP AT gt_notes INTO DATA(lv_line).
-      APPEND |<p>{ lv_line }</p>| TO lt_html.
+    DATA temp1 LIKE LINE OF lt_html.
+    DATA lv_line LIKE LINE OF gt_notes.
+      DATA temp2 LIKE LINE OF lt_html.
+    temp1 = |<h3>Notes of { p_carrid }</h3>|.
+    APPEND temp1 TO lt_html.
+    LOOP AT gt_notes INTO lv_line.
+      temp2 = |<p>{ lv_line }</p>|.
+      APPEND temp2 TO lt_html.
     ENDLOOP.
     go_html->load_data( IMPORTING assigned_url = lv_url
                         CHANGING  data_table   = lt_html ).
@@ -133,17 +145,14 @@ CLASS /z2ui5/cl_cgui_r2c_25 IMPLEMENTATION.
   METHOD status_0100.
 
     IF go_editor IS INITIAL.
-      go_notes = NEW #( 'NOTES' ).
-      go_editor = NEW #( parent                     = go_notes
-                         wordwrap_mode              = z2ui5_cl_cgui_textedit=>wordwrap_at_fixed_position
-                         wordwrap_position          = 72
-                         wordwrap_to_linebreak_mode = z2ui5_cl_cgui_textedit=>true ).
+      CREATE OBJECT go_notes EXPORTING CONTAINER_NAME = 'NOTES'.
+      CREATE OBJECT go_editor EXPORTING parent = go_notes wordwrap_mode = /z2ui5/cl_cgui_textedit=>wordwrap_at_fixed_position wordwrap_position = 72 wordwrap_to_linebreak_mode = /z2ui5/cl_cgui_textedit=>true.
       go_editor->set_toolbar_mode( /z2ui5/cl_cgui_textedit=>false ).
       go_editor->set_statusbar_mode( /z2ui5/cl_cgui_textedit=>false ).
       go_editor->set_text_as_r3table( gt_notes ).
 
-      go_preview = NEW #( 'PREVIEW' ).
-      go_html = NEW #( go_preview ).
+      CREATE OBJECT go_preview EXPORTING CONTAINER_NAME = 'PREVIEW'.
+      CREATE OBJECT go_html EXPORTING PARENT = go_preview.
       preview( ).
     ENDIF.
 

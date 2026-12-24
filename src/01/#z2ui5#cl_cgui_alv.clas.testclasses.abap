@@ -134,9 +134,6 @@ CLASS ltcl_client IMPLEMENTATION.
   METHOD /z2ui5/if_client~check_on_event.
     RETURN. " todo, implement method
   ENDMETHOD.
-  METHOD /z2ui5/if_client~window_bind_tab.
-    RETURN. " todo, implement method
-  ENDMETHOD.
   METHOD /z2ui5/if_client~message_toast_display.
     RETURN. " todo, implement method
   ENDMETHOD.
