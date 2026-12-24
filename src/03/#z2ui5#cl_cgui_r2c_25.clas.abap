@@ -8,13 +8,14 @@ CLASS /z2ui5/cl_cgui_r2c_25 DEFINITION PUBLIC
     TYPES ty_line TYPE c LENGTH 72.
 
     " global data of the report
-    DATA ok_code       TYPE sy-ucomm.
-    DATA go_notes     TYPE REF TO /z2ui5/cl_cgui_container.
-    DATA go_editor   TYPE REF TO /z2ui5/cl_cgui_textedit.
-    DATA go_preview TYPE REF TO /z2ui5/cl_cgui_container.
-    DATA go_html       TYPE REF TO /z2ui5/cl_cgui_html_viewer.
-    DATA gt_notes     TYPE STANDARD TABLE OF ty_line WITH DEFAULT KEY.
-    DATA gv_saved     TYPE c LENGTH 1.
+    DATA ok_code            TYPE sy-ucomm.
+    DATA go_notes          TYPE REF TO /z2ui5/cl_cgui_container.
+    DATA go_editor        TYPE REF TO /z2ui5/cl_cgui_textedit.
+    DATA go_preview      TYPE REF TO /z2ui5/cl_cgui_container.
+    DATA go_html            TYPE REF TO /z2ui5/cl_cgui_html_viewer.
+    DATA gt_notes          TYPE STANDARD TABLE OF ty_line WITH DEFAULT KEY.
+    DATA gv_saved          TYPE c LENGTH 1.
+    DATA lv_initial_line TYPE ty_line.
 
     " selection screen
     DATA p_carrid TYPE c LENGTH 3.
@@ -56,7 +57,12 @@ CLASS /z2ui5/cl_cgui_r2c_25 IMPLEMENTATION.
   METHOD start_of_selection.
 
     CLEAR gv_saved.
-    gt_notes = VALUE #( ( 'First line of the notes' ) ( 'Second line' ) ).
+
+    CLEAR gt_notes.
+    lv_initial_line = 'First line of the notes'.
+    APPEND lv_initial_line TO gt_notes.
+    lv_initial_line = 'Second line'.
+    APPEND lv_initial_line TO gt_notes.
     call_screen( `0100` ).
 
   ENDMETHOD.
