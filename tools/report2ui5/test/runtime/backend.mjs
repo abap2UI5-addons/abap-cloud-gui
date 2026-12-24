@@ -47,6 +47,16 @@ export function corePin() {
   return dep && /^\d+\.\d+\.\d+$/.test(String(dep.branch)) ? dep.branch : null;
 }
 
+// The ABAP tag 1.153.0 has no corresponding node-runtime on npm.
+// Keep this exception specific to that tag. Explicit overrides still win.
+function selectRuntime(onLine) {
+  const pin = corePin();
+  if (!pin || process.env.A2UI5_MCP_RUNTIME_VERSION) return;
+  const version = pin === "1.153.0" ? "1.152.0" : pin;
+  if (version !== pin) onLine(`ABAP core ${pin}, Node test runtime ${version}`);
+  process.env.A2UI5_MCP_RUNTIME_VERSION = version;
+}
+
 const OBJECT = /^([a-z0-9_]+)\.(clas|intf|tabl|dtel|ttyp|prog)(\.[a-z_]+)?\.(abap|xml)$/i;
 
 function copyObjects(from, to, withTests = false) {
@@ -111,8 +121,7 @@ export function initSource({ modules, schema, seed, tolerant = false, ddic = [] 
 export async function runtimeSources({ onLine = () => {} } = {}) {
   const mcp = resolveMcpServer();
   if (mcp.missing) return { error: mcp.missing };
-  const pin = corePin();
-  if (pin && !process.env.A2UI5_MCP_RUNTIME_VERSION) process.env.A2UI5_MCP_RUNTIME_VERSION = pin;
+  selectRuntime(onLine);
   const npm = await import(pathToFileURL(join(mcp.dir, "lib", "npm-backend.mjs")).href);
   const rt = await npm.prepareRuntime({ withLint: false, onLine });
   if (!rt.ok) return { error: `@abap2ui5/node-runtime: ${rt.reason}` };
@@ -135,8 +144,7 @@ export async function runtimeSources({ onLine = () => {} } = {}) {
 export async function buildBackend({ files = {}, ddic, seed = [], sources = ["src/01"], withTests = false, tolerant = false, onLine = () => {} }) {
   const mcp = resolveMcpServer();
   if (mcp.missing) return { ok: false, reason: mcp.missing };
-  const pin = corePin();
-  if (pin && !process.env.A2UI5_MCP_RUNTIME_VERSION) process.env.A2UI5_MCP_RUNTIME_VERSION = pin;
+  selectRuntime(onLine);
   const npm = await import(pathToFileURL(join(mcp.dir, "lib", "npm-backend.mjs")).href);
   const { spawnWithTimeout } = await import(pathToFileURL(join(mcp.dir, "lib", "spawn.mjs")).href);
 
