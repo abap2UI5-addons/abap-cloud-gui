@@ -25,7 +25,7 @@ Layout, formatting and behaviour of the classic report that the list, the ALV or
 | 18 | `MESSAGE \|You picked { action }\| TYPE 'S'` | `message( )` |
 | 25 | `START-OF-SELECTION` | `start_of_selection( )` |
 | 35 | `SET HANDLER go_menu->on_sapevent FOR go_html` | `go_html->set_handler( )` - the stand-in keeps the handler and calls it for the event of the browser |
-| 43 | `WRITE space` | `write( )` |
+| 48 | `WRITE space` | `write( )` |
 
 ## Launchpad tile
 

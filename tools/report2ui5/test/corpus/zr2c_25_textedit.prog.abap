@@ -23,7 +23,12 @@ DATA gv_saved   TYPE c LENGTH 1.
 
 START-OF-SELECTION.
   CLEAR gv_saved.
-  gt_notes = VALUE #( ( 'First line of the notes' ) ( 'Second line' ) ).
+  DATA lv_initial_line TYPE ty_line.
+  CLEAR gt_notes.
+  lv_initial_line = 'First line of the notes'.
+  APPEND lv_initial_line TO gt_notes.
+  lv_initial_line = 'Second line'.
+  APPEND lv_initial_line TO gt_notes.
   CALL SCREEN 100.
   IF gv_saved = 'X'.
     LOOP AT gt_notes INTO DATA(lv_note).
