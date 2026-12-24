@@ -34,9 +34,14 @@ START-OF-SELECTION.
   go_menu = NEW lcl_menu( ).
   SET HANDLER go_menu->on_sapevent FOR go_html.
 
-  lt_html = VALUE #( ( '<h2>Menu</h2>' )
-                     ( '<a href="sapevent:SOUP">Soup of the day</a><br>' )
-                     ( '<a href="sapevent:PASTA">Pasta</a>' ) ).
+  DATA lv_initial_line TYPE ty_line.
+  CLEAR lt_html.
+  lv_initial_line = '<h2>Menu</h2>'.
+  APPEND lv_initial_line TO lt_html.
+  lv_initial_line = '<a href="sapevent:SOUP">Soup of the day</a><br>'.
+  APPEND lv_initial_line TO lt_html.
+  lv_initial_line = '<a href="sapevent:PASTA">Pasta</a>'.
+  APPEND lv_initial_line TO lt_html.
   go_html->load_data( IMPORTING assigned_url = lv_url
                       CHANGING  data_table   = lt_html ).
   go_html->show_url( lv_url ).

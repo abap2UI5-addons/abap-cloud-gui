@@ -2,8 +2,8 @@
 // The ABAP Unit tests of src/ in the transpiled abap2UI5 backend - no SAP
 // system. The classes and interfaces of src/01 and src/99 are transpiled with
 // their test includes, beside the objects of ui-kit the runtime calls
-// (scripts/ui-kit.mjs), against @abap2ui5/node-runtime at the release
-// abaplint.jsonc pins; ui-kit's table Z2UI5_UTK1 is created in the runtime's
+// (scripts/ui-kit.mjs), against @abap2ui5/node-runtime selected by backend.mjs
+// (1.152.0 for the ABAP-only 1.153.0 tag); ui-kit's table Z2UI5_UTK1 is created in the runtime's
 // SQLite before the tests start, so the variant and layout stores work
 // there as well. The build is the one the runtime test of report2UI5
 // uses (tools/report2ui5/test/runtime/backend.mjs), the runner and the

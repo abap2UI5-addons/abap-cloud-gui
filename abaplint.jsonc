@@ -19,7 +19,7 @@
       // release (its pull request runs the gates on the new tag), and the
       // weekly canary run lints once against main.
       "url": "https://github.com/abap2UI5/abap2UI5",
-      "branch": "1.152.0",
+      "branch": "1.153.0",
       "folder": "/abap2UI5",
       "files": "/src/0[0-2]/**/*.*"
     },
