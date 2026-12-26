@@ -50,7 +50,7 @@ export const functionsMethods = {
         continue;
       }
       for (const p of children(c)) {
-        const name = lc(nodeText(child(p, "ParameterName") ?? p.getChildren()[0]));
+        const name = lc(nodeText(child(p, "FunctionParameterName") ?? p.getChildren()[0]));
         const value = kind(p) === "ParameterException" ? nodeText(p.getChildren()[p.getChildren().length - 1]) : nodeText(p.getChildren()[p.getChildren().length - 1], ov);
         const shown = name === "others" ? "OTHERS" : name;
         const known = keyword === "EXCEPTIONS" ? name === "others" || sig.exceptions.includes(name) : sig.params.includes(name);

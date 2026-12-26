@@ -1334,13 +1334,16 @@ export function chainOf(toks) {
   return calls.length ? { root, calls } : undefined;
 }
 
-/** the parameters of CALL FUNCTION, by lower case name */
+const PARAMETER_NAMES = ["ParameterName", "FunctionParameterName"];
+
+/** the parameters of CALL FUNCTION or of a method call, by lower case name -
+ *  the ones of a function are expressions of their own in abaplint */
 export function functionParams(s) {
   const out = new Map();
-  for (const k of ["FunctionExportingParameter", "ParameterS", "ParameterT"]) {
+  for (const k of ["FunctionExportingParameter", "FunctionParameterT", "ParameterS", "ParameterT"]) {
     for (const p of findAll(s, k)) {
-      const name = lc(nodeText(child(p, "ParameterName")));
-      const value = children(p).find((c) => kind(c) !== "ParameterName");
+      const name = lc(nodeText(children(p).find((c) => PARAMETER_NAMES.includes(kind(c)))));
+      const value = children(p).find((c) => !PARAMETER_NAMES.includes(kind(c)));
       out.set(name, { node: value });
     }
   }
