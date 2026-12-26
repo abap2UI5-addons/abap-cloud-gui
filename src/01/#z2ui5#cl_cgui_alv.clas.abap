@@ -2640,7 +2640,7 @@ DATA lt_part      TYPE temp8.
     DATA temp212 TYPE /z2ui5/cl_utk_util_context=>ty_t_comp.
     DATA ls_comp LIKE LINE OF temp212.
       DATA ls_column TYPE /z2ui5/cl_cgui_alv=>ty_s_column.
-      DATA temp213 TYPE string.
+      DATA temp213 TYPE /z2ui5/cl_cgui_alv=>ty_s_column-text.
     DATA temp214 TYPE string.
     READ TABLE tab ASSIGNING <row> INDEX row.
     IF sy-subrc <> 0.

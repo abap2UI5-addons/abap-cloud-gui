@@ -1312,7 +1312,9 @@ CLASS /z2ui5/cl_cgui_list IMPLEMENTATION.
     DATA lv_amount3 TYPE p LENGTH 16 DECIMALS 3.
     DATA lv_date   TYPE d.
     DATA lv_ts     TYPE timestamp.
-    DATA lv_tsl    TYPE timestampl.
+    " the type of TIMESTAMPL, spelled out: abaplint 2.120.154 reads its domain
+    " without decimals and refuses the format option TIMESTAMP
+    DATA lv_tsl    TYPE p LENGTH 11 DECIMALS 7.
 
     DATA lo_descr TYPE REF TO cl_abap_typedescr.
     DATA lv_kind LIKE lo_descr->type_kind.
